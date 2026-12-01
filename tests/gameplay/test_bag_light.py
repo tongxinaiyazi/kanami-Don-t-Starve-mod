@@ -100,14 +100,17 @@ class SingularityMinerHatUpgrade(unittest.TestCase):
         self.assertTrue(self.lua.eval("lights[1].parent==giver.entity"))
         self.assertTrue(self.lua.eval("restored.components.trader.enabled"))
 
-    def test_tiers_consume_one_gem_at_a_time_and_survive_save(self):
+    def test_rubies_use_multiple_at_once_up_to_cap_and_tiers_survive_save(self):
         self.lua.execute("Wear(bag,giver)")
         self.assertFalse(self.lua.eval("(Gift(bag,'bluegem'))"))
         self.assertFalse(self.lua.eval("(Gift(bag,'klbq_ember_core'))"))
         self.assertTrue(self.lua.eval("(Gift(bag,'redgem'))"))
         self.assertAlmostEqual(self.lua.eval("bag.components.armor.absorb_percent"), .02)
         self.lua.execute("""
-            for i=2,45 do assert(Gift(bag,'redgem')) end
+            firstOK,first=Gift(bag,'redgem',40)
+            assert(firstOK and first.removed and bag._klbq_rubies:value()==41)
+            partialOK,partial=Gift(bag,'redgem',7)
+            assert(partialOK and partial.components.stackable:StackSize()==3 and not partial.removed)
             excessRubyOK,excessRuby=Gift(bag,'redgem',2)
             assert(Gift(bag,'minerhat'))
             for i=1,4 do assert(Gift(bag,'bluegem')) end
@@ -135,7 +138,37 @@ class SingularityMinerHatUpgrade(unittest.TestCase):
         self.assertEqual(self.lua.eval("lights[2].radius"), 5.5)
         self.assertAlmostEqual(self.lua.eval("restored.components.armor.absorb_percent"), .9)
         self.assertTrue(self.lua.eval("restored.components.armor:IsIndestructible()"))
+        self.assertTrue(self.lua.eval("restored.components.trader.enabled"))
+        self.assertTrue(self.lua.eval("(Gift(restored,'orangegem',5))"))
         self.assertFalse(self.lua.eval("restored.components.trader.enabled"))
+
+    def test_orange_gem_progress_saves_and_unlocks_only_the_worn_bag(self):
+        lua = self.lua
+        self.assertTrue(lua.eval("(Gift(bag,'orangegem',2))"))
+        self.assertIn("2/5", lua.eval("bag:GetDisplayName()"))
+        lua.execute("""
+            Bag=require('klbq_kanami/bag')
+            gear={equipslots={},GetEquippedItem=function(s,slot)return s.equipslots[slot]end}
+            save={};bag:OnSave(save)
+            restored=bagprefab.fn();restored:OnLoad(save)
+            EQUIPSLOTS.BACK='back'
+            gear.equipslots.back=restored
+        """)
+        self.assertIsNone(lua.eval("Bag.GetPulseBag(gear)"))
+        lua.execute("success,remaining=Gift(restored,'orangegem',6)")
+        self.assertTrue(lua.eval("success"))
+        self.assertEqual(lua.eval("remaining.components.stackable:StackSize()"), 3)
+        self.assertIn("已解锁", lua.eval("restored:GetDisplayName()"))
+        self.assertTrue(lua.eval("Bag.GetPulseBag(gear)==restored"))
+        self.assertFalse(lua.eval("(Gift(restored,'orangegem',1))"))
+        lua.execute("""
+            save={};restored:OnSave(save)
+            restored=bagprefab.fn();restored:OnLoad(save)
+            gear.equipslots.back=nil;gear.equipslots.body=restored
+        """)
+        self.assertTrue(lua.eval("Bag.GetPulseBag(gear)==restored"))
+        lua.execute("gear.equipslots.body=nil")
+        self.assertIsNone(lua.eval("Bag.GetPulseBag(gear)"))
 
     def test_legacy_eyeball_save_keeps_hat_upgrade_available_without_free_light(self):
         self.lua.execute("bag:OnLoad({klbq_eyeball=true});Wear(bag,giver)")

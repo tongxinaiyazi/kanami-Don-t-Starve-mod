@@ -31,10 +31,11 @@ local function fn()
         inst:AddTag(tag)
     end
     for _, key in ipairs(Imprint.KEYS) do
-        inst["_klbq_imprint_"..key] = net_bool(inst.GUID, "klbq_imprint."..key, "klbq_imprintdirty")
+        inst["_klbq_imprint_"..key] = net_bool(inst.GUID, "klbq_imprint."..key, Imprint.DIRTY)
     end
-    inst._klbq_imprint_speed = net_bool(inst.GUID, "klbq_imprint.speed", "klbq_imprintdirty")
-    inst:ListenForEvent("klbq_imprintdirty", Imprint.RefreshVisuals)
+    inst._klbq_imprint_speed = net_bool(inst.GUID, "klbq_imprint.speed", Imprint.DIRTY)
+    inst._klbq_imprint_greengems = net_byte(inst.GUID, "klbq_imprint.greengems", Imprint.DIRTY)
+    inst:ListenForEvent(Imprint.DIRTY, Imprint.RefreshVisuals)
     Imprint.RefreshVisuals(inst)
     local displayname = inst.GetDisplayName
     inst.GetDisplayName = function(self, ...)

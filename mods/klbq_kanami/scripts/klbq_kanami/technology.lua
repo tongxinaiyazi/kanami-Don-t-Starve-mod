@@ -1,5 +1,62 @@
 local M={}
 local KEY="KLBQ_STRING"
+local crystal_recipes={
+    klbq_ammo_doom={bit=1,product="klbq_ammo_doom"},
+    klbq_crystal_opalpreciousgem={bit=2,product="opalpreciousgem"},
+    klbq_resource_bablo_crystal={bit=4,product="klbq_resource_bablo_crystal"},
+}
+local crystal_tags={"klbq_crystal","prototyper"}
+local crystal_exclude_tags={"INLIMBO"}
+
+local function IsLivingKanami(inst)
+    if inst==nil or inst.prefab~="klbq_kanami" or not inst:IsValid()
+        or not inst:HasTag("klbq_kanami") or inst:HasTag("playerghost") then return false end
+    local health=inst.components.health
+    return health==nil or not health:IsDead()
+end
+
+local function HasBuilt(inst, recipe_bit)
+    local built=inst._klbq_crystal_built
+    return recipe_bit~=nil and built~=nil and math.floor(built:value()/recipe_bit)%2==1
+end
+
+local function HasWorkingCrystal(inst)
+    local pos=inst:GetPosition()
+    for _, crystal in ipairs(TheSim:FindEntities(pos.x,pos.y,pos.z,TUNING.RESEARCH_MACHINE_DIST,
+        crystal_tags,crystal_exclude_tags)) do
+        local prototyper=crystal.components.prototyper
+        if crystal:IsValid() and prototyper~=nil and prototyper:CanUsePrototyper(inst) then return true end
+    end
+    return false
+end
+
+function M.IsCrystalRecipe(recipe)
+    return recipe~=nil and crystal_recipes[recipe.name]~=nil
+end
+
+function M.HasMasteredRecipe(inst, recipe)
+    local mastery=recipe~=nil and crystal_recipes[recipe.name] or nil
+    return mastery~=nil and IsLivingKanami(inst) and inst._klbq_memory_sequence~=nil
+        and inst._klbq_memory_sequence:value() and HasBuilt(inst,mastery.bit)
+end
+
+function M.CanBuild(recipe, inst)
+    -- Native Builder:DoBuild calls this before clearing buffered builds or consuming ingredients.
+    return M.HasMasteredRecipe(inst,recipe) or (IsLivingKanami(inst) and HasWorkingCrystal(inst))
+end
+
+function M.RecordCrystalBuild(inst, data)
+    local recipe=data~=nil and data.recipe or nil
+    local mastery=recipe~=nil and crystal_recipes[recipe.name] or nil
+    -- Gem Core temporarily changes recipe.product while the native builder emits builditem.
+    if mastery~=nil and data.item~=nil and data.item.prefab==mastery.product
+        and inst._klbq_crystal_built~=nil and not HasBuilt(inst,mastery.bit)
+        and IsLivingKanami(inst) and HasWorkingCrystal(inst) then
+        local built=inst._klbq_crystal_built
+        built:set(built:value()+mastery.bit)
+        inst:PushEvent("unlockrecipe")
+    end
+end
 
 local function DefaultZero(tree)
     if type(tree)=="table" and tree[KEY]==nil then tree[KEY]=0 end

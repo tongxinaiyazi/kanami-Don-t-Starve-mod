@@ -1,4 +1,5 @@
 local Bag = require("klbq_kanami/bag")
+local Technology = require("klbq_kanami/technology")
 local M = {}
 local MEMORY = "klbq_resource_memory_sequence"
 local VISION = "klbq_singularity"
@@ -57,13 +58,17 @@ function M.CollectInventoryActions(item, doer, actions)
 end
 
 local portable_levels = setmetatable({}, {__mode = "k"})
-local function EnablePortableScience(builder)
-    if builder == nil then return end
+local function EnableRecipeMemory(builder)
+    if builder == nil or builder._klbq_recipe_memory then return end
+    builder._klbq_recipe_memory = true
     local knows = builder.KnowsRecipe
     builder.KnowsRecipe = function(self, recipe, ...)
+        local checked = recipe
+        if type(checked) == "string" then checked = GetValidRecipe(checked) end
+        if Technology.IsCrystalRecipe(checked) then return Technology.HasMasteredRecipe(self.inst, checked) end
         local memory = self.inst._klbq_memory_sequence
         if memory == nil or not memory:value() then return knows(self, recipe, ...) end
-        if type(recipe) == "string" then recipe = GetValidRecipe(recipe) end
+        recipe = checked
         if recipe ~= nil and not recipe.nounlock and not recipe.manufactured and recipe.station_tag == nil
             and not recipe.unlocks_from_skin and (recipe.level.SCIENCE or 0) > 0
             and recipe.level.SCIENCE <= TECH.SCIENCE_TWO.SCIENCE then
@@ -86,24 +91,35 @@ end
 local function RefineMemory(inst)
     local memory = inst._klbq_memory_sequence
     if memory == nil then return end
-    EnablePortableScience(inst.replica.builder)
-    inst:ListenForEvent("klbq_memorysequencedirty", function() inst:PushEvent("unlockrecipe") end)
+    local built = inst._klbq_crystal_built
+    EnableRecipeMemory(inst.replica.builder)
+    local function Refresh() inst:PushEvent("unlockrecipe") end
+    inst:ListenForEvent("klbq_memorysequencedirty", Refresh)
+    inst:ListenForEvent("klbq_crystalbuiltdirty", Refresh)
     if not TheWorld.ismastersim then return end
-    EnablePortableScience(inst.components.builder)
+    EnableRecipeMemory(inst.components.builder)
+    inst:ListenForEvent("builditem", Technology.RecordCrystalBuild)
 
-    -- Native Builder owns learned recipes, including ones learned before the
-    -- upgrade. Persist only the additional portable-science entitlement here.
+    -- Player save records travel through native shard migration along with inventory.
     local onsave, onload = inst.OnSave, inst.OnLoad
     inst.OnSave = function(self, data, ...)
         local refs = onsave ~= nil and onsave(self, data, ...) or nil
         data.klbq_memory_sequence = memory:value() or nil
+        local mask = built ~= nil and built:value() or 0
+        data.klbq_crystal_built = mask > 0 and mask or nil
         return refs
     end
     inst.OnLoad = function(self, data, ...)
         local result = onload ~= nil and onload(self, data, ...) or nil
-        if data ~= nil and data.klbq_memory_sequence == true then
-            memory:set(true)
-            self:PushEvent("unlockrecipe")
+        if data ~= nil then
+            local mask = data.klbq_crystal_built
+            if built ~= nil and type(mask) == "number" and mask >= 1 and mask <= 7 and mask == math.floor(mask) then
+                built:set(mask)
+            end
+            if data.klbq_memory_sequence == true then
+                memory:set(true)
+                Refresh()
+            end
         end
         return result
     end
@@ -162,7 +178,10 @@ function M.Install(env)
     local strings = G.STRINGS
     strings.NAMES.KLBQ_EMBER_CORE = "弦海信标·余烬核心"
     strings.CHARACTERS.GENERIC.DESCRIBE.KLBQ_EMBER_CORE = "龙蝇的余热仍在弦海信标中跳动。"
-    strings.RECIPE_DESC.KLBQ_RESOURCE_MEMORY_SEQUENCE = "记下学过的配方，随身携带炼金引擎级科技。可使用未通电的知识饮水机。"
+    strings.RECIPE_DESC.KLBQ_RESOURCE_TERMINAL_KANAMI = "拼合序列因子终端的左右两半。"
+    strings.RECIPE_DESC.KLBQ_CRYSTAL_OPALPRECIOUSGEM = "汇集六色宝石，凝成彩虹宝石。"
+    strings.RECIPE_DESC.KLBQ_RESOURCE_BABLO_CRYSTAL = "将五颗彩虹宝石凝为巴布洛晶核。"
+    strings.RECIPE_DESC.KLBQ_RESOURCE_MEMORY_SEQUENCE = "铭记已做过的水晶配方，随身携带炼金引擎级科技。可使用未通电的知识饮水机。"
 
     use = G.Action({priority = 2, mount_valid = true})
     use.id, use.str, use.fn = "KLBQ_MEMORY_SEQUENCE", "铭记配方", Remember
@@ -170,6 +189,11 @@ function M.Install(env)
     for _, sg in ipairs({"wilson", "wilson_client"}) do
         env.AddStategraphActionHandler(sg, G.ActionHandler(use, "doshortaction"))
     end
+    env.AddClassPostConstruct("components/builder_replica", function(builder)
+        -- A networked character can receive its builder replica after the
+        -- prefab hook. Install the same checks when that replica is created.
+        if builder.inst._klbq_memory_sequence ~= nil then EnableRecipeMemory(builder) end
+    end)
     env.AddPrefabPostInit("klbq_kanami", RefineMemory)
     env.AddPrefabPostInit("archive_lockbox_dispencer", InstallArchiveAccess)
     env.AddPlayerPostInit(InstallVision)

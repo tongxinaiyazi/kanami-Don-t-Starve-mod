@@ -469,9 +469,9 @@ class Requiem(unittest.TestCase):
                 self.lua.execute(change)
                 self.assertFalse(self.lua.eval('requiem.Cast(player)'))
 
-    def test_native_circle_triggers_kanami_passive_once_globally_and_z_once(self):
-        for z, first, second in ((False, 1000-51-51-(1000-51)*.03, 949),
-                                (True, 1000-76.5-76.5-(1000-76.5)*.03*1.5, 923.5)):
+    def test_native_circle_triggers_kanami_passive_once_on_each_recipient(self):
+        for z, expected in ((False, 1000-51-51-(1000-51)*.03),
+                            (True, 1000-76.5-76.5-(1000-76.5)*.03*1.5)):
             with self.subTest(z=z):
                 self.setUp();self.native_target()
                 for name in ("klbq_kanami/rules", "klbq_kanami/compat", "klbq_kanami/damage",
@@ -495,8 +495,8 @@ class Requiem(unittest.TestCase):
                 """)
                 self.lua.globals().enabled = z
                 self.lua.execute("k.state.zenabled=enabled;sweep();tick(.6)")
-                self.assertAlmostEqual(self.lua.eval("target.components.health.currenthealth"), first)
-                self.assertAlmostEqual(self.lua.eval("second.components.health.currenthealth"), second)
+                self.assertAlmostEqual(self.lua.eval("target.components.health.currenthealth"), expected)
+                self.assertAlmostEqual(self.lua.eval("second.components.health.currenthealth"), expected)
                 self.assertAlmostEqual(self.lua.eval("k:Remaining('passive')"), 1.5)
                 self.assertEqual(self.lua.eval("hand.components.finiteuses:GetUses()"), 599)
 

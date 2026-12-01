@@ -259,7 +259,7 @@ class PredictionBalance(unittest.TestCase):
           TheWorld.ismastersim=false;Asset=function() return {} end
           package.preload['prefabs/player_common']=function() return function(n,p,a,common) return common end end
           net_bool=function() return {v=false,value=function(s) return s.v end,set=function(s,v) s.v=v end} end
-          net_ushortint=net_bool;net_float=net_bool;net_entity=net_bool;net_byte=net_bool
+          net_ushortint=net_bool;net_float=net_bool;net_entity=net_bool;net_byte=net_bool;net_tinybyte=net_bool
           inst.MiniMapEntity={SetIcon=function() end};inst.Physics.GetCollisionMask=function() return 31 end
           tasks={};inst.DoTaskInTime=function(s,t,f) tasks[#tasks+1]=f;return {Cancel=function() end} end
           function drain() local q=tasks;tasks={};for _,f in ipairs(q) do f(inst) end end

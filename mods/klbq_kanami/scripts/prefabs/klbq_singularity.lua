@@ -66,13 +66,19 @@ local function OnUnequip(inst, owner)
     owner:PushEvent(Bag.LIGHT_DIRTY)
 end
 
-local function CanAcceptUpgrade(inst, item)
-    return item ~= nil and Bag.CanUpgrade(inst, item.prefab)
+local function CanAcceptUpgrade(inst, item, giver)
+    if item == nil or not Bag.CanUpgrade(inst, item.prefab) then return false end
+    if item.prefab == "orangegem" then
+        local carried = item.components.inventoryitem
+        return inst:IsValid() and item:IsValid() and giver ~= nil and giver:IsValid()
+            and not giver:HasTag("playerghost") and carried ~= nil and carried:GetGrandOwner() == giver
+    end
+    return true
 end
 
 local function RefreshTrader(inst)
     if inst._klbq_eyeball:value() and inst._klbq_rubies:value() == Bag.MAX_RUBIES
-        and inst._klbq_nightvision:value() then
+        and inst._klbq_nightvision:value() and inst._klbq_orangegems:value() == Bag.MAX_ORANGE_GEMS then
         inst.components.trader:Disable()
     else
         inst.components.trader:Enable()
@@ -137,17 +143,20 @@ local function RefreshWornLight(inst)
     end
 end
 
-local function OnAcceptUpgrade(inst, giver, item)
+local function OnAcceptUpgrade(inst, giver, item, count)
     if item.prefab == "deerclops_eyeball" then
         UpgradeEyeball(inst)
     elseif item.prefab == "minerhat" then
         UpgradeMinerhat(inst)
     elseif item.prefab == "redgem" then
-        SetArmor(inst, inst._klbq_rubies:value() + 1)
+        SetArmor(inst, inst._klbq_rubies:value() + count)
         RefreshTrader(inst)
     elseif item.prefab == "bluegem" then
         inst._klbq_sapphires:set(inst._klbq_sapphires:value() + 1)
         RefreshWornLight(inst)
+    elseif item.prefab == "orangegem" then
+        inst._klbq_orangegems:set(inst._klbq_orangegems:value() + count)
+        RefreshTrader(inst)
     elseif item.prefab == Bag.CORE then
         inst._klbq_nightvision:set(true)
         RefreshWornLight(inst)
@@ -160,6 +169,7 @@ local function OnSave(inst, data)
     data.klbq_minerhat = inst._klbq_minerhat:value() or nil
     data.klbq_rubies = inst._klbq_rubies:value()
     data.klbq_sapphires = inst._klbq_sapphires:value()
+    data.klbq_orangegems = inst._klbq_orangegems:value()
     data.klbq_nightvision = inst._klbq_nightvision:value() or nil
 end
 
@@ -175,6 +185,7 @@ local function OnLoad(inst, data)
     end
     if data ~= nil then
         SetArmor(inst, math.clamp(math.floor(tonumber(data.klbq_rubies) or 0), 0, Bag.MAX_RUBIES))
+        inst._klbq_orangegems:set(math.clamp(math.floor(tonumber(data.klbq_orangegems) or 0), 0, Bag.MAX_ORANGE_GEMS))
         RefreshTrader(inst)
     end
 end
@@ -198,6 +209,7 @@ local function fn()
     inst._klbq_minerhat = net_bool(inst.GUID, "klbq_singularity.minerhat", "klbq_minerhatdirty")
     inst._klbq_rubies = net_byte(inst.GUID, "klbq_singularity.rubies")
     inst._klbq_sapphires = net_byte(inst.GUID, "klbq_singularity.sapphires")
+    inst._klbq_orangegems = net_byte(inst.GUID, "klbq_singularity.orangegems", Bag.PULSE_DIRTY)
     inst._klbq_nightvision = net_bool(inst.GUID, "klbq_singularity.nightvision", Bag.LIGHT_DIRTY)
 
     local oldname = inst.GetDisplayName
@@ -207,8 +219,12 @@ local function fn()
             if name == nil then return nil end
             local armor = 2 * self._klbq_rubies:value()
             local light = self._klbq_minerhat:value() and (self._klbq_sapphires:value() + 1) or 0
-            return name..string.format("\n护甲 %d%% · 光源 %s", armor,
-                self._klbq_nightvision:value() and "夜视" or light > 0 and string.format("%.1f", 2 + .5 * light) or "未解锁")
+            local orangegems = self._klbq_orangegems:value()
+            local pulse = orangegems == Bag.MAX_ORANGE_GEMS and "已解锁"
+                or string.format("橙宝石 %d/%d", orangegems, Bag.MAX_ORANGE_GEMS)
+            return name..string.format("\n护甲 %d%% · 光源 %s\n弦能脉冲 %s", armor,
+                self._klbq_nightvision:value() and "夜视" or light > 0 and string.format("%.1f", 2 + .5 * light) or "未解锁",
+                pulse)
         end
     end
     MakeInventoryFloatable(inst, "small", .15, .7)
@@ -252,9 +268,27 @@ local function fn()
 
     inst:AddComponent("trader")
     inst.components.trader.acceptnontradable = true
-    -- Native Trader defaults to one item per GIVE, including stacked eyes.
-    inst.components.trader:SetAbleToAcceptTest(CanAcceptUpgrade)
-    inst.components.trader:SetOnAccept(OnAcceptUpgrade)
+    local trader = inst.components.trader
+    trader:SetAbleToAcceptTest(CanAcceptUpgrade)
+    trader:SetOnAccept(OnAcceptUpgrade)
+    local acceptgift = trader.AcceptGift
+    local accepting
+    trader.AcceptGift = function(self, giver, item, count)
+        if accepting then return false end
+        if item and (item.prefab == "redgem" or item.prefab == "orangegem") then
+            local stack = item.components.stackable
+            local available = stack and stack:StackSize() or 1
+            local remaining = item.prefab == "redgem" and (Bag.MAX_RUBIES - inst._klbq_rubies:value())
+                or (Bag.MAX_ORANGE_GEMS - inst._klbq_orangegems:value())
+            count = math.min(count or available, available, remaining)
+            if count <= 0 then return false end
+        end
+        accepting = true
+        local ok, accepted = pcall(acceptgift, self, giver, item, count)
+        accepting = nil
+        if not ok then error(accepted, 0) end
+        return accepted
+    end
     inst:ListenForEvent("onremove", RemoveLight)
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad

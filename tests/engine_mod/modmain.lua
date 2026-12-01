@@ -91,6 +91,22 @@ AddSimPostInit(function()
             modimport("imprint.lua");RunKanamiImprintChecks({player=p,check=check,eq=eq})
             return
         end
+        if mode=="defenses" then
+            modimport("defenses.lua")
+            RunKanamiDefenseChecks({player=p,check=check,eq=eq,done=function()
+                print("[KANAMI_TEST] COMPLETE")
+                G.TheWorld:DoTaskInTime(1,function() G.c_shutdown(false) end)
+            end})
+            return
+        end
+        if mode=="growth" then
+            modimport("growth.lua")
+            RunKanamiGrowthChecks({player=p,check=check,eq=eq,done=function()
+                print("[KANAMI_TEST] COMPLETE")
+                G.TheWorld:DoTaskInTime(1,function() G.c_shutdown(false) end)
+            end})
+            return
+        end
         if mode=="audit" then
             modimport("audit_lifecycle.lua")
             RunKanamiLifecycleAuditChecks({player=p,check=check,eq=eq,done=function()

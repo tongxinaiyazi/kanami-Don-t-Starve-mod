@@ -7,6 +7,7 @@ class Domain(unittest.TestCase):
   self.lua=LuaRuntime(unpack_returned_tuples=True)
   self.lua.globals().package.loaded['klbq_kanami/rules']=self.lua.execute((ROOT/'mods/klbq_kanami/scripts/klbq_kanami/rules.lua').read_text(encoding='utf8'))
   self.lua.globals().package.loaded['klbq_kanami/cleanse']=self.lua.execute((ROOT/'mods/klbq_kanami/scripts/klbq_kanami/cleanse.lua').read_text(encoding='utf8'))
+  self.lua.execute("package.preload['klbq_kanami/bag'] = function() return {GetPulseBag=function(inv) return inv and inv.pulsebag end} end")
   for name in ('recruit','hermit','agriculture'):
    self.lua.globals().package.loaded['klbq_kanami/'+name]=self.lua.execute((ROOT/'mods/klbq_kanami/scripts/klbq_kanami'/f'{name}.lua').read_text(encoding='utf8'))
   self.m=self.lua.execute((ROOT/'mods/klbq_kanami/scripts/klbq_kanami/domain.lua').read_text(encoding='utf8'))
@@ -28,6 +29,66 @@ class Domain(unittest.TestCase):
   self.assertEqual(t.components.locomotor.m,.5)
   self.m.Remove(a,aa);self.assertEqual(t.components.locomotor.m,.5)
   self.m.Remove(b,bb);self.assertEqual(t.components.locomotor.m,1)
+ def test_upgraded_domain_pulses_as_one_native_physical_batch(self):
+  self.lua.globals().domain=self.m
+  self.lua.execute('''
+   TheWorld={ismastersim=true}
+   local owner=a
+   local bag={};owner.components.inventory={}
+   local comp={inst=owner,active=true,alive=true,groups=0}
+   function comp:IsX() return self.active end
+   function comp:Alive() return self.alive end
+   function comp:IsZ() return true end
+   function comp:WithEchoWindow(fn,snapshot)
+    assert(snapshot.power==5 and snapshot.zmult==1.5)
+    self.groups=self.groups+1
+    fn()
+   end
+   local task
+   function owner:DoPeriodicTask(interval,run)
+    assert(interval==1)
+    task={run=run,Cancel=function(t) t.cancelled=true end}
+    return task
+   end
+   function owner.components.combat:CanTarget(e) return not e.blocked end
+   function owner.components.combat:IsValidTarget(e) return not e.invalid_target end
+   local function Mob(tag)
+    local e=Target(false);e.hits=0
+    function e:HasTag(k) return k==tag or k==self.extra_tag end
+    function e:HasAnyTag(...)
+     for _,k in ipairs({...}) do if self:HasTag(k) then return true end end
+    end
+    function e.components.combat:GetAttacked(attacker,n,weapon,stimuli)
+     assert(attacker==owner and n==5 and weapon==nil and stimuli=='klbq_domain_pulse')
+     e.hits=e.hits+1
+    end
+    return e
+   end
+   local first,second,ally,player,structure,blocked=Mob(),Mob(),Mob('companion'),Mob('player'),Mob('structure'),Mob()
+   blocked.blocked=true
+   local shadow,nightmare,hand,disappearing,invulnerable=Mob('shadowcreature'),Mob('nightmarecreature'),Mob('shadowcreature'),Mob('shadowcreature'),Mob('shadowcreature')
+   for _,e in ipairs({shadow,nightmare,hand,disappearing,invulnerable}) do e.blocked=true end
+   disappearing.extra_tag='noattack';invulnerable.extra_tag='notarget'
+   TheSim.FindEntities=function(_,x,y,z,r,must)
+    assert(r==12 and must[1]=='_combat' and must[2]=='_health')
+    return {first,second,ally,player,structure,blocked,shadow,nightmare,hand,disappearing,invulnerable}
+   end
+   domain.UpdatePulse(comp);assert(task==nil)
+   owner.components.inventory.pulsebag=bag
+   domain.UpdatePulse(comp);local original=task
+   domain.UpdatePulse(comp);assert(task==original and first.hits==0)
+   task.run()
+   assert(comp.groups==1 and first.hits==1 and second.hits==1)
+   assert(ally.hits+player.hits+structure.hits+blocked.hits==0)
+   assert(shadow.hits==1 and nightmare.hits==1 and hand.hits==1)
+   assert(disappearing.hits+invulnerable.hits==0)
+   owner.components.inventory.pulsebag=nil;task.run()
+   assert(task.cancelled and comp.groups==1)
+   owner.components.inventory.pulsebag=bag;domain.UpdatePulse(comp)
+   comp.active=false;task.run();assert(task.cancelled and comp.groups==1)
+   comp.active=true;domain.UpdatePulse(comp)
+   comp.alive=false;task.run();assert(task.cancelled and comp.groups==1)
+  ''')
  def test_hostile_players_never_receive_creature_debuff(self):
   self.lua.execute('target=Target(true)')
   self.m.Scan(self.lua.globals().a,None)

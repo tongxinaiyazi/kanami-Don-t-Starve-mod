@@ -43,6 +43,9 @@ class ImprintTool(unittest.TestCase):
                 assert(not entities[id].pristine, 'network flag created after pristine')
                 return {current=false,set=function(s,v)s.current=v end,value=function(s)return s.current end}
             end
+            net_byte=function(id,name,dirty)
+                local var=net_bool(id,name,dirty);var.current=0;return var
+            end
             function MakeEntity()
                 guid=guid+1
                 local e={GUID=guid,components={},replica={},tags={},events={},x=0,leds={}}
@@ -137,7 +140,8 @@ class ImprintTool(unittest.TestCase):
             installedactions={}; discoveries={}; handlers={}
             env={GLOBAL=_G, AddAction=function(a)installedactions[a.id]=a end,
                 AddComponentAction=function(k,n,f)discoveries[k..':'..n]=f end,
-                AddStategraphActionHandler=function(n,h)handlers[n]=h end}
+                AddStategraphActionHandler=function(n,h)handlers[n]=h end,
+                AddClassPostConstruct=function() end}
             Imprint=require('klbq_kanami/imprint');Imprint.Install(env)
         """)
         self.lua.execute("toolprefab=(function() " + (SCRIPTS / paths[2]).read_text(encoding="utf-8-sig") + " end)()")
@@ -150,6 +154,56 @@ class ImprintTool(unittest.TestCase):
         self.assertFalse(self.lua.eval("tool.components.tool:CanDoToughWork()"))
         for action in ("CHOP", "MINE", "DIG", "HAMMER"):
             self.assertFalse(self.lua.eval("tool.components.tool:CanDoAction(ACTIONS[...])", action))
+
+    def test_green_gem_efficiency_multiplies_native_work_and_preserves_extra_gems(self):
+        lua = self.lua
+        src = self.native["actions"]
+        blocks = [src[src.index("local function DoToolWork("):src.index("\nlocal function ValidToolWork(")]]
+        blocks.extend(re.search(r"^ACTIONS\." + name + r"\.fn = function.*?^end", src, re.M | re.S).group()
+                      for name in ("CHOP", "MINE", "DIG"))
+        lua.execute("ShouldItemMimicBeRevealedFor=function()return false end\n" + "\n".join(blocks))
+        lua.execute("""
+            function Give(prefab, count)
+                local sample=Sample(prefab,100,count)
+                if prefab=='greengem' then sample.components.finiteuses=nil end
+                return tool.components.trader:AcceptGift(giver,sample),sample
+            end
+            function Work(id)
+                local action=ACTIONS[id]
+                local target=MakeEntity()
+                local work=target.components
+                work.workable={CanBeWorked=function()return true end,
+                    GetWorkAction=function() return action end,
+                    ShouldRecoil=function(_,_,_,amount)return false,amount end,
+                    WorkedBy_Internal=function(_,_,amount)work.amount=amount end}
+                assert(action.fn({invobject=tool,target=target,doer=giver}))
+                return work.amount
+            end
+            assert(Give('goldenaxe'))
+            tool.components.equippable.IsRestricted=function()return false end
+        """)
+        self.assertEqual(lua.eval("Work('CHOP')"), 1)
+        self.assertTrue(lua.eval("(Give('greengem',1))"))
+        self.assertEqual(lua.eval("Work('CHOP')"), 2)
+        self.assertIn("200%", lua.eval("tool:GetDisplayName()"))
+        lua.execute("""
+            assert(Give('goldenpickaxe'))
+            assert(Give('goldenshovel'))
+            assert(Give('multitool_axe_pickaxe'))
+            success,spare=Give('greengem',6)
+        """)
+        self.assertTrue(lua.eval("success"))
+        self.assertEqual(lua.eval("spare.components.stackable:StackSize()"), 3)
+        for action in ("CHOP", "MINE", "DIG"):
+            self.assertEqual(lua.eval("Work(...)", action), 5)
+        self.assertTrue(lua.eval("tool.components.tool:CanDoToughWork()"))
+        self.assertFalse(lua.eval("(Give('greengem',1))"))
+        lua.execute("""
+            saved=tool.components.klbq_imprint:OnSave()
+            tool=toolprefab.fn();tool.components.klbq_imprint:OnLoad(saved)
+        """)
+        self.assertIn("500%", lua.eval("tool:GetDisplayName()"))
+        self.assertEqual(lua.eval("tool.components.tool:GetEffectiveness(ACTIONS.DIG)"), 5)
 
     def test_walrus_tusk_consumes_one_for_permanent_handheld_cane_speed(self):
         self.lua.execute("sample=Sample('walrus_tusk',100,2);sample.components.finiteuses=nil")

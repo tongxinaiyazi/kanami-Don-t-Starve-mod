@@ -7,6 +7,36 @@ sys.path.insert(0,str(ROOT/'tools'))
 from inspect_dst_assets import read_anim, read_build, read_game_zip
 
 class Assets(unittest.TestCase):
+ def test_defense_builds_have_placement_states_and_inventory_art(self):
+  from xml.etree import ElementTree as ET
+  mod=ROOT/'mods/klbq_kanami'
+  expected={'klbq_meow_turret':{'idle','active','dormant'},
+            'klbq_bulletproof_window':{'idle','active','dormant'},'klbq_string_armor':{'idle'}}
+  atlas=ET.parse(mod/'images/klbq_defense_items.xml')
+  self.assertEqual({e.get('name') for e in atlas.findall('./Elements/Element')},
+                   {name+'.tex' for name in expected})
+  self.assertEqual((mod/'images/klbq_defense_items.tex').read_bytes()[:4],b'KTEX')
+  for name,animations in expected.items():
+   with zipfile.ZipFile(mod/'anim'/(name+'.zip')) as archive:
+    build=read_build(archive.read('build.bin'))
+    decoded=read_anim(archive.read('anim.bin'))
+   self.assertEqual(build['name'],name)
+   self.assertEqual({item['name'] for item in decoded if item['root']==name},animations)
+   if name=='klbq_string_armor':
+    self.assertEqual({s['name'] for s in build['symbols']},{name})
+   else:
+     symbols={s['name']:s['frames'][0] for s in build['symbols']}
+     for animation in decoded:
+      for frame in animation['frames']:
+       element=frame['elements'][0]
+       symbol=symbols[element['symbol']]
+       x,y,w,h=frame['box']
+       self.assertAlmostEqual(y,symbol['y']+element['ty'],places=4)
+       self.assertGreater(w,symbol['w'])
+       self.assertGreater(h,symbol['h'])
+     prefab=(mod/'scripts/prefabs/klbq_defenses.lua').read_text(encoding='utf-8')
+     self.assertIn('inst.AnimState:SetRayTestOnBB(true)',prefab)
+
  def test_imprint_shovel_blade_faces_the_native_working_end_for_every_unlock_mask(self):
   import numpy as np
   from xml.etree import ElementTree as ET

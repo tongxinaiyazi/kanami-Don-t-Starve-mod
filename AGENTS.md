@@ -162,14 +162,13 @@ end
 - 该仓库跟踪香奈美角色模组、配套资源包源码、当前美术工程、工具、测试、发布资料和版本校验清单。按 `.gitignore` 管理共享工作区中的其他项目、历史副本、依赖缓存、日志及生成 ZIP。
 - 以后每次用户要求“准备发布包”“打包发布”或同义操作，都要在完成版本更新、相应验证和打包后，提交本次相关变化并推送到此 GitHub。用户已授权此后每次发布准备时同步推送，无需重复请求确认。
 - 打包继续使用 `tools/package_kanami.py`，工坊待上传目录继续采用 `D:\SOFTWARE\DSTWorkshop\klbq_kanami`，ZIP 位于项目 `dist`，文案位于对应版本的 `发布资料` 目录。
-- 临时同步本机工坊下载副本时，同时核对 `mod.manifest` 的路径哈希是否覆盖当前运行文件。新增 Lua 路径需要纳入该清单，并完整重启游戏加载。可使用 `tools/run_kanami_engine.py --workshop-runtime --inventory-guard-only --equipment` 在隔离世界验证实际工坊副本及清单。
+- 订阅目录 `E:\steam\steamapps\workshop\content\322330\3827702076` 由 Steam 管理，供加入使用工坊版的服务器。开发、测试、打包与上传准备都不得覆盖该目录或它的 `mod.manifest`。核验已安装的工坊版时，可使用 `tools/run_kanami_engine.py --workshop-runtime --inventory-guard-only --equipment` 在隔离世界加载 Steam 提供的文件。
 - 提交前检查暂存文件及差异，排除凭据和本地运行数据。使用普通 `git push origin main`，保留远端已有提交。内容无变化时可直接核对并推送当前提交。
 - 推送后读取远端 `main` 的提交号，与本地 `HEAD` 核对。网络或鉴权失败时保留已生成的发布包，排查并重试，交付时准确说明打包与推送各自的完成状态。
 
 ## 13. 香奈美每次修改后的本地安装
 
-- 用户于 2026-11-16 明确要求每次修改后更新替换本地 Mod。开发验证通过后，执行 `powershell -File tools/deploy_kanami.ps1`，同步本地开发副本与已订阅的工坊 3827702076 实际运行目录。
-- 本地部署独立于发布打包。默认更新 `E:\steam\steamapps\common\Don't Starve Together\mods\klbq_kanami` 和 `E:\steam\steamapps\workshop\content\322330\3827702076`，以实际安装及加载日志核对目录。
-- 部署工具备份被替换文件、更新工坊 `mod.manifest`，并逐文件核对 SHA256。检查结果写入 `docs/reports/local-deploy-latest.json`。
+- 开发验证通过后，执行 `powershell -File tools/deploy_kanami.ps1`，只同步 `E:\steam\steamapps\common\Don't Starve Together\mods\klbq_kanami`。用 `-ValidateOnly` 查看部署目标。发布打包使用第 12 节中的待上传目录。
+- 本地部署工具备份被替换文件，并逐文件核对 SHA256。检查结果写入 `docs/reports/local-deploy-latest.json`。
 - 运行代码、配置结构、资源或新增路径需要完整退出游戏后替换，随后重载 Lua 和网络变量。仅版本标记、加载日志版本与说明文档变化时，部署工具先验证其余内容完全一致，再同步文件并提示完整重启后加载新版本信息。
-- 交付前验证实际工坊副本的加载及本次功能。可以执行 `tools/run_kanami_engine.py --workshop-runtime` 的对应专项检查，明确客户端实际操作的验证范围。
+- 开发功能在本地开发副本或独立测试副本验证。自建开发测试服启用本地副本，加入工坊服使用 Steam 订阅版。用加载日志核对 `klbq_kanami` 和 `workshop-3827702076`，同一世界只启用一份香奈美。

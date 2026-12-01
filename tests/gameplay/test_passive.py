@@ -68,6 +68,31 @@ class Passive(unittest.TestCase):
         self.assertEqual(self.lua.eval('planarhits'),2)
         self.assertAlmostEqual(self.lua.eval('trueamount'),(950-34-950*.03)*.03)
 
+    def test_window_echoes_on_distinct_actual_recipients_only(self):
+        self.target()
+        self.lua.execute('''
+          local hp2={currenthealth=1000,IsDead=hp.IsDead,DoDelta=hp.DoDelta}
+          other={components={health=hp2,combat=target.components.combat},IsValid=target.IsValid,
+            IsInLimbo=target.IsInLimbo,PushEvent=target.PushEvent}
+          function hit(t,n,redirected)
+            component:OnHit({target=t,damage=10,damageresolved=n,redirected=redirected,weapon=weapon})
+          end
+          component:WithEchoWindow(function()
+            hit(target,0);hit(other,10,target);hit(target,10);hit(target,10);hit(other,10)
+          end,{power=10,zmult=1.5})
+        ''')
+        self.assertEqual(self.lua.eval('planarhits'),2)
+        self.assertEqual(self.lua.eval('planaramount'),15)
+        self.assertEqual(self.lua.eval('truehits'),2)
+        self.assertAlmostEqual(self.lua.eval('trueamount'),45)
+        self.assertFalse(self.lua.eval('component:Echo(other,snap)'))
+
+    def test_global_multiplier_only_scales_the_planar_echo(self):
+        self.target()
+        self.lua.execute('require("klbq_kanami/rules").Grow(component.state); component:Echo(target,snap)')
+        self.assertAlmostEqual(self.lua.eval('planaramount'),34*1.01)
+        self.assertAlmostEqual(self.lua.eval('trueamount'),950*.04)
+
     def test_true_damage_respects_hit_cap_and_invincibility(self):
         self.target()
         self.lua.execute('hp.cap=10;component:Echo(target,snap)')

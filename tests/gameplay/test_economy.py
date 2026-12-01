@@ -166,7 +166,7 @@ class Recipes(unittest.TestCase):
         from lupa.lua51 import LuaRuntime
         lua=LuaRuntime(unpack_returned_tuples=True)
         lua.execute("""
-          TECH={SCIENCE_ONE=1,SCIENCE_TWO=2,KLBQ_STRING_ONE=3};GLOBAL=_G;recipes={}
+          TECH={NONE=0,SCIENCE_ONE=1,SCIENCE_TWO=2,KLBQ_STRING_ONE=3};GLOBAL=_G;recipes={}
           Ingredient=function(name,n,atlas)return {name=name,n=n,atlas=atlas}end
           env={GLOBAL=_G,AddRecipe2=function(name,ingredients,tech,config,filters)
             assert(not recipes[name]);recipes[name]={ingredients=ingredients,tech=tech,config=config,filters=filters}
@@ -174,20 +174,27 @@ class Recipes(unittest.TestCase):
         """)
         path=ROOT/'mods/klbq_kanami/scripts/klbq_kanami/recipes.lua'
         self.assertTrue(path.exists(),'missing economy recipe module')
+        lua.execute('package.preload["klbq_kanami/technology"]=function() '+path.with_name('technology.lua').read_text(encoding='utf-8')+' end')
         module=lua.execute(path.read_text(encoding='utf-8'))
         module.Install(lua.globals().env)
         expected={
           'klbq_resource_base_string':(1,8,{'rocks':4,'nitre':2}),
           'klbq_resource_tracing_plate':(2,1,{'goldnugget':2,'papyrus':1,'transistor':1}),
           'klbq_resource_topology_ring':(2,2,{'thulecite':2,'nightmarefuel':2}),
+          'klbq_resource_terminal_kanami':(0,1,{'klbq_terminal_left':1,'klbq_terminal_right':1}),
+          'klbq_resource_bablo_crystal':(3,1,{'opalpreciousgem':5}),
+          'klbq_crystal_opalpreciousgem':(3,1,{key:1 for key in ('yellowgem','orangegem','greengem','purplegem','redgem','bluegem')}),
           'klbq_finale':(2,1,{'redgem':1,'goldnugget':4,'boards':2,'gears':1,'klbq_resource_base_string':4}),
           'klbq_singularity':(1,1,{'silk':6,'goldnugget':2,'rope':2,'klbq_resource_base_string':4}),
-          'klbq_crossbow':(2,1,{'boards':2,'silk':4,'goldnugget':2,'purplegem':1,'klbq_resource_base_string':4}),
+          'klbq_crossbow':(2,1,{'boards':2,'silk':4,'goldnugget':2,'klbq_resource_base_string':4}),
           'klbq_requiem':(1,1,{'flint':8,'boards':2,'goldnugget':2,'rope':2,'klbq_resource_base_string':6}),
           'klbq_ammo_fate':(2,20,{'klbq_resource_topology_ring':2,'nitre':2}),
           'klbq_crystal':(2,1,{'klbq_resource_terminal_kanami':1,'klbq_resource_topology_ring':2,'moonrocknugget':12,'gears':2}),
           'klbq_imprint_tool':(2,1,{'klbq_resource_tracing_plate':1,'klbq_resource_base_string':4,'goldnugget':2,'rope':2}),
           'klbq_region_score':(2,1,{'klbq_resource_topology_ring':2,'klbq_resource_tracing_plate':1}),
+          'klbq_meow_turret':(2,1,{'purplegem':3,'redgem':2,'thulecite':3,'gears':1,'klbq_resource_base_string':8}),
+          'klbq_bulletproof_window':(2,1,{'redgem':4,'yellowgem':2,'thulecite':4,'cutstone':3,'klbq_resource_base_string':8}),
+          'klbq_string_armor':(2,1,{'bluegem':3,'purplegem':1,'thulecite':2,'silk':4,'klbq_resource_base_string':4}),
           'turf_klbq_imprint':(2,2,{'klbq_resource_tracing_plate':2,'cutstone':2,'thulecite':1}),
           'klbq_resource_memory_sequence':(2,1,{'klbq_resource_topology_ring':2,'dreadstone':2,'klbq_resource_tracing_plate':1,'purplegem':1}),
           'klbq_ammo_heart':(1,20,{'rocks':4,'flint':2,'nitre':1}),
@@ -200,12 +207,22 @@ class Recipes(unittest.TestCase):
             self.assertEqual(r.config.builder_tag,'klbq_kanami',name)
             atlas='images/klbq_resources_items.xml' if name.startswith('klbq_resource_') else 'images/klbq_kanami_items.xml'
             if name=='klbq_region_score': atlas='images/klbq_region_score.xml'
+            if name=='klbq_crystal_opalpreciousgem': atlas=False
             if name=='turf_klbq_imprint': atlas='images/turf_klbq_imprint.xml'
+            if name in {'klbq_meow_turret','klbq_bulletproof_window','klbq_string_armor'}:
+                atlas='images/klbq_defense_items.xml'
             self.assertEqual(r.config.atlas,atlas,name)
             if name=='turf_klbq_imprint': self.assertEqual(r.config.image,'turf_klbq_imprint.tex')
             self.assertEqual({v.name:v.n for v in r.ingredients.values()},cost,name)
             for v in r.ingredients.values():
                 if v.name.startswith('klbq_resource_'):self.assertEqual(v.atlas,'images/klbq_resources_items.xml')
+                if v.name.startswith('klbq_terminal_'):self.assertEqual(v.atlas,'images/klbq_terminal_halves.xml')
         doom=lua.globals().recipes.klbq_ammo_doom
         self.assertTrue(doom.config.nounlock);self.assertEqual(doom.config.station_tag,'klbq_crystal')
         self.assertIn('TOOLS',list(lua.globals().recipes.klbq_imprint_tool.filters.values()))
+        for name in ('klbq_meow_turret','klbq_bulletproof_window'):
+            recipe=lua.globals().recipes[name]
+            self.assertEqual(recipe.config.placer,name+'_placer')
+            self.assertIn('STRUCTURES',list(recipe.filters.values()))
+        armor=lua.globals().recipes.klbq_string_armor
+        self.assertIn('ARMOUR',list(armor.filters.values()))

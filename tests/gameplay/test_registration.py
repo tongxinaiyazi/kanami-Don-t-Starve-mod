@@ -13,14 +13,21 @@ class Registration(unittest.TestCase):
   option=next(v for _,v in lua.globals().info.configuration_options.items() if v.name=='fate_crit_fraction')
   self.assertEqual(option.default,.03)
   self.assertEqual([v.data for _,v in option.options.items()],[.03,.05,.1,.2])
+  settings={v.name:v for _,v in lua.globals().info.configuration_options.items()}
+  self.assertEqual(settings['passive_z_cap'].default,.1)
+  self.assertEqual([v.data for _,v in settings['passive_z_cap'].options.items()],[i/10 for i in range(1,10)])
+  self.assertEqual(settings['bablo_damage_cap'].default,.5)
+  self.assertEqual(settings['string_armor_max_shield'].default,100)
+  self.assertEqual([v.data for _,v in settings['bablo_damage_cap'].options.items()],[0,.25,.50,1,2,-1])
  def test_modmain_registers_in_restricted_game_mod_environment(self):
   lua=LuaRuntime(unpack_returned_tuples=True)
-  from resource_fixture import preload_resources, preload_midgame
+  from resource_fixture import preload_resources, preload_midgame, preload_defenses
   preload_resources(lua)
   preload_midgame(lua)
+  preload_defenses(lua)
   lua.execute('''
    STRINGS={CHARACTER_TITLES={},CHARACTER_NAMES={},CHARACTER_DESCRIPTIONS={},CHARACTER_QUOTES={},CHARACTER_SURVIVABILITY={},NAMES={},CHARACTERS={GENERIC={DESCRIBE={}}},SKIN_NAMES={},RECIPE_DESC={}}
-   TheNet={IsDedicated=function() return true end};TECH={SCIENCE_ONE=1,SCIENCE_TWO=2}
+   TheNet={IsDedicated=function() return true end};TECH={NONE=0,SCIENCE_ONE=1,SCIENCE_TWO=2}
    Action=function(v) return v end;ActionHandler=function() return {} end;ACTIONS={DROP={fn=function()end}}
    Ingredient=function(name,num,atlas) return {name=name,num=num,atlas=atlas} end
    Vector3=function(x,y,z) return {x=x,y=y,z=z} end
@@ -40,7 +47,7 @@ class Registration(unittest.TestCase):
    env.AddPlayerPostInit=function() end
    env.AddRecipe2=function(name,ingredients,tech,config) recipes[name]={ingredients=ingredients,tech=tech,config=config} end
   ''')
-  for name in ('klbq_kanami/rules','klbq_kanami/cleanse','klbq_kanami/recruit','klbq_kanami/hermit','klbq_kanami/domain','klbq_kanami/states','klbq_kanami/crossbow','klbq_kanami/requiem','klbq_kanami/curse','klbq_kanami/visual','klbq_kanami/bag','klbq_kanami/speech'):
+  for name in ('klbq_kanami/rules','klbq_kanami/cleanse','klbq_kanami/recruit','klbq_kanami/hermit','klbq_kanami/domain','klbq_kanami/states','klbq_kanami/crossbow','klbq_kanami/requiem','klbq_kanami/curse','klbq_kanami/visual','klbq_kanami/bag','klbq_kanami/speech','klbq_kanami/bablo','klbq_kanami/damage','klbq_kanami/compat'):
    p=ROOT/'mods/klbq_kanami/scripts'/f'{name}.lua'
    lua.execute('package.preload[...] = function() '+p.read_text(encoding='utf8')+' end',name)
   source=(ROOT/'mods/klbq_kanami/modmain.lua').read_text(encoding='utf-8-sig')

@@ -1,12 +1,17 @@
 local G=GLOBAL
 -- The world's mod configuration controls server-authoritative bullet damage.
-require("klbq_kanami/rules").ConfigureFate(GetModConfigData("fate_crit_fraction"))
+local rules=require("klbq_kanami/rules")
+rules.ConfigureFate(GetModConfigData("fate_crit_fraction"))
+rules.ConfigureGrowth(GetModConfigData("passive_z_cap"),GetModConfigData("bablo_damage_cap"))
 PrefabFiles={"klbq_kanami","klbq_finale","klbq_ammo","klbq_kanami_fx","klbq_singularity","klbq_omurice","klbq_crystal","klbq_blade","klbq_crossbow","klbq_requiem","klbq_imprint_tool"}
 PrefabFiles[#PrefabFiles+1]="klbq_region_score"
 PrefabFiles[#PrefabFiles+1]="klbq_ember_core"
+PrefabFiles[#PrefabFiles+1]="klbq_defenses"
+PrefabFiles[#PrefabFiles+1]="klbq_string_armor"
 Assets={
     Asset("ATLAS","images/klbq_kanami_items.xml"),Asset("IMAGE","images/klbq_kanami_items.tex"),
     Asset("ATLAS","images/turf_klbq_imprint.xml"),Asset("IMAGE","images/turf_klbq_imprint.tex"),
+    Asset("ATLAS","images/klbq_defense_items.xml"),Asset("IMAGE","images/klbq_defense_items.tex"),
     Asset("ATLAS","images/map_icons/klbq_kanami.xml"),Asset("IMAGE","images/map_icons/klbq_kanami.tex"),
     Asset("ATLAS","images/avatars/avatar_klbq_kanami.xml"),Asset("IMAGE","images/avatars/avatar_klbq_kanami.tex"),
     Asset("ATLAS","images/avatars/avatar_ghost_klbq_kanami.xml"),Asset("IMAGE","images/avatars/avatar_ghost_klbq_kanami.tex"),
@@ -31,6 +36,9 @@ end
 require("klbq_kanami/resources").Install(env)
 RegisterInventoryItemAtlas("images/klbq_region_score.xml", "klbq_region_score.tex")
 RegisterInventoryItemAtlas("images/turf_klbq_imprint.xml", "turf_klbq_imprint.tex")
+for _,name in ipairs({"klbq_meow_turret","klbq_bulletproof_window","klbq_string_armor"}) do
+    RegisterInventoryItemAtlas("images/klbq_defense_items.xml",name..".tex")
+end
 AddPrefabPostInit("turf_klbq_imprint",function(inst)
     if G.TheWorld.ismastersim then
         inst.components.inventoryitem.atlasname="images/turf_klbq_imprint.xml"
@@ -59,6 +67,9 @@ local descriptions={
     KLBQ_REGION_SCORE={"记录初心的乐谱","这本承载着梦想的乐谱回到了少女的手中。右键打开乐谱，记录脚下地区并选用已记录的地区。"},
     TURF_KLBQ_IMPRINT={"拟态拓印地皮","用乐谱为它留下一个地区的回响。"},
     KLBQ_REQUIEM={"镇魂歌","为远去的回声，留下一段温柔而锋利的尾奏。"},
+    KLBQ_MEOW_TURRET={"火力大喵","装入基弦，对附近的敌对生物发起位面齐射。"},
+    KLBQ_BULLETPROOF_WINDOW={"防弹护窗","装入基弦，吸引附近的敌对生物并反击。"},
+    KLBQ_STRING_ARMOR={"弦能装甲","穿上后可用基弦充能，吸收其他护甲结算后剩余的伤害。"},
 }
 for name,data in pairs(descriptions) do
     S.NAMES[name]=data[1];S.RECIPE_DESC[name]=data[2];S.CHARACTERS.GENERIC.DESCRIBE[name]=data[2]
@@ -73,14 +84,26 @@ S.CHARACTERS.GENERIC.DESCRIBE.KLBQ_AMMO_DOOM="最后一个音符落下，便是�
 require("klbq_kanami/speech").Install(S,env)
 -- Crafting registration uses the shared material catalog.
 require("klbq_kanami/recipes").Install(env)
-require("klbq_kanami/imprint").Install(env, require("klbq_kanami/bag").CollectUpgradeAction)
 local region_actions=require("klbq_kanami/region_actions")
 local midgame=require("klbq_kanami/midgame")
+local bablo=require("klbq_kanami/bablo")
+local string_armor=require("klbq_kanami/string_armor")
+local bag=require("klbq_kanami/bag")
+require("klbq_kanami/imprint").Install(env,function(...)
+    bag.CollectUpgradeAction(...)
+    string_armor.CollectChargeAction(...)
+    string_armor.CollectUpgradeAction(...)
+end)
 region_actions.Install(env)
 midgame.Install(env)
+bablo.Install(env)
+require("klbq_kanami/defenses").Install(env)
+string_armor.Install(env,GetModConfigData("string_armor_max_shield"))
+require("klbq_kanami/damage").Install(env)
 AddComponentAction("INVENTORY","inventoryitem",function(item,doer,actions,right)
     region_actions.CollectInventoryActions(item,doer,actions,right)
     midgame.CollectInventoryActions(item,doer,actions,right)
+    bablo.CollectInventoryActions(item,doer,actions,right)
 end)
 
 -- Container definitions must run on clients before container replicas are built.
@@ -271,7 +294,10 @@ AddComponentPostInit("projectile",function(c)
             local context=source.components.klbq_kanami.attackcontext
             if context then
                 -- DoAttack records this before DropItem removes the weapon.
-                self.inst._klbq_attack_snapshot={power=context.power,zmult=context.zmult,weapon=context.weapon}
+                self.inst._klbq_attack_snapshot={
+                    power=context.power,zmult=context.zmult,weapon=context.weapon,
+                    globalmult=context.globalmult,fraction=context.fraction,
+                }
             else
                 local w=self.inst.components.weapon and self.inst
                     or (owner and owner.components.weapon and owner) or source.components.combat:GetWeapon()
@@ -288,7 +314,10 @@ AddComponentPostInit("complexprojectile",function(c)
     c.Launch=function(self,pos,attacker,weapon,...)
         if attacker and attacker.components.klbq_kanami then
             local context=attacker.components.klbq_kanami.attackcontext
-            self.inst._klbq_attack_snapshot=context and {power=context.power,zmult=context.zmult,weapon=context.weapon} or nil
+            self.inst._klbq_attack_snapshot=context and {
+                power=context.power,zmult=context.zmult,weapon=context.weapon,
+                globalmult=context.globalmult,fraction=context.fraction,
+            } or nil
         else
             self.inst._klbq_attack_snapshot=nil
         end
@@ -296,4 +325,4 @@ AddComponentPostInit("complexprojectile",function(c)
     end
 end)
 if not G.TheNet:IsDedicated() then require("klbq_kanami/client").Install(env) end
-print("[KLBQ_KANAMI] 2.4.1 registered (server-authoritative skills)")
+print("[KLBQ_KANAMI] 2.6.0 registered (server-authoritative skills)")

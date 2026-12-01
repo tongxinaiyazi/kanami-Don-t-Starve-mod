@@ -82,6 +82,10 @@ def main():
     parser.add_argument('--resources-only',action='store_true',help='Test terminal item, crafting and native Charlie death loot')
     parser.add_argument('--cave-rifle',action='store_true',help='Test native cave void movement and remote Finale lock-on in a separate caves world')
     parser.add_argument('--imprint-only',action='store_true',help='Test native imprint, work, save and material recipes')
+    parser.add_argument('--defenses',choices=['forest','caves'],help='Verify defense structures and string armor in an isolated world')
+    parser.add_argument('--growth',choices=['forest','caves'],help='Verify Kanami growth, domain damage and crystal progression in an isolated world')
+    parser.add_argument('--gem-core',action='store_true',help='Run crystal crafting with the installed Gem Core mod')
+    parser.add_argument('--stack-expansion',action='store_true',help='Enable an installed stack-size mod only in this test world')
     parser.add_argument('--resource-addon',action='store_true',help='Also enable the task-owned copy of the unchanged resource add-on')
     parser.add_argument('--test-admin',help='Grant admin only inside the isolated test cluster')
     parser.add_argument('--until-client-exits',type=int,help='Keep the interactive world until this task-owned client exits')
@@ -138,24 +142,33 @@ def main():
     cluster_name='KanamiPlaytest' if args.playtest else bag_cluster if args.bag_only else 'KanamiHappy022' if args.happy else 'KanamiVoid' if args.void or args.void_probe else 'KanamiVisual' if args.interactive else 'KanamiSmoke'
     if args.workshop_runtime:cluster_name='KanamiWorkshopLoad'
     if args.cave_rifle:cluster_name='KanamiCaveRifleWorkshop' if args.workshop_runtime else 'KanamiCaveRifle'
+    if args.defenses:
+        cluster_name='KanamiDefenses'+args.defenses.capitalize()+('Workshop' if args.workshop_runtime else '')
+    if args.growth:
+        cluster_name='KanamiGrowth'+args.growth.capitalize()+('Addon' if args.resource_addon else '')+('GemCore' if args.gem_core else '')
     cluster=STORAGE/'DoNotStarveTogether'/cluster_name
-    if not args.playtest and not args.happy and not args.cave_rifle and not cluster.exists() and cluster_name!='KanamiSmoke':
+    if not args.playtest and not args.happy and not args.cave_rifle and not args.defenses and not args.growth and not cluster.exists() and cluster_name!='KanamiSmoke':
         base=STORAGE/'DoNotStarveTogether/KanamiSmoke'
         if base.exists():shutil.copytree(base,cluster)
     shard=cluster/'Master';shard.mkdir(parents=True,exist_ok=True)
     if args.test_admin:(cluster/'adminlist.txt').write_text(args.test_admin+'\n',encoding='utf-8')
-    port=11016 if args.interactive else 11019 if args.cave_rifle else 11015
+    if args.growth and not args.interactive:
+        port = 10995 if args.growth == 'caves' else 10994
+    else:
+        port=11016 if args.interactive else 11019 if args.cave_rifle else 11021 if args.defenses=='caves' else 11020 if args.defenses else 11015
     (cluster/'cluster.ini').write_text('[GAMEPLAY]\ngame_mode=endless\nmax_players=2\npvp=false\npause_when_empty='+('true' if args.playtest else 'false')+'\n\n[NETWORK]\ncluster_name='+('Kanami Playtest' if args.playtest else 'Kanami isolated regression')+'\noffline_cluster=true\nlan_only_cluster=true\n\n[MISC]\nconsole_enabled=true\n\n[SHARD]\nshard_enabled=false\n')
     (shard/'server.ini').write_text('[NETWORK]\nserver_port='+str(port)+'\n\n[STEAM]\nauthentication_port=8767\nmaster_server_port=27017\n\n[SHARD]\nis_master=true\n')
     # worldgenoverride is the preset+overrides format; leveldataoverride instead
     # requires a complete level (id/name/desc/location). Do not conflate them.
     obsolete=shard/'leveldataoverride.lua'
     if obsolete.exists():obsolete.unlink()
-    preset='DST_CAVE' if args.cave_rifle else 'SURVIVAL_TOGETHER'
+    preset='DST_CAVE' if args.cave_rifle or args.defenses=='caves' or args.growth=='caves' else 'SURVIVAL_TOGETHER'
     (shard/'worldgenoverride.lua').write_text('return {override_enabled=true,preset="'+preset+'",overrides={world_size="small",season_start="autumn",autumn="verylongseason",start_location="default"}}\n')
     mode='audit' if args.audit_only else 'bag' if args.bag_only else 'weapon_inputs' if args.weapons_only and (args.happy or args.void) else 'weapons' if args.weapons_only else 'happy' if args.happy else 'void_probe' if args.void_probe else 'void' if args.void else 'interactive' if args.interactive else 'base'
     if args.resources_only:mode='resources'
     if args.imprint_only:mode='imprint'
+    if args.defenses:mode='defenses'
+    if args.growth:mode='growth'
     if args.cave_rifle:mode='cave_rifle'
     if args.inventory_guard_only:mode='guard'
     if args.interactive:mode='interactive'
@@ -172,6 +185,14 @@ def main():
         reference=Path('E:/steam/steamapps/workshop/content/322330/3173431824/modinfo.lua')
         if not reference.is_file():raise RuntimeError('Installed equipment mod not found')
         extra+=', ["workshop-3173431824"]={enabled=true}'
+    if args.stack_expansion:
+        reference=Path('E:/steam/steamapps/workshop/content/322330/374550642/modinfo.lua')
+        if not reference.is_file():raise RuntimeError('Installed Increased Stack size mod not found')
+        extra+=', ["workshop-374550642"]={enabled=true,configuration_options={STACK_SIZE_SMALLITEM=200,FORCE_STACKSIZES=true}}'
+    if args.gem_core:
+        if not Path('E:/steam/steamapps/workshop/content/322330/1378549454/modinfo.lua').is_file():
+            raise RuntimeError('Installed Gem Core mod not found')
+        extra+=', ["workshop-1378549454"]={enabled=true}'
     if args.happy:
         reference=Path('E:/steam/steamapps/workshop/content/322330/2886753796')
         junction=GAME/'mods/workshop-2886753796'
@@ -199,6 +220,10 @@ def main():
     (shard/'modoverrides.lua').write_text('return { ["'+modkey+'"]={enabled=true}, ["klbq_kanami_test"]={enabled=true,configuration_options={mode="'+mode+'"}}'+extra+' }\n')
     report=ROOT/'docs/reports';report.mkdir(parents=True,exist_ok=True)
     report_mode=mode+('-addon' if args.resource_addon else '')+('-happy' if (args.bag_only or args.weapons_only) and args.happy else '')+('-void' if (args.bag_only or args.weapons_only) and args.void else '')+('-equipment' if args.equipment else '')
+    if args.defenses:report_mode+='-'+args.defenses
+    if args.growth:report_mode+='-'+args.growth
+    if args.gem_core:report_mode+='-gem-core'
+    if args.stack_expansion:report_mode+='-stack'
     if args.workshop_runtime:report_mode+='-workshop'
     if args.nahida:report_mode+='-nahida'
     log=report/('engine-'+report_mode+'.log')

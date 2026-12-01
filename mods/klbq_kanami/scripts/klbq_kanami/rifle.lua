@@ -6,10 +6,12 @@ local function ShooterAlive(inst)
     local health=inst.components.health
     return health and not health:IsDead() and not inst:HasTag("playerghost")
 end
-local function TargetVisible(inst,target)
+local function TargetAlive(inst,target)
     return target~=inst and Damage.Valid(target)
-        and not (target:HasTag("playerghost") or target:HasTag("INLIMBO") or target:HasTag("NOCLICK"))
-        and target.entity:IsVisible()
+        and not (target:HasTag("playerghost") or target:HasTag("INLIMBO"))
+end
+local function TargetVisible(inst,target)
+    return TargetAlive(inst,target) and not target:HasTag("NOCLICK") and target.entity:IsVisible()
 end
 local function EquippedRifle(inst)
     local inventory=inst.components.inventory
@@ -43,19 +45,25 @@ function M.Shoot(inst,target)
     if kanami then Rules.Start(kanami.state,"shot",now,Rules.SHOT_COOLDOWN) end
     if ammo.components.stackable:StackSize()>1 then ammo.components.stackable:Get(1):Remove()
     else container:RemoveItemBySlot(1):Remove() end
-    local dealt=false
     local targethealth=target.components.health
     local before=targethealth.currenthealth
     local receipt
-    if name=="klbq_ammo_heart" then
-        receipt={}
-        dealt=Damage.BulletNormal(inst,target,50*snapshot.zmult,rifle,receipt)
-    elseif name=="klbq_ammo_fate" then
-        receipt={}
-        dealt=Damage.BulletTrueDamage(inst,target,Rules.Fate(targethealth.maxhealth,math.random()<.1,snapshot.zmult>1),rifle,receipt)
-    else dealt=Damage.Execute(inst,target) end
-    if dealt and kanami then kanami:Echo(target,snapshot) end
-    local actual=receipt and Damage.ActualDamage(receipt) or math.max(0,before-targethealth.currenthealth)
+    local actual
+    local function Hit()
+        if name=="klbq_ammo_heart" then
+            receipt={}
+            Damage.BulletNormal(inst,target,50*snapshot.zmult,rifle,receipt,snapshot)
+        elseif name=="klbq_ammo_fate" then
+            receipt={}
+            Damage.BulletTrueDamage(inst,target,Rules.Fate(targethealth.maxhealth,math.random()<.1,snapshot.zmult>1),rifle,receipt,snapshot)
+        else Damage.Execute(inst,target) end
+        actual=receipt and Damage.ActualDamage(receipt) or math.max(0,before-targethealth.currenthealth)
+        if actual>0 and kanami and receipt then
+            for _,recipient in ipairs(Damage.Recipients(receipt)) do kanami:Echo(recipient,snapshot) end
+            if not targethealth.inst and targethealth.currenthealth<before then kanami:Echo(target,snapshot) end
+        end
+    end
+    if kanami then kanami:WithEchoWindow(Hit,snapshot) else Hit() end
     if not kanami then
         if name=="klbq_ammo_doom" then
             -- Native death events/stategraph own drops, ghosts and resurrection.
@@ -128,7 +136,7 @@ local function StartLock(inst,target,gun)
     end
     lock.task=inst:DoPeriodicTask(.1,function()
         if inst._klbq_rifle_lock~=lock then return end
-        if not ShooterAlive(inst) or not TargetVisible(inst,target) or EquippedRifle(inst)~=gun
+        if not ShooterAlive(inst) or not TargetAlive(inst,target) or EquippedRifle(inst)~=gun
             or target.level~=lock.level then
             Finish()
         elseif not (inst.sg and inst.sg:HasStateTag("busy"))
@@ -145,17 +153,19 @@ function M.Click(inst,target,locking)
     if not TheWorld.ismastersim or not ShooterAlive(inst) then return false end
     local gun=EquippedRifle(inst)
     if not gun or not TargetVisible(inst,target) then return false end
-    local lock=inst._klbq_rifle_lock
-    if lock and (lock.target~=target or lock.gun~=gun) then
-        M.ClearLock(inst)
-        lock=nil
-    end
     if locking then
         if target:HasTag("player") and not TheNet:GetPVPEnabled() then return false end
         local ammo=gun.components.container and gun.components.container:GetItemInSlot(1)
         if not inst.components.combat:CanTarget(target) and not (ammo and ammo.prefab=="klbq_ammo_doom") then
             return false
         end
+    end
+    local lock=inst._klbq_rifle_lock
+    if lock and (lock.target~=target or lock.gun~=gun) then
+        M.ClearLock(inst)
+        lock=nil
+    end
+    if locking then
         if not lock then StartLock(inst,target,gun) end
         M.Shoot(inst,target)
         return true -- acquiring a target also works while reloading/on cooldown

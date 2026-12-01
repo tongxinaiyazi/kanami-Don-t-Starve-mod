@@ -15,6 +15,7 @@ local function common(inst)
         inst["_klbq_"..name]=net_bool(inst.GUID,"klbq_kanami."..name,"klbq_statusdirty")
     end
     inst._klbq_memory_sequence = net_bool(inst.GUID, "klbq_kanami.memory_sequence", "klbq_memorysequencedirty")
+    inst._klbq_crystal_built = net_tinybyte(inst.GUID, "klbq_kanami.crystal_built", "klbq_crystalbuiltdirty")
     for _,name in ipairs({"ztime","xtime","zcd","xcd","revive","passivecd","shotcd","ammo"}) do
         inst["_klbq_"..name]=net_ushortint(inst.GUID,"klbq_kanami."..name,"klbq_statusdirty")
     end

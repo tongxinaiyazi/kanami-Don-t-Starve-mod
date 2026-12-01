@@ -4,8 +4,30 @@ M.PASSIVE_COOLDOWN = 1.5
 M.PASSIVE_HEALTH_FRACTION = .03
 M.Z_SANITY_PER_SECOND = 150 / 60
 M.SHOT_COOLDOWN = 1.5
+local passive_cap = .10 / 1.5
+local damage_cap = .50
+local valid_passive_caps = {.10, .20, .30, .40, .50, .60, .70, .80, .90}
+local valid_damage_caps = {[0]=true,[.25]=true,[.50]=true,[1]=true,[2]=true,[-1]=true}
 local timers = {"passive", "shot", "x", "x_active", "revive", "protect"}
-function M.New() return { deadlines = {}, dead = false, string = false, zenabled = false } end
+function M.ConfigureGrowth(z_cap, global_cap)
+    passive_cap = .10 / 1.5
+    for _, cap in ipairs(valid_passive_caps) do
+        if cap == z_cap then passive_cap = cap / 1.5; break end
+    end
+    damage_cap = global_cap == -1 and math.huge or (valid_damage_caps[global_cap] and global_cap or .50)
+end
+function M.New()
+    return { deadlines = {}, dead = false, string = false, zenabled = false, bablo_echo = 0, bablo_damage = 0 }
+end
+function M.EchoFraction(s) return math.min(M.PASSIVE_HEALTH_FRACTION + (s.bablo_echo or 0) / 100, passive_cap) end
+function M.GlobalMultiplier(s) return 1 + math.min((s.bablo_damage or 0) / 100, damage_cap) end
+function M.CanGrow(s) return M.EchoFraction(s) < passive_cap or (s.bablo_damage or 0) / 100 < damage_cap end
+function M.Grow(s)
+    if not M.CanGrow(s) then return false end
+    if M.EchoFraction(s) < passive_cap then s.bablo_echo = (s.bablo_echo or 0) + 1 end
+    if (s.bablo_damage or 0) / 100 < damage_cap then s.bablo_damage = (s.bablo_damage or 0) + 1 end
+    return true
+end
 function M.Remaining(s, key, now) return math.max(0, (s.deadlines[key] or 0) - now) end
 function M.Ready(s, key, now) return M.Remaining(s, key, now) <= 0 end
 function M.Start(s, key, now, seconds) s.deadlines[key] = now + seconds end
@@ -28,7 +50,8 @@ function M.Revive(s, now, automatic)
     if automatic then M.Start(s, "protect", now, 30) else s.deadlines.protect = nil end
 end
 function M.Save(s, now)
-    local data = { version = 2, dead = s.dead, string = s.string, zenabled = s.zenabled, remaining = {} }
+    local data = { version = 3, dead = s.dead, string = s.string, zenabled = s.zenabled,
+        bablo_echo = s.bablo_echo, bablo_damage = s.bablo_damage, remaining = {} }
     for _, key in ipairs(timers) do
         if s.deadlines[key] ~= nil then data.remaining[key] = M.Remaining(s, key, now) end
     end
@@ -40,7 +63,11 @@ function M.Load(data, now)
     s.dead = data.dead == true; s.string = data.string == true and not s.dead
     -- Old timed Z buffs expire during this upgrade instead of becoming an
     -- unexpected permanent sanity drain. New toggle saves retain their state.
-    s.zenabled = data.version == 2 and data.zenabled == true and not s.dead
+    s.zenabled = (data.version == 2 or data.version == 3) and data.zenabled == true and not s.dead
+    for _, key in ipairs({"bablo_echo", "bablo_damage"}) do
+        local n = data[key]
+        if type(n) == "number" and n >= 0 and n < math.huge then s[key] = math.floor(n) end
+    end
     for _, key in ipairs(timers) do
         local n = data.remaining and data.remaining[key]
         if type(n) == "number" and n >= 0 and n < 86400 then M.Start(s,key,now,n) end

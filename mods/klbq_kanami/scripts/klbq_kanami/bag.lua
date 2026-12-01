@@ -1,12 +1,27 @@
 local M = {}
 M.MAX_RUBIES = 45
 M.MAX_SAPPHIRES = 5
+M.MAX_ORANGE_GEMS = 5
 M.CORE = "klbq_ember_core"
 M.LIGHT_DIRTY = "klbq_baglightdirty"
+M.PULSE_DIRTY = "klbq_bagpulsedirty"
 
 local function IsBag(inst)
     return inst ~= nil and (inst.prefab == "klbq_singularity"
         or (inst.HasTag ~= nil and inst:HasTag("klbq_singularity")))
+end
+
+local function HasPulse(inst)
+    return IsBag(inst) and inst:IsValid() and inst._klbq_orangegems ~= nil
+        and inst._klbq_orangegems:value() >= M.MAX_ORANGE_GEMS
+end
+
+function M.GetPulseBag(inventory)
+    if inventory == nil then return nil end
+    local back = EQUIPSLOTS.BACK and inventory:GetEquippedItem(EQUIPSLOTS.BACK)
+    if HasPulse(back) then return back end
+    local body = inventory:GetEquippedItem(EQUIPSLOTS.BODY)
+    if HasPulse(body) then return body end
 end
 
 function M.CanUpgrade(bag, prefab)
@@ -19,6 +34,8 @@ function M.CanUpgrade(bag, prefab)
     elseif prefab == "bluegem" then
         return bag._klbq_minerhat ~= nil and bag._klbq_minerhat:value()
             and bag._klbq_sapphires:value() < M.MAX_SAPPHIRES
+    elseif prefab == "orangegem" then
+        return bag._klbq_orangegems ~= nil and bag._klbq_orangegems:value() < M.MAX_ORANGE_GEMS
     elseif prefab == M.CORE then
         return bag._klbq_minerhat ~= nil and bag._klbq_minerhat:value()
             and bag._klbq_sapphires:value() == M.MAX_SAPPHIRES and not bag._klbq_nightvision:value()
@@ -134,6 +151,13 @@ end
 function M.Install(env)
     env.AddComponentPostInit("container", InstallAdmission)
     env.AddClassPostConstruct("components/container_replica", InstallAdmission)
+    env.AddClassPostConstruct("widgets/itemtile", function(tile)
+        local bag = tile.item
+        if not IsBag(bag) then return end
+        tile.inst:ListenForEvent(M.PULSE_DIRTY, function()
+            if tile.focus then tile:UpdateTooltip() end
+        end, bag)
+    end)
     env.AddClassPostConstruct("widgets/containerwidget", function(self)
         if self._klbq_bagwindowguard then return end
         self._klbq_bagwindowguard = true

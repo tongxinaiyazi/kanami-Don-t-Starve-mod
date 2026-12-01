@@ -1,0 +1,82 @@
+{
+  "version": "2.6.0",
+  "date": "2026-12-01",
+  "game_version": "763928",
+  "steam_build_id": "26797476",
+  "runtime_files": 127,
+  "packages": [
+    {
+      "file": "klbq_kanami-2.6.0-dst.zip",
+      "bytes": 4575794,
+      "sha256": "7bf65ffc6c015adcc2569aa1aa3a4e96079d8daa8144cbdc1ffe1e71f523a140",
+      "entries": 127
+    },
+    {
+      "file": "klbq_kanami-2.6.0-source-art.zip",
+      "bytes": 86132101,
+      "sha256": "535dba80ad333b373e030f6b37db247481154710dd69135620c687ec64bd2bbd",
+      "entries": 1312
+    }
+  ],
+  "append_only_prefixes": {
+    "docs/香奈美模组介绍.md": {
+      "bytes": 11431,
+      "sha256": "abf9c9a887fcc302eeff0911af268963fd39ab87a1375ad54c1b5727e412eca2"
+    },
+    "发布资料/klbq_kanami_v2_6_0/description.txt": {
+      "bytes": 13319,
+      "sha256": "cd0ad35eb93925c338170fb0242051e33c3c9658e9718fa2b5d622c8c52614c2"
+    }
+  },
+  "source_installed_publish_zip_match": true,
+  "engineering_all_entries_match_workspace": true,
+  "publish_directory": "D:\\SOFTWARE\\DSTWorkshop\\klbq_kanami",
+  "local_development_install": "E:\\steam\\steamapps\\common\\Don't Starve Together\\mods\\klbq_kanami",
+  "steam_subscription_unchanged": true,
+  "steam_subscription_files_verified": 110,
+  "workshop_uploaded": false,
+  "graphical_client_retested_for_release": false,
+  "uploader_description_utf8_bytes": 2274,
+  "preview_size_px": [
+    512,
+    512
+  ],
+  "fresh_release_tests": {
+    "gameplay": 554,
+    "seconds": 90.98,
+    "deployment": 5,
+    "engine_tool": 7,
+    "lua_51_files": 64,
+    "all_passed": true
+  },
+  "pre_release_native_checks": {
+    "defenses-forest": {
+      "pass": 7,
+      "fail": 0,
+      "complete": true,
+      "lua_error": false,
+      "exit_code": 3221226505
+    },
+    "defenses-caves": {
+      "pass": 7,
+      "fail": 0,
+      "complete": true,
+      "lua_error": false,
+      "exit_code": 0
+    },
+    "growth-forest-gem-core": {
+      "pass": 21,
+      "fail": 0,
+      "complete": true,
+      "lua_error": false,
+      "exit_code": 3221226505
+    },
+    "growth-addon-caves-gem-core": {
+      "pass": 21,
+      "fail": 0,
+      "complete": true,
+      "lua_error": false,
+      "exit_code": 3221226505
+    }
+  }
+}

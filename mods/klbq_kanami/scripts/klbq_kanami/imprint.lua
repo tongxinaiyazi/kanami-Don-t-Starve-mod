@@ -3,8 +3,10 @@
 local M = {}
 M.KEYS = {"chop", "mine", "dig", "tough"}
 M.SAMPLES = {goldenaxe = "chop", goldenpickaxe = "mine",
-    goldenshovel = "dig", multitool_axe_pickaxe = "tough", walrus_tusk = "speed"}
+    goldenshovel = "dig", multitool_axe_pickaxe = "tough", walrus_tusk = "speed", greengem = "efficiency"}
 M.SPEED_MULT = 1.25
+M.MAX_EFFICIENCY_GEMS = 4
+M.DIRTY = "klbq_imprintdirty"
 local LABELS = {chop = "砍伐", mine = "采矿", dig = "挖掘", tough = "坚硬作业"}
 -- Verified against SGwilson in the installed scripts.zip. The preparation
 -- state already needs the projected tool, before its first work timeline hit.
@@ -14,6 +16,11 @@ local WORKFORMS = {chop_start = "chop", chop = "chop", mine_start = "mine",
 function M.Has(inst, key)
     local flag = inst ~= nil and inst["_klbq_imprint_"..key] or nil
     return flag ~= nil and flag:value() == true
+end
+
+function M.GetEfficiency(inst)
+    local gems = inst._klbq_imprint_greengems
+    return 1 + (gems and gems:value() or 0)
 end
 
 function M.Mask(inst)
@@ -42,7 +49,7 @@ function M.Status(inst)
         parts[#parts + 1] = LABELS[key]..(M.Has(inst, key) and "●" or "○")
     end
     parts[#parts + 1] = "手持加速"..(M.Has(inst, "speed") and "●" or "○")
-    return table.concat(parts, " · ")
+    return table.concat(parts, " · ")..string.format("\n作业效率 %d%%", M.GetEfficiency(inst) * 100)
 end
 
 function M.HeldForm(owner)
@@ -120,6 +127,13 @@ function M.Install(env, collectuseitem)
         return target.components.trader:AcceptGift(act.doer, act.invobject)
     end
     env.AddAction(action)
+    env.AddClassPostConstruct("widgets/itemtile", function(tile)
+        local tool = tile.item
+        if tool == nil or tool._klbq_imprint_greengems == nil then return end
+        tile.inst:ListenForEvent(M.DIRTY, function()
+            if tile.focus then tile:UpdateTooltip() end
+        end, tool)
+    end)
     env.AddComponentAction("USEITEM", "inventoryitem", function(sample, doer, target, actions, right)
         -- A mod can register only one callback per component/action type.
         -- Share this entry with bag upgrades instead of replacing imprinting.
@@ -130,12 +144,12 @@ function M.Install(env, collectuseitem)
         local inventoryitem = target ~= nil and target.replica.inventoryitem or nil
         -- Native GIVE covers ground targets. This additional action also works
         -- when the target is in one's own pockets or nested backpack.
-        if key ~= nil and target ~= nil and target:HasTag("klbq_imprint_tool")
-            and not M.Has(target, key) and not sample:HasTag("usesdepleted")
-            and inventoryitem ~= nil and inventoryitem:IsGrandOwner(doer)
-            and M.CanUseHands(doer) then
-            table.insert(actions, action)
-        end
+        if key == nil or target == nil or not target:HasTag("klbq_imprint_tool")
+            or sample:HasTag("usesdepleted") or inventoryitem == nil or not inventoryitem:IsGrandOwner(doer)
+            or not M.CanUseHands(doer) then return end
+        if key == "efficiency" and M.GetEfficiency(target) >= 1 + M.MAX_EFFICIENCY_GEMS then return end
+        if M.Has(target, key) then return end
+        table.insert(actions, action)
     end)
     env.AddStategraphActionHandler("wilson", G.ActionHandler(action, "doshortaction"))
     env.AddStategraphActionHandler("wilson_client", G.ActionHandler(action, "doshortaction"))

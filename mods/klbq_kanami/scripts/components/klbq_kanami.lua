@@ -263,6 +263,7 @@ function Kanami:Protection(enabled,forceclear)
     end
 end
 function Kanami:ClearDomain()
+    Domain.StopPulse(self)
     Domain.Remove(self.inst,self.targets);self.targets={}
     if self.domainfx and self.domainfx:IsValid() then self.domainfx:Remove() end
     self.domainfx=nil
@@ -293,36 +294,74 @@ function Kanami:Tick()
     self:Protection(self:IsProtected())
     if self:IsX() then
         self.targets=Domain.Scan(inst,self.targets)
+        Domain.UpdatePulse(self)
         if not self.domainfx then
             self.domainfx=SpawnPrefab("klbq_kanami_domain_fx")
             if self.domainfx then self.domainfx.entity:SetParent(inst.entity);self.domainfx.Transform:SetPosition(0,.02,0) end
         end
-    elseif next(self.targets) or self.domainfx then self:ClearDomain() end
+    elseif next(self.targets) or self.domainfx or self.domainpulsetask then self:ClearDomain() end
     self:Sync()
 end
 function Kanami:OnHit(data)
-    if self.echoing or not data or not data.target or not self:Alive() then return end
-    -- Native onhitother may contain positive spdamage even when health absorbs
-    -- it all. Its resolved amount is authoritative, including an explicit zero.
-    if (data.damageresolved or data.damage or 0)<=0 then return end
-    self:Echo(data.target,self.attackcontext or Damage.Snapshot(self.inst,data.target,data.weapon))
+    if self.echoing or not data or not data.target or data.redirected or not self:Alive() then return end
+    local recipients=Damage.HitRecipients(self.inst,data.target)
+    -- Native damage without a wrapped recipient still supplies the resolved hit.
+    if recipients and #recipients==0 or not recipients and (data.damageresolved or data.damage or 0)<=0 then return end
+    local snapshot=self.echowindow and self.echowindow.snapshot or self.attackcontext
+        or Damage.Snapshot(self.inst,data.target,data.weapon)
+    if recipients then
+        for _,recipient in ipairs(recipients) do self:Echo(recipient,snapshot) end
+    else
+        self:Echo(data.target,snapshot)
+    end
 end
+
+function Kanami:WithEchoWindow(callback,snapshot,...)
+    if self.echowindow then return callback(...) end
+    local window={snapshot=snapshot,seen={},hits={}}
+    self.echowindow=window
+    local result=Pack(pcall(callback,...))
+    self.echowindow=nil
+    if not result[1] then error(result[2],0) end
+    for _, hit in ipairs(window.hits) do
+        self:ApplyEcho(hit.target,hit.planar,hit.percent,hit.weapon,hit.globalmult)
+    end
+    return unpack(result,2,result.n)
+end
+
 function Kanami:Echo(target,snapshot)
-    if self.echoing or not Rules.Ready(self.state,"passive",GetTime()) or not Damage.Valid(target) then return false end
-    -- Snapshot after the triggering hit, before either passive damage channel.
-    local trueamount=target.components.health.currenthealth*Rules.PASSIVE_HEALTH_FRACTION*snapshot.zmult
-    -- Reserve before damage: GetAttacked synchronously emits onhitother.
-    Rules.Start(self.state,"passive",GetTime(),Rules.PASSIVE_COOLDOWN)
+    if self.echoing or not Damage.Valid(target) then return false end
+    local window=self.echowindow
+    if window and window.seen[target] then return false end
+    if not (window and window.started) then
+        local now=GetTime()
+        if not Rules.Ready(self.state,"passive",now) then return false end
+        Rules.Start(self.state,"passive",now,Rules.PASSIVE_COOLDOWN)
+        if window then window.started=true end
+    end
+    local zmult=snapshot.zmult
+    local percent=target.components.health.currenthealth*(snapshot.fraction or Rules.EchoFraction(self.state))*zmult
+    local planar=snapshot.power*zmult
+    if window then
+        window.seen[target]=true
+        window.hits[#window.hits+1]={target=target,planar=planar,percent=percent,weapon=snapshot.weapon,globalmult=snapshot.globalmult}
+        return true
+    end
+    return self:ApplyEcho(target,planar,percent,snapshot.weapon,snapshot.globalmult)
+end
+
+function Kanami:ApplyEcho(target,planar,percent,weapon,globalmult)
+    if not Damage.Valid(target) then return false end
     self.echoing=true
     local ok,result=pcall(function()
-        local planar=Damage.Planar(self.inst,target,snapshot.power*snapshot.zmult,snapshot.weapon)
+        local planarhit=Damage.Planar(self.inst,target,planar,weapon,{globalmult=globalmult})
         -- A planar kill already receives native Combat credit. Do not hit or
         -- credit that corpse again; surviving phases retain their own defenses.
         local truehit=false
         if Damage.Valid(target) then
-            truehit=Damage.TrueDamage(self.inst,target,trueamount,snapshot.weapon)
+            truehit=Damage.TrueDamage(self.inst,target,percent,weapon,{fixed=true})
         end
-        return planar or truehit
+        return planarhit or truehit
     end)
     self.echoing=false
     if not ok then error(result) end
@@ -343,35 +382,51 @@ function Kanami:InstallHooks()
     end
     local c=inst.components.combat
     local oldcalc=c.CalcDamage
-    c.CalcDamage=function(combat,...)
-        local result=Pack(oldcalc(combat,...))
-        if self.attackcontext and not self.context_isprojectile then
-            local weapon=self.attackcontext.weapon
-            self.attackcontext.power=weapon and (weapon.prefab=="klbq_crossbow" or weapon.prefab=="klbq_crossbow_bolt")
+    c.CalcDamage=function(combat,target,...)
+        local result=Pack(oldcalc(combat,target,...))
+        local context=self.attackcontext
+        if context and not self.context_isprojectile then
+            local weapon=context.weapon
+            context.power=weapon and (weapon.prefab=="klbq_crossbow" or weapon.prefab=="klbq_crossbow_bolt")
                 and result[2] and result[2].planar or result[1] or 0
         end
-        local mult=self.attackcontext and self.attackcontext.zmult or (self:IsZ() and 1.5 or 1)
+        local globalmult=context and (context.globalmult or Rules.GlobalMultiplier(self.state)) or 1
+        if context then context.scaled_target=target end
+        local mult=(context and context.zmult or (self:IsZ() and 1.5 or 1))*globalmult
         if mult~=1 then
             result[1]=(result[1] or 0)*mult
             if result[2] then local copy={};for k,v in pairs(result[2]) do copy[k]=v*mult end;result[2]=copy end
         end
         return unpack(result,1,result.n)
     end
+    local function Attack(callback,context,isprojectile,...)
+        local prior=self.attackcontext
+        local priorprojectile=self.context_isprojectile
+        self.context_isprojectile=isprojectile
+        self.attackcontext=context
+        local result=Pack(pcall(self.WithEchoWindow,self,callback,nil,...))
+        self.attackcontext=prior
+        self.context_isprojectile=priorprojectile
+        if not result[1] then error(result[2],0) end
+        return unpack(result,2,result.n)
+    end
     local oldattack=c.DoAttack
     c.DoAttack=function(combat,target,weapon,projectile,...)
         if not self:CanUseHands() then return end
         weapon=weapon or combat:GetWeapon()
         if self.state.string or (weapon and weapon.prefab=="klbq_finale") then return end
-        if target==nil and combat.target==nil then return oldattack(combat,target,weapon,projectile,...) end
-        local prior=self.attackcontext
-        local priorprojectile=self.context_isprojectile
-        self.context_isprojectile=projectile~=nil
-        self.attackcontext=projectile and projectile._klbq_attack_snapshot or Damage.Snapshot(inst,target or combat.target,weapon)
-        local result=Pack(pcall(oldattack,combat,target,weapon,projectile,...))
-        self.attackcontext=prior
-        self.context_isprojectile=priorprojectile
-        if not result[1] then error(result[2]) end
-        return unpack(result,2,result.n)
+        local snapshot=projectile and projectile._klbq_attack_snapshot
+        local source=target or combat.target
+        local context=snapshot and {power=snapshot.power,zmult=snapshot.zmult,weapon=snapshot.weapon,
+            globalmult=snapshot.globalmult,fraction=snapshot.fraction} or source and Damage.Snapshot(inst,source,weapon)
+        return Attack(oldattack,context,snapshot~=nil,combat,target,weapon,projectile,...)
+    end
+    local oldarea=c.DoAreaAttack
+    if oldarea then
+        c.DoAreaAttack=function(combat,target,range,weapon,...)
+            if self.attackcontext then return oldarea(combat,target,range,weapon,...) end
+            return Attack(oldarea,Damage.Snapshot(inst,target,weapon),false,combat,target,range,weapon,...)
+        end
     end
     local oldcan=c.CanAttack
     c.CanAttack=function(combat,...)

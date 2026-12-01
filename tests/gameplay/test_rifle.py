@@ -120,6 +120,33 @@ class Rifle(unittest.TestCase):
           assert(inst._klbq_rifle_lock==nil and spent==2)
         ''')
 
+    def test_temporary_unselectable_target_pauses_and_resumes_without_unlocking(self):
+        self.lua.execute('''
+          inst.components.health:SetVal(10000)
+          inst.DoPeriodicTask=function(s,period,fn) tick=fn;return {Cancel=function() canceled=true end} end
+          assert(registeredactions.KLBQ_SHOOT_LOCK.fn({doer=inst,target=target}))
+          local lock=inst._klbq_rifle_lock
+          target.tags.NOCLICK=true;now=2;tick()
+          assert(inst._klbq_rifle_lock==lock and not canceled and spent==1,'NOCLICK cleared lock')
+          target.tags.NOCLICK=nil;target.entity.IsVisible=function()return false end;tick()
+          assert(inst._klbq_rifle_lock==lock and spent==1,'temporary invisibility cleared lock')
+          target.entity.IsVisible=function()return true end;tick()
+          assert(inst._klbq_rifle_lock==lock and spent==2,'fire did not resume')
+        ''')
+
+    def test_rejected_lock_on_player_does_not_clear_existing_target(self):
+        self.lua.execute('''
+          inst.components.health:SetVal(10000)
+          inst.DoPeriodicTask=function()return {Cancel=function() canceled=true end} end
+          local aim=registeredactions.KLBQ_SHOOT_LOCK.fn
+          assert(aim({doer=inst,target=target}))
+          local lock=inst._klbq_rifle_lock
+          local other={components=target.components,HasTag=target.HasTag,tags={player=true},
+            IsValid=target.IsValid,IsInLimbo=target.IsInLimbo,entity=target.entity}
+          assert(not aim({doer=inst,target=other}))
+          assert(inst._klbq_rifle_lock==lock and not canceled,'rejected retarget cleared lock')
+        ''')
+
     def test_fate_shot_uses_configured_max_health_fraction(self):
         for fraction in (.03, .05, .1, .2):
             with self.subTest(fraction=fraction):

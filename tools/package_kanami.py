@@ -29,6 +29,7 @@ own_tools={'build_kanami_assets.py','deploy_kanami.ps1','inspect_dst_assets.py',
            'run_kanami_engine.py','run_kanami_void.py','qa_imprint_visual.py',
            'build_kanami_body_v2.py','promote_kanami_body_v2.py','audit_kanami_body.py',
            'build_kanami_region_score.py','build_kanami_imprint_turf.py',
+           'build_kanami_defenses.py','build_kanami_defense_catalog.py','build_kanami_terminal_halves.py',
            'compare_kanami_native_body.py','register_kanami_legs_v2.py','assemble_kanami_body_v2.py',
            'render_kanami_body_v2.py','preview_body_contract.py','preview_body_joints.py',
            'calibrate_kanami_face.py','audit_kanami_connections.py',
@@ -92,6 +93,7 @@ assert actual==manifest['runtime_files'], 'Publish contents do not match runtime
 PUBLISH_MANIFEST.write_text(json.dumps({'source':str(MOD),'directory':str(PUBLISH),
  'version':VERSION,'runtime_files':actual,'packages':manifest['packages']},ensure_ascii=False,indent=2),encoding='utf-8')
 for src,dst in [('preview.png','kanami-preview.png'),('description.txt','kanami-description.txt'),
+                ('description-uploader.txt','kanami-description-uploader.txt'),
                 ('patch-notes.txt','kanami-patch-notes.txt'),('填写说明.md','kanami-upload-guide.md')]:
  shutil.copy2(ROOT/RELEASE_REL/src,PUBLISH.parent/dst)
 manifest['publish_directory']=str(PUBLISH)

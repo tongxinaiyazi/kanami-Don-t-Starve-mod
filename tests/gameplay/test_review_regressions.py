@@ -18,9 +18,10 @@ def vanilla(path, signature):
 
 
 def register(lua):
-    from resource_fixture import preload_resources, preload_midgame
+    from resource_fixture import preload_resources, preload_midgame, preload_defenses
     preload_resources(lua)
     preload_midgame(lua)
+    preload_defenses(lua)
     lua.execute('''
       STRINGS={CHARACTER_TITLES={},CHARACTER_NAMES={},CHARACTER_DESCRIPTIONS={},CHARACTER_QUOTES={},CHARACTER_SURVIVABILITY={},NAMES={},CHARACTERS={GENERIC={DESCRIBE={}}},SKIN_NAMES={},RECIPE_DESC={}}
       TheNet={IsDedicated=function() return true end};TECH={SCIENCE_ONE=1,SCIENCE_TWO=2}
@@ -38,14 +39,17 @@ def register(lua):
       env.Asset=function() return {} end;hooks={};postinits={}
       env.RegisterInventoryItemAtlas=function() end
       for _,n in ipairs({'AddMinimapAtlas','AddModCharacter','AddAction','AddComponentAction','AddStategraphActionHandler','AddStategraphState','AddStategraphPostInit','AddModRPCHandler','AddClientModRPCHandler','AddRecipe2','AddClassPostConstruct'}) do env[n]=function() end end
-      env.AddComponentPostInit=function(name,fn) hooks[name]=fn end
+      env.AddComponentPostInit=function(name,fn)
+        local previous=hooks[name]
+        hooks[name]=previous and function(component) previous(component);fn(component) end or fn
+      end
       env.AddPlayerPostInit=function(fn) playerpostinit=fn end
       env.AddPrefabPostInit=function(name,fn) postinits[name]=fn end
       registeredactions={};componentactions={}
       env.AddAction=function(action) registeredactions[action.id]=action end
       env.AddComponentAction=function(kind,name,fn) componentactions[kind..name]=fn end
     ''')
-    for name in ('klbq_kanami/states','klbq_kanami/requiem','klbq_kanami/bag','klbq_kanami/speech'):
+    for name in ('klbq_kanami/states','klbq_kanami/requiem','klbq_kanami/bag','klbq_kanami/speech','klbq_kanami/bablo'):
         lua.execute('package.preload[...] = function() ' + (ROOT/'mods/klbq_kanami/scripts'/f'{name}.lua').read_text(encoding='utf-8-sig') + ' end', name)
     lua.execute('setfenv(assert(loadstring(...)),env)()', (ROOT/'mods/klbq_kanami/modmain.lua').read_text(encoding='utf-8-sig'))
 
@@ -211,7 +215,7 @@ class ReviewRegressions(unittest.TestCase):
           package.preload['prefabs/player_common']=function() return function(n,p,a,common) return common end end
           net_bool=function() return {v=false,value=function(s) return s.v end,set=function(s,v) s.v=v end} end
           net_ushortint=net_bool
-          net_float=net_bool;net_entity=net_bool;net_byte=net_bool
+          net_float=net_bool;net_entity=net_bool;net_byte=net_bool;net_tinybyte=net_bool
           inst.MiniMapEntity={SetIcon=function() end};inst.Physics.GetCollisionMask=function() return 31 end
           tasks={};inst.DoTaskInTime=function(s,t,f) tasks[#tasks+1]=f;return {Cancel=function() end} end
           function drain() local pending=tasks;tasks={};for _,f in ipairs(pending) do f(inst) end end

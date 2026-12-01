@@ -6,9 +6,17 @@ local Cleanse = require("klbq_kanami/cleanse")
 local Recruit = require("klbq_kanami/recruit")
 local Hermit = require("klbq_kanami/hermit")
 local Agriculture
+local Bag
 local KEY = "klbq_domain"
 local AURA_SOURCE = "klbq_kanami_domain_negative_aura"
 local SANITY_KEY = "klbq_domain_sanity_regen"
+local PULSE_PERIOD = 1
+local PULSE_DAMAGE = 5
+local PULSE_MUST = {"_combat", "_health"}
+local PULSE_EXCLUDE = {
+    "player", "playerghost", "INLIMBO", "FX", "DECOR", "notarget", "NOCLICK",
+    "structure", "wall", "fence", "gate", "boat", "nest", "spiderden", "hive", "nonliving",
+}
 local retaliation_context=setmetatable({},{__mode="k"})
 function M.CanRetaliate(owner,enemy)
     local combat=enemy and enemy.components and enemy.components.combat
@@ -55,6 +63,57 @@ local function Friendly(owner,target)
     return target:HasTag("companion") or target:HasTag("playerallied")
         or (owner.components.combat.IsAlly and owner.components.combat:IsAlly(target))
 end
+
+function M.StopPulse(kanami)
+    if kanami.domainpulsetask then
+        kanami.domainpulsetask:Cancel()
+        kanami.domainpulsetask = nil
+    end
+end
+
+local function HasPulse(kanami)
+    if not (kanami:IsX() and kanami:Alive()) then return false end
+    Bag = Bag or require("klbq_kanami/bag")
+    return Bag.GetPulseBag(kanami.inst.components.inventory) ~= nil
+end
+
+local function CanPulseTarget(owner, target)
+    local combat = owner.components.combat
+    if combat:CanTarget(target) then return true end
+    -- A pulse can reach sanity-gated creatures, including the Fuelweaver's Unseen Hands.
+    return target:HasAnyTag("shadowcreature", "nightmarecreature") and combat:IsValidTarget(target)
+        and not target:HasAnyTag("noattack", "invisible", "flight", "noplayertarget", "debugnoattack")
+end
+
+function M.UpdatePulse(kanami)
+    if not TheWorld.ismastersim then return end
+    if not HasPulse(kanami) then
+        M.StopPulse(kanami)
+        return
+    end
+    if kanami.domainpulsetask then return end
+    local owner = kanami.inst
+    kanami.domainpulsetask = owner:DoPeriodicTask(PULSE_PERIOD, function()
+        if not HasPulse(kanami) then
+            M.StopPulse(kanami)
+            return
+        end
+        local x, y, z = owner.Transform:GetWorldPosition()
+        local snapshot = {power = PULSE_DAMAGE, zmult = kanami:IsZ() and 1.5 or 1}
+        kanami:WithEchoWindow(function()
+            for _, target in ipairs(TheSim:FindEntities(x, y, z, Rules.DOMAIN_RADIUS, PULSE_MUST, PULSE_EXCLUDE)) do
+                if not kanami:Alive() then break end
+                local health, combat = target.components.health, target.components.combat
+                if target ~= owner and target:IsValid() and not target:HasAnyTag(unpack(PULSE_EXCLUDE))
+                    and health and not health:IsDead() and combat
+                    and not Friendly(owner, target) and CanPulseTarget(owner, target) then
+                    combat:GetAttacked(owner, PULSE_DAMAGE, nil, "klbq_domain_pulse")
+                end
+            end
+        end, snapshot)
+    end)
+end
+
 local function Refresh(target)
     local data=target._klbq_domains
     local friendly,enemy,allied_domain=false,false,false

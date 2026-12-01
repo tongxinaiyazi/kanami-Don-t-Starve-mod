@@ -6,7 +6,7 @@ from lupa.lua51 import LuaRuntime
 class Lifecycle(unittest.TestCase):
  def setUp(self):
   self.lua=LuaRuntime(unpack_returned_tuples=True)
-  for name in ('klbq_kanami/rules','klbq_kanami/compat','klbq_kanami/damage','klbq_kanami/rifle','klbq_kanami/chef','klbq_kanami/curse','klbq_kanami/cleanse','klbq_kanami/recruit','klbq_kanami/hermit','klbq_kanami/agriculture','klbq_kanami/domain','klbq_kanami/visual','klbq_kanami/crossbow','components/klbq_kanami'):
+  for name in ('klbq_kanami/rules','klbq_kanami/compat','klbq_kanami/damage','klbq_kanami/rifle','klbq_kanami/chef','klbq_kanami/curse','klbq_kanami/cleanse','klbq_kanami/recruit','klbq_kanami/hermit','klbq_kanami/agriculture','klbq_kanami/domain','klbq_kanami/visual','klbq_kanami/crossbow','klbq_kanami/bag','components/klbq_kanami'):
    p=ROOT/'mods/klbq_kanami/scripts'/f'{name}.lua'
    self.assertTrue(p.exists(),f'missing behavior module: {name}')
    self.lua.execute("package.preload[...] = function() "+p.read_text(encoding='utf-8-sig')+" end",name)

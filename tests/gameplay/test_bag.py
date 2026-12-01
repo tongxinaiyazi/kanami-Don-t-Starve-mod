@@ -83,7 +83,8 @@ class SingularityBag(unittest.TestCase):
                 inst.SoundEmitter={PlaySound=function() end}
                 inst.GetPosition=function() return Vector3(0,0,0) end
                 inst.GetIsWet=function() return false end
-                inst.IsValid=function() return true end
+                inst.IsValid=function(s) return not s.removed end
+                inst.GetDisplayName=function() return '弦能奇点' end
                 inst.Remove=function(s) s.removed=true end
                 inst.IsInLimbo=function() return false end
                 inst.AddTag=function(s,t) s.tags[t]=true end
@@ -113,6 +114,11 @@ class SingularityBag(unittest.TestCase):
                         s.components[name]={cangoincontainer=true,ChangeImageName=function(c,n) c.imagename=n end,
                             EnableMoisture=function(c,v) c.moistureenabled=v end,
                             RemoveFromOwner=function(c) c.owner=nil;c.removedfromowner=true end,
+                            GetGrandOwner=function(c)
+                                local owner=c.owner
+                                local parent=owner and owner.components.inventoryitem
+                                return parent and parent:GetGrandOwner() or owner
+                            end,
                             OnPutInInventory=function(c,owner) c.owner=owner end,
                             InheritMoisture=function() end,GetMoisture=function() return 0 end,
                             IsWet=function() return false end,SetTemperature=function() end,

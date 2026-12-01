@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Atlas>
+  <Texture filename="klbq_defense_items.tex" />
+  <Elements>
+    <Element name="klbq_meow_turret.tex" u1="0.033203125" u2="0.279296875" v1="0.44140625" v2="0.93359375" />
+    <Element name="klbq_bulletproof_window.tex" u1="0.345703125" u2="0.591796875" v1="0.44140625" v2="0.93359375" />
+    <Element name="klbq_string_armor.tex" u1="0.658203125" u2="0.904296875" v1="0.44140625" v2="0.93359375" />
+  </Elements>
+</Atlas>

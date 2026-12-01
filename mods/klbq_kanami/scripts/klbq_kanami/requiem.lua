@@ -83,14 +83,18 @@ local function DoSweep(inst,weapon)
     -- but consume one use for the complete swing, including an empty swing.
     local ignored=uses:IgnoresCombatDurabilityLoss()
     uses:SetIgnoreCombatDurabilityLoss(true)
-    local ok,err=pcall(function()
+    local function AttackTargets()
         for _,target in ipairs(targets) do
             if not Ready(inst,weapon) then break end
             if ValidTarget(inst,target,combat) then
                 combat:DoAttack(target,weapon,nil,nil,nil,RADIUS)
             end
         end
-    end)
+    end
+    local kanami=inst.components.klbq_kanami
+    local ok,err
+    if kanami then ok,err=pcall(kanami.WithEchoWindow,kanami,AttackTargets)
+    else ok,err=pcall(AttackTargets) end
     uses:SetIgnoreCombatDurabilityLoss(ignored)
     if weapon:IsValid() then uses:Use(1) end
     if not ok then error(err) end

@@ -76,22 +76,59 @@ local function InstallBossLoot(env, ring)
         end)
     end
 end
+
+local function InstallTerminalHalfDrop(env, prefab, state, half, first_shrouden_drop)
+    env.AddPrefabPostInit(prefab,function(inst)
+        if not env.GLOBAL.TheWorld.ismastersim or inst._klbq_terminal_half_hook then return end
+        local loot=inst.components.lootdropper
+        if loot==nil then return end
+        inst._klbq_terminal_half_hook=true
+
+        local drop=loot.DropLoot
+        loot.DropLoot=function(self,pt,...)
+            local current=inst.sg~=nil and inst.sg.currentstate or nil
+            local award=current~=nil and current.name==state and not inst._klbq_terminal_half_dropped
+                and (not first_shrouden_drop or (not inst.looted and self.chanceloottable=="shrouden"))
+            if award then inst._klbq_terminal_half_dropped=true end
+            local result=Pack(drop(self,pt,...))
+            if award then self:SpawnLootPrefab(half,pt) end
+            return unpack(result,1,result.n)
+        end
+
+        local save,load=inst.OnSave,inst.OnLoad
+        inst.OnSave=function(self,data,...)
+            data.klbq_terminal_half_dropped=self._klbq_terminal_half_dropped or nil
+            if save~=nil then return save(self,data,...) end
+        end
+        inst.OnLoad=function(self,data,...)
+            self._klbq_terminal_half_dropped=data~=nil and data.klbq_terminal_half_dropped==true or nil
+            if load~=nil then return load(self,data,...) end
+        end
+    end)
+end
+
+local function InstallTerminalHalves(env)
+    local strings=env.GLOBAL.STRINGS
+    local atlas="images/klbq_terminal_halves.xml"
+    env.PrefabFiles[#env.PrefabFiles+1]="klbq_terminal_halves"
+    env.Assets[#env.Assets+1]=env.Asset("ATLAS",atlas)
+    env.Assets[#env.Assets+1]=env.Asset("IMAGE","images/klbq_terminal_halves.tex")
+    strings.NAMES.KLBQ_TERMINAL_LEFT="香奈美序列因子终端·左半"
+    strings.NAMES.KLBQ_TERMINAL_RIGHT="香奈美序列因子终端·右半"
+    strings.CHARACTERS.GENERIC.DESCRIBE.KLBQ_TERMINAL_LEFT="断开的终端，屏幕只剩左半。"
+    strings.CHARACTERS.GENERIC.DESCRIBE.KLBQ_TERMINAL_RIGHT="断开的终端，屏幕只剩右半。"
+    env.RegisterInventoryItemAtlas(atlas,"klbq_terminal_left.tex")
+    env.RegisterInventoryItemAtlas(atlas,"klbq_terminal_right.tex")
+    -- Shrouden's second loot call runs in death_fr94 and uses the shrouden2 table.
+    InstallTerminalHalfDrop(env,"shrouden","death","klbq_terminal_left",true)
+    InstallTerminalHalfDrop(env,"alterguardian_phase4_lunarrift","selfdestruct","klbq_terminal_right",false)
+end
+
 function M.Install(env)
     require("klbq_resources/register").Install(env)
     local api=require("klbq_resources/api")
     InstallMining(env,assert(api.GetPrefab("base_string")))
     InstallBossLoot(env,assert(api.GetPrefab("topology_ring")))
-    local terminal=api.GetPrefab("terminal_kanami")
-    assert(terminal,"Kanami terminal is missing from the resource catalog")
-    env.AddPrefabPostInit("charlie_boss",function(inst)
-        if not env.GLOBAL.TheWorld.ismastersim or inst._klbq_terminal_loot then return end
-        local loot=inst.components.lootdropper
-        if loot then
-            -- Native Charlie DropDeathLoot runs at death2 frame 176. Extending
-            -- its loot list keeps that timing and the original phase rewards.
-            loot:AddChanceLoot(terminal,1)
-            inst._klbq_terminal_loot=true
-        end
-    end)
+    InstallTerminalHalves(env)
 end
 return M

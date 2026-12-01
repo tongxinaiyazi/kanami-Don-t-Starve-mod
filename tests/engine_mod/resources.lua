@@ -40,13 +40,13 @@ function RunKanamiResourceChecks(context)
         assert(p.components.inventory:FindItem(function(t)return t.prefab=="klbq_crystal" end))
         assert(not G.string.find(G.STRINGS.RECIPE_DESC.KLBQ_CRYSTAL,"制作",1,true))
     end)
-    check("Charlie native generated loot keeps base table and one guaranteed terminal",function()
+    check("Charlie native generated loot keeps base table without a complete terminal",function()
         boss=Spawn("charlie_boss");boss:StopBrain("klbq_resource_qa");boss.entity:SetCanSleep(false)
         local loot=boss.components.lootdropper
         assert(loot.chanceloottable=="charlie_boss")
         local n=0
         for _,name in G.ipairs(loot:GenerateLoot()) do if name=="klbq_resource_terminal_kanami" then n=n+1 end end
-        eq(n,1)
+        eq(n,0)
         originalLoot=loot.SpawnLootPrefab
         loot.SpawnLootPrefab=function(self,name,...)
             local item=originalLoot(self,name,...)
@@ -63,13 +63,13 @@ function RunKanamiResourceChecks(context)
         end)
     end)
     G.TheWorld:DoTaskInTime(27,function()
-        check("native Charlie death timeline drops exactly one terminal with base rewards",function()
+        check("native Charlie death timeline drops base rewards and no complete terminal",function()
             local terminals,other=0,0
             for _,item in G.ipairs(spawned) do
                 if item.prefab=="klbq_resource_terminal_kanami" then terminals=terminals+1 else other=other+1 end
             end
             assert(boss and (not boss:IsValid() or boss.looted),"Charlie native death loot did not run")
-            eq(terminals,1);assert(other>0,"original loot was replaced")
+            eq(terminals,0);assert(other>0,"original loot was replaced")
         end)
         for _,item in G.ipairs(owned) do if item:IsValid() then item:Remove() end end
         p.components.health:SetInvincible(false);p:RemoveTag("notarget")

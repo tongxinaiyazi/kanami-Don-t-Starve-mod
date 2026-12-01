@@ -24,7 +24,7 @@ class BagMouseUpgrade(unittest.TestCase):
             ActionHandler=function()return {} end
             registrations=0
             require('klbq_kanami/imprint').Install({GLOBAL=_G,
-                AddAction=function()end,AddStategraphActionHandler=function()end,
+                AddAction=function()end,AddStategraphActionHandler=function()end,AddClassPostConstruct=function()end,
                 AddComponentAction=function(kind,component,fn)
                     assert(kind=='USEITEM' and component=='inventoryitem')
                     registrations=registrations+1;CollectModUse=fn
