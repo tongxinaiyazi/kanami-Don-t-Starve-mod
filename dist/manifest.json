@@ -1,10 +1,10 @@
 {
-  "version": "2.6.0",
+  "version": "3.0.0",
   "runtime_files": {
     "modicon.tex": "4cdb83a4b6ffd626aa387206b50f6bbd25f22daaed8552fccfdf2f3eadbaef0a",
     "modicon.xml": "9630d9e5c523d1be10f6996f7be351e87c8828389edf4e4744a17c11f84adcaa",
-    "modinfo.lua": "17f3a4bdf5166f5fd258cd43d0162c4eb50ae23bd43eb4f327520b7c8c6d4d69",
-    "modmain.lua": "1cb2545efa7fef773c6f38ad3529ca3e000d74821654007c431a7d425b2745a6",
+    "modinfo.lua": "c2ae26dfe8b232d2bde4e1c73ce9723ef709e170f7fb1b11cdb28817a82b530e",
+    "modmain.lua": "ac937aace044f4891b300bfb38cef718e8b01f2710c76b77796ee9b21e5ba2bd",
     "modworldgenmain.lua": "0d6a25ef2b4b21be3f07ecf0bd3bb5e3ddc9cfbf8d6820832cf9ff2177cdcb8e",
     "README.md": "e74f2d7084bc5d6c04ebcec65025cbad5e9a8d4bc613219fedcff8eda9c616a7",
     "anim/ghost_klbq_kanami_build.zip": "3ecf71926ff6eff3ca9a5f60ab52115fc7786d5d42a4308914c4d6cfd190cd1b",
@@ -131,15 +131,15 @@
   },
   "packages": [
     {
-      "file": "klbq_kanami-2.6.0-dst.zip",
-      "bytes": 4575794,
-      "sha256": "7bf65ffc6c015adcc2569aa1aa3a4e96079d8daa8144cbdc1ffe1e71f523a140",
+      "file": "klbq_kanami-3.0.0-dst.zip",
+      "bytes": 4575793,
+      "sha256": "d3b25834e9828e3488c72c3c28a0ec3d1138aa620f0e03c76b1655d0007c3a30",
       "entries": 127
     },
     {
-      "file": "klbq_kanami-2.6.0-source-art.zip",
-      "bytes": 86132101,
-      "sha256": "535dba80ad333b373e030f6b37db247481154710dd69135620c687ec64bd2bbd",
+      "file": "klbq_kanami-3.0.0-source-art.zip",
+      "bytes": 86129207,
+      "sha256": "15ebad7aceccbf112121dcb2659449908aa3ed9c6b9cd49da5ccdb7469fe0954",
       "entries": 1312
     }
   ],
