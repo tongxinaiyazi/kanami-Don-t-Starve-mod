@@ -533,7 +533,7 @@ def skill_icon(kind):
         d.line((64,42,64,84),fill=ink,width=5);d.line((43,64,85,64),fill=ink,width=5)
     return im
 
-def make_ui():
+def make_ui(*, character_portraits=True):
     im=Image.new('RGBA',(1024,256));entries={}
     files=[('klbq_finale','rifle.png'),('klbq_ammo_heart','ammo-heart.png'),('klbq_ammo_fate','ammo-fate.png'),('klbq_ammo_doom','ammo-doom.png'),
         ('klbq_singularity','singularity.png'),('klbq_omurice','omurice.png'),('klbq_crystal','crystal.png'),('klbq_blade','blade.png'),('klbq_crossbow','crossbow.png'),('klbq_requiem','requiem.png'),('klbq_imprint_tool','imprint-tool.png')]
@@ -545,6 +545,8 @@ def make_ui():
     for i,key in enumerate(('string','z','x','revive','echo')):
         icon=skill_icon(key);icon.save(ART/('skill-'+key+'.png'));im.alpha_composite(icon,(i*128,128));entries['klbq_skill_'+key+'.tex']=(i*128,128,128,128)
     im.save(ART/'inventory-atlas.png');atlas(im,MOD/'images/klbq_kanami_items',entries)
+    if not character_portraits:
+        return
     portrait=image('portrait.png');ghost=image('ghost.png')
     avatar=trim(Image.open(ART/'portrait.png').convert('RGBA').crop((0,0,1150,700)))
     silhouettes=Image.new('RGBA',portrait.size,(20,14,28,0));silhouettes.putalpha(portrait.getchannel('A'))
@@ -557,21 +559,27 @@ def make_ui():
         canvas=fit(src,(size,size),2);name=Path(path).name+'.tex';atlas(canvas,MOD/path,{name:(0,0,size,size)})
     print('COMPILED UI atlases',flush=True)
 
-def make_spriter(build,images,anims):
+def make_spriter(build,images,anims,*,output=None,by_symbol=False):
     root=ET.Element('spriter_data',scml_version='1.0',generator='Kanami original art pipeline',generator_version='1.0')
-    folder=ET.SubElement(root,'folder',id='0',name='parts');lookup={};meta={}
-    out=ART/'spriter';(out/'parts').mkdir(parents=True,exist_ok=True)
-    index=0
-    for s in build:
+    lookup={}
+    out=output or ART/'spriter'
+    folder=None if by_symbol else ET.SubElement(root,'folder',id='0',name='parts')
+    for group,s in enumerate(build):
+        if by_symbol:
+            folder=ET.SubElement(root,'folder',id=str(group),name=s.get('name'))
+        directory=folder.get('name');(out/directory).mkdir(parents=True,exist_ok=True)
         for f in s:
             key=(s.get('name'),int(f.get('framenum')));filename=f.get('image')+'.png';im=images[filename]
-            im.save(out/'parts'/filename);w,h=im.size
-            ET.SubElement(folder,'file',id=str(index),name='parts/'+filename,width=str(w),height=str(h),
+            if by_symbol:filename=f'{key[0]}-{key[1]}.png'
+            im.save(out/directory/filename);w,h=im.size
+            index=len(folder)
+            ET.SubElement(folder,'file',id=str(index),name=directory+'/'+filename,width=str(w),height=str(h),
                 pivot_x=str(.5-float(f.get('x'))/w),pivot_y=str(.5+float(f.get('y'))/h))
-            lookup[key]=index;meta[key]=(w,h);index+=1
+            lookup[key]=folder.get('id'),str(index)
     entity=ET.SubElement(root,'entity',id='0',name='klbq_kanami')
     for ai,a in enumerate(anims):
-        anim=ET.SubElement(entity,'animation',id=str(ai),name=a['name']+'_'+str(a['facing']),length=str(round(len(a['frames'])/a['fps']*1000)),looping='true' if 'idle' in a['name'] else 'false')
+        looping=a['name'].endswith('_loop') if by_symbol else 'idle' in a['name']
+        anim=ET.SubElement(entity,'animation',id=str(ai),name=a['name']+'_'+str(a['facing']),length=str(round(len(a['frames'])/a['fps']*1000)),looping='true' if looping else 'false')
         main=ET.SubElement(anim,'mainline');timelines={}
         for fi,f in enumerate(a['frames']):
             k=ET.SubElement(main,'key',id=str(fi),time=str(round(fi/a['fps']*1000)));occ={}
@@ -584,7 +592,8 @@ def make_spriter(build,images,anims):
                 tid,tl,count=timelines[ident]
                 keynode=ET.SubElement(tl,'key',id=str(count),time=str(round(fi/a['fps']*1000)),spin='0')
                 sx=math.hypot(e['a'],e['b']);sy=(e['a']*e['d']-e['b']*e['c'])/(sx or 1)
-                ET.SubElement(keynode,'object',folder='0',file=str(lookup[sourcekey]),x=str(e['tx']),y=str(-e['ty']),angle=str(-math.degrees(math.atan2(e['b'],e['a']))),scale_x=str(sx),scale_y=str(sy))
+                folder_id,file_id=lookup[sourcekey]
+                ET.SubElement(keynode,'object',folder=folder_id,file=file_id,x=str(e['tx']),y=str(-e['ty']),angle=str(-math.degrees(math.atan2(e['b'],e['a']))),scale_x=str(sx),scale_y=str(sy))
                 ET.SubElement(k,'object_ref',id=str(len(k)),timeline=str(tid),key=str(count),z_index=str(len(k)))
                 timelines[ident]=(tid,tl,count+1)
     xml_save(root,out/'klbq_kanami.scml')
@@ -594,21 +603,26 @@ def main():
     p.add_argument('--body-v2',action='store_true',help='Build and promote the registered v2 body into source; no game deployment')
     args=p.parse_args()
     marker=ART/'body-pipeline.json'
-    v2=args.body_v2 or (marker.exists() and json.loads(marker.read_text(encoding='utf8')).get('active')=='body-v2')
-    STAGE.mkdir(parents=True,exist_ok=True);parts=make_parts() if not v2 and args.only in ('character','all') else None;build=images=anims=None
+    active=json.loads(marker.read_text(encoding='utf8')).get('active') if marker.exists() else None
+    v2=args.body_v2 or active=='body-v2'
+    template=not args.body_v2 and active=='body-template'
+    STAGE.mkdir(parents=True,exist_ok=True);parts=make_parts() if not (v2 or template) and args.only in ('character','all') else None;build=images=anims=None
     if v2 and args.only in ('character','actions','all'):
         import sys
         subprocess.run([sys.executable,'-B',str(ROOT/'tools/build_kanami_body_v2.py')],check=True)
         from promote_kanami_body_v2 import promote
         promote()
-    elif args.only in ('character','all'):build,images=make_character(parts)
-    if args.only in ('paper','all'):make_paper()
-    if not v2 and args.only in ('actions','all'):anims=make_actions()
+    elif not template and args.only in ('character','all'):build,images=make_character(parts)
+    if not template and args.only in ('paper','all'):make_paper()
+    if not (v2 or template) and args.only in ('actions','all'):anims=make_actions()
     if args.only in ('items','all'):make_items()
     if args.only in ('imprint','items','all'):make_imprint()
-    if args.only in ('ghost','all'):make_ghost()
+    if not template and args.only in ('ghost','all'):make_ghost()
     if args.only in ('fx','all'):make_fx()
-    if args.only in ('ui','all'):make_ui()
+    if args.only in ('ui','all'):make_ui(character_portraits=not template)
+    if template and args.only in ('character','actions','paper','ghost','ui','all'):
+        import sys
+        subprocess.run([sys.executable,'-B',str(ROOT/'tools/build_kanami_template.py'),'--promote'],check=True)
     if build is not None and anims is not None:make_spriter(build,images,anims)
     elif anims is not None:
         folder=ART/'exported/klbq_kanami'

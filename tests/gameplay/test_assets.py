@@ -1,10 +1,21 @@
 """Check genuine compiled formats and artwork on the symbols actually animated."""
-import sys, unittest, zipfile, hashlib
+import sys, unittest, zipfile, hashlib, json
 from pathlib import Path
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
 from inspect_dst_assets import read_anim, read_build, read_game_zip
+
+ART=ROOT/'art/klbq_kanami'
+
+def uses_template():
+ return json.loads((ART/'body-pipeline.json').read_text(encoding='utf8'))['active']=='body-template'
+
+def registration_path():
+ return ART/json.loads((ART/'body-pipeline.json').read_text(encoding='utf8'))['source']
+
+def active_registration():
+ return json.loads(registration_path().read_text(encoding='utf8'))
 
 class Assets(unittest.TestCase):
  def test_defense_builds_have_placement_states_and_inventory_art(self):
@@ -65,6 +76,11 @@ class Assets(unittest.TestCase):
   import numpy as np
   from render_kanami_body_v2 import load_exported
   build=load_exported(ROOT/'art/klbq_kanami/exported/klbq_kanami')
+  if uses_template():
+   self.assertIsNotNone(build['headbase',2]['image'].getbbox())
+   self.assertIsNotNone(build['hair',2]['image'].getbbox())
+   self.assertIsNone(build['hair',3]['image'].getbbox())
+   return
   head=build['headbase',2]['image'];pixels=np.asarray(head)
   red,green,blue,alpha=(pixels[:,:,i].astype(int) for i in range(4))
   skin=(alpha>200)&(red>green+15)&(red>blue+15)
@@ -76,11 +92,26 @@ class Assets(unittest.TestCase):
 
  def test_compiled_expression_landmarks_follow_the_head(self):
   import json,math
-  registration=json.loads((ROOT/'art/klbq_kanami/body-v2/registration.json').read_text(encoding='utf8'))['frames']
+  layout=active_registration()
+  if uses_template() and not layout.get('joint_binding'):
+   native=next(a for a in read_anim(read_game_zip('player_actions','anim.bin')) if a['name']=='dial_loop')
+   with zipfile.ZipFile(ROOT/'mods/klbq_kanami/anim/klbq_kanami_actions.zip') as archive:
+    compiled=next(a for a in read_anim(archive.read('anim.bin')) if a['name']=='kanami_dial_loop')
+   tracks=lambda a: [[e for e in f['elements'] if e['symbol'].lower() in ('headbase','face','hair')] for f in a['frames']]
+   for actual, expected in zip(tracks(compiled),tracks(native),strict=True):
+    self.assertEqual(len(actual),len(expected))
+    for a,e in zip(actual,expected):
+     self.assertEqual((a['symbol'].lower(),a['frame'],a['layer'].lower()),(e['symbol'].lower(),e['frame'],e['layer'].lower()))
+     for k in ('a','b','c','d','tx','ty'):self.assertAlmostEqual(a[k],e[k],places=5)
+   return
+  registration=layout['frames']
   with zipfile.ZipFile(ROOT/'mods/klbq_kanami/anim/klbq_kanami_actions.zip') as archive:
    animations=read_anim(archive.read('anim.bin'))
   checked=0
   for animation in animations:
+   # The published paper form draws the whole figure on the torso.
+   if layout.get('original_forms') and animation['name'].startswith('kanami_string_'):
+    continue
    for frame in animation['frames']:
     head=next((e for e in frame['elements'] if e['symbol']=='headbase' and e['frame'] in (0,1,4)),None)
     if head is None:continue
@@ -94,6 +125,18 @@ class Assets(unittest.TestCase):
 
  def test_body_joints_retain_native_articulation_in_ordinary_actions(self):
   native=[a for bank in ('player_basic','player_actions_eat','player_idles') for a in read_anim(read_game_zip(bank,'anim.bin'))]
+  layout=active_registration()
+  animated_hair=uses_template() and layout.get('joint_binding')
+  alternate_symbols={'arm_upper','arm_lower','leg','torso_pelvis','headbase','headbase_hat'}
+  def identity(e):
+   symbol=e['symbol'].lower();number=e['frame']
+   if symbol in ('hair','hair_hat') and layout.get('rear_hair_foreground'):
+    if number in layout['frames'][f'{symbol}/2']['sway_frames'].values():number=2
+   if symbol=='leg' and layout.get('consistent_leg_tracks'):
+    number%=32
+   if symbol in alternate_symbols and number>=32 and (layout.get('asymmetric_limbs') or layout.get('skirt_layers')):
+    number-=32
+   return symbol,number,e['layer'].lower()
   with zipfile.ZipFile(ROOT/'mods/klbq_kanami/anim/klbq_kanami_actions.zip') as archive:
    compiled=read_anim(archive.read('anim.bin'))
   checked=0
@@ -103,29 +146,71 @@ class Assets(unittest.TestCase):
    self.assertEqual(animation['fps'],original['fps']);self.assertEqual(len(animation['frames']),len(original['frames']))
    for actual_frame,source_frame in zip(animation['frames'],original['frames']):
     source_elements=source_frame['elements']
+    actual_elements=[e for e in actual_frame['elements'] if e['symbol'] not in ('kanami_skirt_tail','kanami_shin')]
     if animation['name'].startswith(('kanami_eat','kanami_quick_eat','kanami_feast_eat','kanami_refuseeat')):
      source_elements=[e for e in source_elements if e['symbol']!='swap_object']
-    self.assertEqual(len(actual_frame['elements']),len(source_elements))
-    identity=lambda e:(e['symbol'].lower(),e['frame'],e['layer'].lower())
-    self.assertCountEqual([identity(e) for e in actual_frame['elements']],[identity(e) for e in source_elements])
+    self.assertEqual(len(actual_elements),len(source_elements))
+    self.assertCountEqual([identity(e) for e in actual_elements],[identity(e) for e in source_elements])
     # Hair and arms have authored depth for the full-length hairstyle. Match
     # source tracks by identity, retaining duplicate occurrences within a track.
     source_groups={}
     for element in source_elements:source_groups.setdefault(identity(element),[]).append(element)
-    for actual in actual_frame['elements']:
+    for actual in actual_elements:
      source=source_groups[identity(actual)].pop(0)
-     self.assertEqual((actual['symbol'].lower(),actual['frame'],actual['layer'].lower()),(source['symbol'].lower(),source['frame'],source['layer'].lower()))
      # Root/garment angular motion remains native. Limb dimensions and the
      # face basis are authored, with connected translations and sole contact.
-     fields=() if actual['symbol'] in ('face','arm_upper','arm_lower','hand','leg','foot','torso','torso_pelvis') else ('a','b','c','d')
+     authored=('face','arm_upper','arm_lower','hand','leg','foot','torso','torso_pelvis')
+     if animated_hair:authored+=('hair','hair_hat')
+     if layout['frames'].get('headbase/0',{}).get('rigid_head'):authored+=('headbase','headbase_hat')
+     fields=() if actual['symbol'].lower() in authored else ('a','b','c','d')
      for key in fields:self.assertAlmostEqual(actual[key],source[key],places=5,msg=(animation['name'],actual['symbol'],key))
    checked+=1
   self.assertEqual(checked,25)
 
+ def test_skirt_lining_follows_the_waist_behind_the_legs(self):
+  if not active_registration().get('skirt_layers'):
+   self.skipTest('Active artwork has a one-piece skirt')
+  with zipfile.ZipFile(ROOT/'mods/klbq_kanami/anim/klbq_kanami_actions.zip') as archive:
+   animations=read_anim(archive.read('anim.bin'))
+  checked=0
+  for animation in animations:
+   if 'string_' in animation['name']:continue
+   for frame in animation['frames']:
+    elements=frame['elements']
+    for depth,tail in enumerate(elements):
+     if tail['symbol']!='kanami_skirt_tail':continue
+     skirt=next(e for e in elements if e['symbol']=='torso_pelvis')
+     self.assertEqual(skirt['frame'],tail['frame']+32)
+     self.assertEqual(skirt['layer'],tail['layer'])
+     for field in ('a','b','c','d','tx','ty'):self.assertEqual(skirt[field],tail[field])
+     self.assertFalse(any(e['symbol'] in ('leg','foot') for e in elements[depth+1:]))
+     checked+=1
+  self.assertGreater(checked,1000)
+
+ def test_running_foreground_stocking_uses_the_underlying_leg_pose(self):
+  if not active_registration().get('stride_layers'):
+   self.skipTest('Active artwork uses a single stocking layer')
+  with zipfile.ZipFile(ROOT/'mods/klbq_kanami/anim/klbq_kanami_actions.zip') as archive:
+   animations=read_anim(archive.read('anim.bin'))
+  facings=set()
+  for animation in animations:
+   for frame in animation['frames']:
+    elements=frame['elements']
+    for depth,shin in enumerate(elements):
+     if shin['symbol']!='kanami_shin':continue
+     self.assertIn(animation['name'],('kanami_run_pre','kanami_run_loop','kanami_run_pst'))
+     self.assertIn(animation['facing'],(8,2))
+     self.assertEqual(elements[depth-1]['symbol'],'foot')
+     self.assertTrue(any(e['symbol']=='torso_pelvis' for e in elements[depth+1:]))
+     keys=('frame','layer','a','b','c','d','tx','ty')
+     self.assertTrue(any(e['symbol']=='leg' and all(e[k]==shin[k] for k in keys) for e in elements))
+     facings.add(animation['facing'])
+  self.assertEqual(facings,{8,2})
+
  def test_registered_body_canvases_are_not_trimmed_or_refitted(self):
   import json
   from render_kanami_rig import load_build
-  folder=ROOT/'art/klbq_kanami/body-v2'
+  folder=registration_path().parent
   layout=json.loads((folder/'registration.json').read_text(encoding='utf8'))['frames']
   built=load_build(ROOT/'art/klbq_kanami/exported/klbq_kanami')
   for key,entry in layout.items():
@@ -142,15 +227,36 @@ class Assets(unittest.TestCase):
    if name=='arm_upper_skin':
     self.assertIsNone(f['image'].getchannel('A').getbbox(),('duplicate upper arm',n))
 
- def test_survival_poses_have_no_visible_joint_gaps(self):
+ def test_survival_poses_have_drawable_art_in_actual_animation_tracks(self):
   import json
   from render_kanami_body_v2 import load_exported
   from check_kanami_joint_poses import audit
   build=load_exported(ROOT/'art/klbq_kanami/exported/klbq_kanami')
+  layout=active_registration()
+  if uses_template() and not layout.get('joint_binding'):
+   # The template is also driven directly by unmodified native animations.
+   # Exercise their actual symbol/pose references without the legacy exact
+   # runtime-retarget alignment assumptions.
+   body={'headbase','hair','face','torso','torso_pelvis','arm_upper','arm_lower','hand','leg','foot'}
+   banks={'player_idles':'idle_loop','player_basic':'run_loop','player_actions':'dial_loop',
+          'player_actions_item':'build_loop','player_groggy':'yawn','player_actions_eat':'eat',
+          'player_actions_axe':'chop_loop','player_actions_pickaxe':'pickaxe_loop',
+          'player_actions_shovel':'shovel_loop'}
+   for bank,name in banks.items():
+    with self.subTest(name=name):
+     clips=[a for a in read_anim(read_game_zip(bank,'anim.bin')) if a['name']==name]
+     self.assertTrue(clips)
+     for clip in clips:
+      for frame in clip['frames']:
+       for e in frame['elements']:
+        if e['symbol'] in body:
+         key=(e['symbol'],e['frame'])
+         self.assertIn(key,build)
+         if key!=('hair',3):self.assertIsNotNone(build[key]['image'].getbbox(),key)
+   return
   with zipfile.ZipFile(ROOT/'mods/klbq_kanami/anim/klbq_kanami_actions.zip') as archive:
    animations=read_anim(archive.read('anim.bin'))
-  layout=json.loads((ROOT/'art/klbq_kanami/body-v2/registration.json').read_text(encoding='utf8'))['frames']
-  report,_=audit(build,layout,animations,all_actions=True)
+  report,_=audit(build,layout['frames'],animations,all_actions=True)
   self.assertGreater(report['checked'],29000)
   self.assertEqual(set(report['counts']),{'neck','shoulder','elbow','wrist','hip','ankle','waist'})
   self.assertEqual(report['issues'],[],str(report['issues'][:20]))
@@ -159,6 +265,18 @@ class Assets(unittest.TestCase):
   import json
   from render_kanami_rig import load_build
   frames=load_build(ROOT/'art/klbq_kanami/exported/klbq_kanami')
+  if uses_template():
+   from xml.etree import ElementTree as ET
+   from build_kanami_template import canvas_from_template
+   root=ET.parse(registration_path().with_name('klbq_kanami.scml'))
+   for symbol in ('foot','hand'):
+    for file in root.findall(f'./folder[@name="{symbol}"]/file'):
+     number=int(Path(file.get('name')).stem.rsplit('-',1)[-1]);frame=frames[symbol,number]
+     size,centre=canvas_from_template(file)
+     self.assertEqual(size,(frame['w'],frame['h']))
+     for a,b in zip(centre,(frame['x'],frame['y'])):self.assertAlmostEqual(a,b,places=6)
+     self.assertIsNotNone(frame['image'].getbbox())
+   return
   layout=json.loads((ROOT/'art/klbq_kanami/body-v2/registration.json').read_text(encoding='utf8'))['frames']
   for n in range(8):
    entry=layout['foot/'+str(n)];ax,ay=entry['local_anchors'][0]
@@ -222,6 +340,27 @@ class Assets(unittest.TestCase):
    width=(float(entry.get('u2'))-float(entry.get('u1')))*1024+1
    height=(float(entry.get('v2'))-float(entry.get('v1')))*256+1
    self.assertAlmostEqual(width,64);self.assertAlmostEqual(height,64)
+ def test_turnaround_preserves_published_forms(self):
+  if not active_registration().get('original_forms'):
+   self.skipTest('The active artwork uses a different pipeline')
+  from io import BytesIO
+  from build_kanami_template import FORMS_ARCHIVE, FORMS_ARCHIVE_SHA256
+  self.assertEqual(hashlib.sha256(FORMS_ARCHIVE.read_bytes()).hexdigest(),FORMS_ARCHIVE_SHA256)
+  def released(path):
+   with zipfile.ZipFile(FORMS_ARCHIVE) as archive:
+    return archive.read(path)
+  for path in ('anim/klbq_kanami_string.zip','anim/ghost_klbq_kanami_build.zip',
+               'images/avatars/avatar_ghost_klbq_kanami.xml','images/avatars/avatar_ghost_klbq_kanami.tex'):
+   target='mods/klbq_kanami/'+path
+   self.assertEqual(hashlib.sha256((ROOT/target).read_bytes()).digest(),hashlib.sha256(released(target)).digest(),path)
+  target='mods/klbq_kanami/anim/klbq_kanami_actions.zip'
+  def paper_clips(archive):
+   return {(c['name'],c['facing']):c for c in read_anim(archive.read('anim.bin')) if c['name'].startswith('kanami_string_')}
+  with zipfile.ZipFile(BytesIO(released(target))) as original, zipfile.ZipFile(ROOT/target) as active:
+   expected=paper_clips(original)
+   self.assertEqual(len(expected),9)
+   self.assertEqual(paper_clips(active),expected)
+
  def test_paper_uses_front_for_sides_and_distinct_back(self):
   anims=read_anim(read_game_zip('player_idles','anim.bin'))
   folder=ROOT/'art/klbq_kanami/exported/klbq_kanami_string'

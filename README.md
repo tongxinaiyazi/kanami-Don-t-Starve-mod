@@ -1,6 +1,8 @@
 # 香奈美 · 谢幕曲
 
-《饥荒联机版》角色模组，当前工程版本为 **3.0.0**，房主与加入者均需安装。
+《饥荒联机版》角色模组，当前工程版本为 **3.1.0**，房主与加入者均需安装。
+
+3.1.0 重绘普通形态三视图、立绘和头像，修正双手与双腿在动作中的拼接，保留 3.0.0 弦化和幽灵。[3.1.0 更新清单](发布资料/klbq_kanami_v3_1_0/更新清单.md)
 
 2.6.0 新增火力大喵、防弹护窗和弦能装甲，扩充 Boss 掉落、晶体配方和装备成长。详见 [2.6.0 更新清单](发布资料/klbq_kanami_v2_6_0/更新清单.md)。玩法与配方见 [模组说明](mods/klbq_kanami/README.md) 与 [玩家介绍](docs/香奈美模组介绍.md)。
 
@@ -35,4 +37,4 @@ git commit -m "Release X.Y.Z"
 git push origin main
 ```
 
-运行包与工程 ZIP 位于项目 `dist`。工坊上传器使用约定目录 `D:\SOFTWARE\DSTWorkshop\klbq_kanami`，发布文案同步到其上级目录。每次用户要求准备发布包，都应完成对应 Git 提交、推送并核对远端提交。具体约定见 [AGENTS.md](AGENTS.md)，当前版本验证见 [3.0.0 发布记录](docs/reports/release-3.0.0.md)。
+运行包与工程 ZIP 位于项目 `dist`。工坊上传器使用约定目录 `D:\SOFTWARE\DSTWorkshop\klbq_kanami`，发布文案同步到其上级目录。每次用户要求准备发布包，都应完成对应 Git 提交、推送并核对远端提交。具体约定见 [AGENTS.md](AGENTS.md)，当前版本验证见 [3.1.0 发布记录](docs/reports/release-3.1.0.md)。

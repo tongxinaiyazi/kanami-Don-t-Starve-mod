@@ -1,7 +1,7 @@
 name="香奈美 · 谢幕曲"
 description="模组交流群：1131263408"
 author="奈娅子"
-version="3.0.0"
+version="3.1.0"
 api_version=10
 dst_compatible=true
 dont_starve_compatible=false

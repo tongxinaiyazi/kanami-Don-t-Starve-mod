@@ -1,0 +1,171 @@
+{
+  "game": "765779",
+  "body": {
+    "build": "klbq_kanami",
+    "symbols": 17,
+    "frames": 270,
+    "atlases": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        1024
+      ]
+    ]
+  },
+  "paper": {
+    "build": "klbq_kanami_string",
+    "symbols": 16,
+    "frames": 140,
+    "atlases": [
+      [
+        2048,
+        1024
+      ]
+    ]
+  },
+  "ghost": {
+    "build": "ghost_klbq_kanami_build",
+    "symbols": 5,
+    "frames": 61,
+    "atlases": [
+      [
+        2048,
+        2048
+      ],
+      [
+        2048,
+        1024
+      ]
+    ]
+  },
+  "official": {
+    "file": "E:\\steam\\steamapps\\common\\Don't Starve Mod Tools\\mod_tools\\sample_build\\build.scml",
+    "symbols": 12,
+    "frames": 73
+  },
+  "clips": 162,
+  "action_frames": 3077,
+  "missing_runtime_frames": 0,
+  "native_hidden_slots": [
+    [
+      "kanami_revive",
+      "headbase_hat",
+      9
+    ]
+  ],
+  "visual_samples": [
+    {
+      "label": "正面跑步",
+      "name": "run_loop",
+      "facing": 8,
+      "frame": 5,
+      "carry": false
+    },
+    {
+      "label": "右侧跑步",
+      "name": "run_loop",
+      "facing": 5,
+      "frame": 5,
+      "carry": false
+    },
+    {
+      "label": "背面跑步",
+      "name": "run_loop",
+      "facing": 2,
+      "frame": 5,
+      "carry": false
+    },
+    {
+      "label": "闭眼",
+      "name": "idle_loop",
+      "facing": 8,
+      "frame": 32,
+      "carry": false
+    },
+    {
+      "label": "说话",
+      "name": "dial_loop",
+      "facing": 255,
+      "frame": 4,
+      "carry": false
+    },
+    {
+      "label": "进食",
+      "name": "eat",
+      "facing": 255,
+      "frame": 4,
+      "carry": false
+    },
+    {
+      "label": "拾取",
+      "name": "pickup",
+      "facing": 5,
+      "frame": 4,
+      "carry": false
+    },
+    {
+      "label": "挥斧",
+      "name": "chop_loop",
+      "facing": 5,
+      "frame": 5,
+      "carry": true
+    },
+    {
+      "label": "持枪",
+      "name": "shoot",
+      "facing": 5,
+      "frame": 5,
+      "carry": true
+    },
+    {
+      "label": "受击",
+      "name": "hit",
+      "facing": 255,
+      "frame": 1,
+      "carry": false
+    },
+    {
+      "label": "制作",
+      "name": "build_loop",
+      "facing": 5,
+      "frame": 3,
+      "carry": false
+    },
+    {
+      "label": "复活",
+      "name": "revive",
+      "facing": 5,
+      "frame": 19,
+      "carry": false
+    }
+  ],
+  "joints": {
+    "checked": 46302,
+    "counts": {
+      "neck": 3879,
+      "shoulder": 7656,
+      "elbow": 7629,
+      "wrist": 7743,
+      "hip": 7758,
+      "ankle": 7758,
+      "waist": 3879
+    },
+    "issues": []
+  },
+  "front_run_ankle_lateral": {
+    "before": 45.61,
+    "after": 41.049
+  },
+  "paired_legs_two_sides": 3014,
+  "preserved_string_clips": 9,
+  "front_stride_comparison": {
+    "frames": 28,
+    "max_horizontal_boot_adjustment": 4.561,
+    "max_hip_drift": 2e-06,
+    "changed_pose_keys": 0
+  },
+  "forms_git_revision": "7e4679ad2f9d19f7fd1d8f90f5fc816189016ddb"
+}

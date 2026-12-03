@@ -92,7 +92,7 @@ def attach_face_to_head(frame, registration, face_bases=None):
         element['ty']=head['b']*hx+head['d']*hy+head['ty']-element['b']*px-element['d']*py
 
 
-def make_actions(loader=None, registration=None):
+def make_actions(loader=None, registration=None, *, bind_art=True, paper_registration=None):
     """Retain native articulation and bind the replacement's anatomical joints."""
     if loader is None:
         loader = lambda bank: read_anim(read_game_zip(bank, 'anim.bin'))
@@ -108,7 +108,7 @@ def make_actions(loader=None, registration=None):
         'player_actions_shovel':('shovel_pre','shovel_loop','shovel_lag','shovel_pst'),
         'player_tiptoe':('careful_walk_pre','careful_walk','careful_walk_pst'),
         'player_groggy':('idle_walk_pre','idle_walk','idle_walk_pst'),
-        'player_actions_item':('pickup','pickup_lag','pickup_pst'),
+        'player_actions_item':('pickup','pickup_lag','pickup_pst','build_pre','build_loop','build_pst'),
         'player_actions':('hit','dial_loop'),
         'player_attacks':('atk_pre','atk','atk_lag','punch','toolpunch','spearjab_pre','spearjab','spearjab_lag'),
         'player_attacks_recoil':('atk_recoil',)}
@@ -145,9 +145,9 @@ def make_actions(loader=None, registration=None):
         revive = get('player_revive_to_character', 'transform_end')
         revive['name'], revive['facing'] = 'kanami_revive', facing
         result.append(revive)
-    if registration is None:
+    if bind_art and registration is None:
         registration=json.loads((ART/'registration.json').read_text(encoding='utf8'))['frames']
-    face_bases=neutral_face_bases(sources['player_idles'])
+    face_bases=neutral_face_bases(sources['player_idles']) if bind_art else None
     for animation in result:
         for frame in animation['frames']:
             if animation['name'].startswith(('kanami_eat','kanami_quick_eat','kanami_feast_eat','kanami_refuseeat')):
@@ -155,10 +155,13 @@ def make_actions(loader=None, registration=None):
                 # client's SG stays idle. An absent weapon track also covers
                 # that path, independent of local visibility/prediction flags.
                 frame['elements']=[e for e in frame['elements'] if e['symbol']!='swap_object']
-            normal_arms=animation['name'].startswith(('kanami_chop_','kanami_pickaxe_','kanami_shovel_',
-                'kanami_eat','kanami_quick_eat','kanami_feast_eat','kanami_refuseeat','kanami_revive','kanami_punch','kanami_pickup','kanami_hit'))
-            attach_body_joints(frame,registration,weapon_carry=not normal_arms)
-            attach_face_to_head(frame,registration,face_bases)
+            if bind_art:
+                normal_arms=animation['name'].startswith(('kanami_chop_','kanami_pickaxe_','kanami_shovel_',
+                    'kanami_eat','kanami_quick_eat','kanami_feast_eat','kanami_refuseeat','kanami_revive','kanami_punch','kanami_pickup','kanami_hit','kanami_build_'))
+                layout=(paper_registration if paper_registration is not None and
+                        animation['name'].startswith('kanami_string_') else registration)
+                attach_body_joints(frame,layout,weapon_carry=not normal_arms)
+                attach_face_to_head(frame,layout,face_bases)
     return result
 
 

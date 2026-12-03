@@ -28,6 +28,9 @@ own_tools={'build_kanami_assets.py','deploy_kanami.ps1','inspect_dst_assets.py',
            'kanami_client_qa.py','prepare_kanami_client.py','package_kanami.py','render_kanami_rig.py',
            'run_kanami_engine.py','run_kanami_void.py','qa_imprint_visual.py',
            'build_kanami_body_v2.py','promote_kanami_body_v2.py','audit_kanami_body.py',
+           'build_kanami_template.py','paint_kanami_template.py','paint_kanami_redraw.py','draw_kanami_cut_paper.py',
+           'paint_kanami_turnaround.py',
+           'test_build_kanami_template.py',
            'build_kanami_region_score.py','build_kanami_imprint_turf.py',
            'build_kanami_defenses.py','build_kanami_defense_catalog.py','build_kanami_terminal_halves.py',
            'compare_kanami_native_body.py','register_kanami_legs_v2.py','assemble_kanami_body_v2.py',
@@ -43,6 +46,7 @@ for folder in ['art/klbq_kanami','tools','tests/gameplay','tests/engine_mod','te
   if not p.is_file():continue
   rel=p.relative_to(ROOT)
   if any(x in rel.parts for x in ['references','python-deps','__pycache__','history']):continue
+  if 'drafts' in rel.parts and rel.as_posix()!='art/klbq_kanami/drafts/香奈美-背面-后发覆裙.png':continue
   if p.suffix in ['.log','.pyc','.pyd','.dll','.whl']:continue
   if p.name in ['paper-turnaround-v1.png','ghost-native.png','rig-preview.png']:continue
   if p.name.startswith('concept-') or p.name in ['registered-contact.png','registered-hands-contact.png']:continue
@@ -64,9 +68,15 @@ for name in ['README.md','AGENTS.md','.gitignore','.gitattributes',
              'docs/reports/terminal-integration-2026-11-02.md',
              'docs/reports/imprint-materials-2026-11-02.md',
              'docs/reports/body-v2-latest.png','docs/reports/joint-rebind-latest.png',
+             'docs/reports/kanami-turnaround-2026-12-03.md','docs/reports/kanami-turnaround-checks.json',
+             'docs/reports/kanami-front-run-compare.webp','docs/reports/kanami-turnaround-run.webp',
+             'docs/reports/kanami-turnaround-actions.png','docs/reports/kanami-turnaround-compare.png',
+             'docs/reports/kanami-motion-preview/00-idle-compare.png',
              f'docs/kanami-workshop-v{VERSION}.md','docs/香奈美模组介绍.md',
              f'docs/reports/release-{VERSION}.md']:
  engineering.append((ROOT/name,name))
+for preview in (ROOT/'docs/reports/kanami-motion-preview').glob('*.webp'):
+ engineering.append((preview,preview.relative_to(ROOT).as_posix()))
 manifest['packages'].append(archive(OUT/f'klbq_kanami-{VERSION}-source-art.zip',engineering))
 # Stable uploader directory. Only files recorded by this publisher may be
 # replaced or retired; project source, saves and historical packages stay put.

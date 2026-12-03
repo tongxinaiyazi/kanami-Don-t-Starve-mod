@@ -21,6 +21,20 @@
 
 每次本地修改验证通过后运行 `powershell -File tools/deploy_kanami.ps1`，只更新游戏安装目录中的 `mods/klbq_kanami` 开发副本。先加 `-ValidateOnly` 可查看部署目标。工具备份差异文件并逐文件核对 SHA256，结果见 `docs/reports/local-deploy-latest.json`。
 
+## 角色模板美术
+
+普通人形的当前工程由 `art/klbq_kanami/body-pipeline.json` 指定。三视图版使用 `art/klbq_kanami/body-turnaround/klbq_kanami.scml` 和同目录的透明 PNG。`turnaround-reference.png` 的右栏使用确认稿 `art/klbq_kanami/drafts/香奈美-背面-后发覆裙.png`。`turnaround-underdrawing.png` 保存原三视图，为头发下方的服装和动作拆件提供素材。`hair-underpaint.png` 用于补全正、侧向动作中露出的发束内侧。
+
+- `python tools/build_kanami_template.py` 读取当前 `registration.json` 和部件 PNG，在 D 盘暂存编译普通人形、动作、弦化、幽灵和角色肖像。加 `--promote` 将编译结果同步至项目源码，并刷新 Spriter 工程。
+- 单独修改同画布部件时可直接替换对应 PNG。扩展画布时在 `registration.json` 同时更新画布和原点，保证绘制区域与动作坐标的关系一致。
+- 三视图拆件可用 `python tools/paint_kanami_turnaround.py <三视图原图> <后发补绘> art/klbq_kanami/body-template <拆件暂存目录>` 重建，需要 Pillow、NumPy 和 SciPy。用 `python tools/build_kanami_template.py --art <拆件暂存目录> --stage <编译暂存目录>` 编译候选。视觉和关节检查通过后，加 `--promote --destination body-turnaround` 同步。
+- 动作工程沿用 DST 的方向、关键帧时长和道具图层。普通人形动作重新绑定关节与五官。站立、跑步、走路和说话里的后发围绕固定发根摆动。工程包内置 `art/klbq_kanami/release-bases/3.0.0-forms.zip`，取自 Git 发布提交 `7e4679a`。构建时校验该归档的 SHA256，再读取弦化与幽灵资源、幽灵头像和九段弦化动作。影舞可直接打开 `art/klbq_kanami/yingwu` 中的三个自包含工程，编辑后可另存为 `.ossa.json`。
+- 模组专有射击、弦化、复活和进食时的手持隐藏继续使用原有入口。用 `python tools/check_kanami_joint_poses.py --art <拆件暂存目录> --action-zip <编译动画 ZIP> --all-actions` 检查关节与服装接缝。
+
+官方参照为随 Steam 工具安装的 `Don't Starve Mod Tools/mod_tools/sample_build/build.scml`，同本机原版玩家动作一起检查方向、画布原点和图层。Extended Sample Character 保留为社区模板参考。
+
+[Extended Sample Character 作者教程](https://kleiforums.com/forums/topic/46849-tutorial-using-extended-sample-character-template/) · [原版玩家表情帧参考](https://kleiforums.com/forums/topic/54336-guideinfo-faces-used-in-every-player-animation/)
+
 
 0.2.4增加原版64像素物品栏图集区域和手持swap_object帧持续区间；只改尺寸／帧时，执行`--only items`、`--only ui`，领域环改动执行`--only fx`。角色PNG无需随之重绘。
 

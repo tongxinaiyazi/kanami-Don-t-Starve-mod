@@ -4,6 +4,8 @@
 
 ## 1. 开发范围与证据优先级
 
+- 开发、排查或审查 DST 模组时，默认调用 `$dst-mod-engineering`，先读 `SKILL.md`，再按任务选择对应专题。当前 API、动作、网络与存档行为按目标版本的本机原版资源和脚本复核。
+- 角色美术同时参考技能中的 `references/character-and-equipment-art.md`、`references/assets-animation.md` 和 [饥荒联机版 MOD 开发教程](https://atjiu.github.io/dstmod-tutorial/#/intro)。先在模板的原点与图层上离线检查拆件、关节和动作关键帧，修正可见错位后再按任务安排游戏内验证。
 - 本项目用于饥荒模组开发。本机已安装《饥荒联机版》Don't Starve Together，以下默认以 **DST** 为主要参考；这不代表用户已决定所有模组都面向 DST。
 - 每个新模组开始前，结合需求明确目标：单机版 Don't Starve（DS）及对应 DLC，或联机版 DST；同时明确客户端模组、服务端模组或两端必装模组。已有上下文足以判断时直接推进。
 - DS 与 DST 的接口、配方、玩家获取方式和联网机制不可直接混用。未经分别验证，不声明兼容单机、巨人国、海难或哈姆雷特。

@@ -35,6 +35,26 @@ function M.Install(env)
             })
         end
         env.AddStategraphPostInit(graph,function(sg)
+            local craft=sg.states.dolongaction
+            if craft then
+                for _,callback in ipairs({"onenter","ontimeout"}) do
+                    local old=craft[callback]
+                    if old then craft[callback]=function(inst,...)
+                        local before=inst.sg and inst.sg.currentstate
+                        local result=Pack(old(inst,...))
+                        if inst.prefab=="klbq_kanami" and OrdinaryBody(inst) and not Stringed(inst)
+                            and (not inst.sg or inst.sg.currentstate==before) then
+                            if callback=="onenter" and inst.AnimState:IsCurrentAnimation("build_pre") then
+                                inst.AnimState:PlayAnimation("kanami_build_pre")
+                                inst.AnimState:PushAnimation("kanami_build_loop",true)
+                            elseif callback=="ontimeout" and inst.AnimState:IsCurrentAnimation("build_pst") then
+                                inst.AnimState:PlayAnimation("kanami_build_pst")
+                            end
+                        end
+                        return unpack(result,1,result.n)
+                    end end
+                end
+            end
             for _,name in ipairs({"attack","attack_recoil","doshortaction","doshortaction_fast","hit","hit_souloverload"}) do
                 local state=sg.states[name]
                 if state and state.onenter then
@@ -148,14 +168,14 @@ function M.Install(env)
                                 -- idle(pushanim) has queued a loop after the
                                 -- current transition. Do not clear that queue.
                                 -- Bind it when the loop actually begins.
-                                local clips=name=="idle" and {"idle_loop","pickaxe_pst","shovel_pst"}
+                                local clips=name=="idle" and {"idle_loop","pickaxe_pst","shovel_pst","build_pst"}
                                     or name=="funnyidle" and {"idle_inaction","idle_inaction_sanity"}
                                     or name=="talk" and {"dial_loop"}
                                     or {"run_pre","run_loop","run_pst","careful_walk_pre","careful_walk","careful_walk_pst","idle_walk_pre","idle_walk","idle_walk_pst"}
                                 for _,anim in ipairs(clips) do
                                     if inst.AnimState:IsCurrentAnimation(anim) then
                                         inst.AnimState:PlayAnimation("kanami_"..anim,anim=="run_loop" or anim=="idle_loop" or anim=="dial_loop" or anim=="careful_walk" or anim=="idle_walk")
-                                        if anim=="pickaxe_pst" or anim=="shovel_pst" then
+                                        if anim=="pickaxe_pst" or anim=="shovel_pst" or anim=="build_pst" then
                                             inst.AnimState:PushAnimation("kanami_idle_loop",true)
                                         end
                                         break

@@ -19,7 +19,7 @@ def local_anchor(entry,which):
         point=np.array(values[which]['target_canvas'],float)
         return point+np.array(entry['centre'])-np.array(entry['canvas'])/2
     if 'local_anchors' in entry:
-        index=-1 if which==1 and entry['image'].startswith('sprites/leg_') else which
+        index=-1 if which==1 and entry['image'].startswith(('sprites/leg_', 'leg/')) else which
         return np.array(entry['local_anchors'][index],float)
     return np.array(entry['native_wrist_local'],float)
 
@@ -107,7 +107,7 @@ def normalize_limb(element,entry):
             shape=np.outer(along,along)+np.outer(across,across)*1.15
             shaped_points=points@shape.T
             path=sum(np.linalg.norm(b-a) for a,b in zip(shaped_points,shaped_points[1:]))
-            parallel=38/path
+            parallel=entry.get('animation_length',38)/path
             transverse=parallel*1.15
         else:
             parallel=transverse=14/length
@@ -189,6 +189,17 @@ def attach_body_joints(frame,layout,weapon_carry=True):
         head_entry=layout[f"headbase/{original[head]['frame']}"]
         if 'neck_anchor' in torso_entry and 'neck_anchor' in head_entry:
             target=(matrix(elements[torso])@np.r_[torso_entry['neck_anchor'],1.])[:2]
+            if head_entry.get('rigid_head'):
+                origin=np.r_[head_entry['neck_anchor'],1.]
+                for facepart in elements:
+                    if facepart['symbol'] not in ('headbase','headbase_hat'):continue
+                    old=matrix(facepart)
+                    u,scale,v=np.linalg.svd(old[:2,:2])
+                    linear=u@np.diag(np.clip(scale,.92,1.08))@v
+                    translation=(old@origin)[:2]-linear@origin[:2]
+                    facepart['a'],facepart['c']=map(float,linear[0])
+                    facepart['b'],facepart['d']=map(float,linear[1])
+                    facepart['tx'],facepart['ty']=map(float,translation)
             actual=(matrix(elements[head])@np.r_[head_entry['neck_anchor'],1.])[:2]
             delta=target-actual
             for element in elements:

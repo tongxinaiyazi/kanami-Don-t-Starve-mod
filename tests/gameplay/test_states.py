@@ -55,11 +55,41 @@ class States(unittest.TestCase):
   for graph in ['wilson','wilson_client']:
    lua.globals().graphname=graph
    lua.execute('g=graph();callbacks[graphname](g)')
-   for clip in ['pickaxe_pst','shovel_pst']:
+   for clip in ['pickaxe_pst','shovel_pst','build_pst']:
     lua.globals().requested=clip
     lua.execute('g.states.idle.onenter(inst)')
     self.assertEqual(lua.eval('played'),'kanami_'+clip)
     self.assertEqual(lua.eval('queued'),'kanami_idle_loop');self.assertTrue(lua.eval('loop'))
+
+ def test_crafting_keeps_callbacks_and_switches_the_ordinary_queue(self):
+  lua=LuaRuntime(unpack_returned_tuples=True)
+  mod=lua.execute((ROOT/'mods/klbq_kanami/scripts/klbq_kanami/states.lua').read_text(encoding='utf8'))
+  lua.execute('''
+   callbacks={};env={GLOBAL={State=function(v)return v end,EventHandler=function()end},
+    AddStategraphState=function()end,AddStategraphPostInit=function(n,f)callbacks[n]=f end}
+   inst={prefab='klbq_kanami',sg={},AnimState={
+    PlayAnimation=function(s,n)played=n;queued=nil end,
+    PushAnimation=function(s,n,l)queued=n;loop=l end,
+    IsCurrentAnimation=function(s,n)return played==n end}}
+   function graph()return {states={dolongaction={onenter=function(p)
+    p.AnimState:PlayAnimation(high and 'construct_pre' or 'build_pre')
+    p.AnimState:PushAnimation(high and 'construct_loop' or 'build_loop',true)
+    return 12,nil,'native'
+   end,ontimeout=function(p)
+    finished=true;p.AnimState:PlayAnimation('build_pst')
+   end}}}end
+  ''')
+  mod.Install(lua.globals().env)
+  for graph in ['wilson','wilson_client']:
+   lua.globals().graphname=graph
+   lua.execute("g=graph();callbacks[graphname](g);high=false;finished=false;craft=g.states.dolongaction;a,b,c=craft.onenter(inst)")
+   self.assertEqual((lua.eval('a'),lua.eval('b'),lua.eval('c')),(12,None,'native'))
+   self.assertEqual((lua.eval('played'),lua.eval('queued')),('kanami_build_pre','kanami_build_loop'))
+   self.assertTrue(lua.eval('loop'))
+   lua.execute('craft.ontimeout(inst)')
+   self.assertTrue(lua.eval('finished'));self.assertEqual(lua.eval('played'),'kanami_build_pst')
+   lua.execute('high=true;craft.onenter(inst)')
+   self.assertEqual((lua.eval('played'),lua.eval('queued')),('construct_pre','construct_loop'))
 
  def test_feast_keeps_native_effects_and_prediction_queue(self):
   lua=LuaRuntime(unpack_returned_tuples=True)

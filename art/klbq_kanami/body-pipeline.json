@@ -1,10 +1,11 @@
 {
   "format": 1,
-  "active": "body-v2",
-  "source": "body-v2/registration.json",
-  "backup": "D:\\SOFTWARE\\\u9879\u76ee\\\u9965\u8352\\art\\klbq_kanami\\history\\before-body-v2-20261112T130709807870",
+  "active": "body-template",
+  "source": "body-turnaround/registration.json",
   "runtime_sha256": {
-    "klbq_kanami": "3fb60dab81961d601cf986a43f45db14e5f8ba8619a67fea5b90dfdc735f65ae",
-    "klbq_kanami_actions": "51dffd3c4b4459fd6ba0c888ba49b16b09593141cf4c1594c0510a6331830e10"
+    "klbq_kanami": "bff08d5ba4903582f861375b915937653806cbdbfb9e739859a0f0f3321f018d",
+    "klbq_kanami_actions": "fbee9bf0051e5d0496db88f3553bde1bdfc31f64eccd47dec5426bfda68363c3",
+    "klbq_kanami_string": "2c33f7ccf0ca46990a2cbeff70fe54105d7390a11c56bd663c4a1c1acee8de3f",
+    "ghost_klbq_kanami_build": "3ecf71926ff6eff3ca9a5f60ab52115fc7786d5d42a4308914c4d6cfd190cd1b"
   }
 }

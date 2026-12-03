@@ -130,17 +130,18 @@ def audit(frames,layout,animations,all_actions=False):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,default=OUTPUT)
+    parser.add_argument('--art',type=Path,default=ART)
     parser.add_argument('--exported',type=Path)
     parser.add_argument('--action-zip',type=Path)
     parser.add_argument('--all-actions',action='store_true')
     args=parser.parse_args();args.output.mkdir(parents=True,exist_ok=True)
-    layout=json.loads((ART/'registration.json').read_text(encoding='utf8'))['frames']
-    frames=load_exported(args.exported) if args.exported else load_registration(ART)
+    layout=json.loads((args.art/'registration.json').read_text(encoding='utf8'))['frames']
+    frames=load_exported(args.exported) if args.exported else load_registration(args.art)
     if args.action_zip:
         with zipfile.ZipFile(args.action_zip) as archive:animations=read_anim(archive.read('anim.bin'))
-    else:animations=make_actions()
+    else:animations=make_actions(registration=layout)
     report,examples=audit(frames,layout,animations,all_actions=args.all_actions)
-    report['source']=str(args.exported or ART)
+    report['source']=str(args.exported or args.art)
     report['actions']=str(args.action_zip) if args.action_zip else 'fresh joint export'
     (args.output/'report.json').write_text(json.dumps(report,indent=2),encoding='utf8')
     selected=list(examples.values())[:30]
