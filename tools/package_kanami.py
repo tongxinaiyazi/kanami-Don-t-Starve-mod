@@ -1,9 +1,14 @@
 """Build runtime and editable-source packages from explicit project roots."""
-import hashlib, json, re, shutil, zipfile
+import argparse, hashlib, json, re, shutil, zipfile
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
+PROJECT=Path(__file__).resolve().parents[1]
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--snapshot', type=Path, help='Package source and art from an exported Git tree.')
+args=parser.parse_args()
+ROOT=args.snapshot.resolve(strict=True) if args.snapshot is not None else PROJECT
 MOD=ROOT/'mods/klbq_kanami'
-OUT=ROOT/'dist';OUT.mkdir(exist_ok=True)
+SOURCE_MOD=PROJECT/'mods/klbq_kanami'
+OUT=PROJECT/'dist';OUT.mkdir(exist_ok=True)
 version_match=re.search(r'^version\s*=\s*"([0-9.]+)"', (MOD/'modinfo.lua').read_text(encoding='utf-8'), re.MULTILINE)
 if version_match is None:raise ValueError('Missing mod version in modinfo.lua')
 VERSION=version_match.group(1)
@@ -83,7 +88,7 @@ manifest['packages'].append(archive(OUT/f'klbq_kanami-{VERSION}-source-art.zip',
 previous={}
 if PUBLISH_MANIFEST.exists():
  previous=json.loads(PUBLISH_MANIFEST.read_text(encoding='utf-8'))
- assert previous['source']==str(MOD) and previous['directory']==str(PUBLISH)
+ assert previous['source']==str(SOURCE_MOD) and previous['directory']==str(PUBLISH)
 assert PUBLISH.resolve()==PUBLISH.absolute(), 'Linked publish directory'
 existing=list(PUBLISH.rglob('*')) if PUBLISH.exists() else []
 for p in existing:
@@ -100,7 +105,7 @@ for name in previous.get('runtime_files',{}):
   if retired.is_file():retired.unlink()
 actual={p.relative_to(PUBLISH).as_posix():digest(p) for p in PUBLISH.rglob('*') if p.is_file()}
 assert actual==manifest['runtime_files'], 'Publish contents do not match runtime package'
-PUBLISH_MANIFEST.write_text(json.dumps({'source':str(MOD),'directory':str(PUBLISH),
+PUBLISH_MANIFEST.write_text(json.dumps({'source':str(SOURCE_MOD),'directory':str(PUBLISH),
  'version':VERSION,'runtime_files':actual,'packages':manifest['packages']},ensure_ascii=False,indent=2),encoding='utf-8')
 for src,dst in [('preview.png','kanami-preview.png'),('description.txt','kanami-description.txt'),
                 ('description-uploader.txt','kanami-description-uploader.txt'),

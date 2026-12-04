@@ -72,7 +72,7 @@ function M.StopPulse(kanami)
 end
 
 local function HasPulse(kanami)
-    if not (kanami:IsX() and kanami:Alive()) then return false end
+    if kanami.domain_damage_disabled or not (kanami:IsX() and kanami:Alive()) then return false end
     Bag = Bag or require("klbq_kanami/bag")
     return Bag.GetPulseBag(kanami.inst.components.inventory) ~= nil
 end

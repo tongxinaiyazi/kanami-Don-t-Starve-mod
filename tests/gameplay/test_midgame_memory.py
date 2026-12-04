@@ -19,6 +19,8 @@ class MidgameMemory(unittest.TestCase):
             replica = z.read('scripts/components/builder_replica.lua').decode()
             self.dispenser = z.read('scripts/prefabs/archive_lockbox.lua').decode()
             self.actions = z.read('scripts/actions.lua').decode()
+            self.native_recipes = z.read('scripts/recipes.lua').decode().splitlines()
+            widgetutil = z.read('scripts/widgets/widgetutil.lua').decode()
         self.lua.execute('''
             function noop() end
             table.contains=function(t,k) for _,v in ipairs(t) do if v==k then return true end end return false end
@@ -47,10 +49,14 @@ class MidgameMemory(unittest.TestCase):
                 b.GetTempTechBonuses=noop
                 p.components.builder=b
                 p.replica.builder=setmetatable({inst=p}, {__index=RealReplica})
-                p.replica.builder.classified={isfreebuildmode=Net(false),sciencebonus=Net(0),magicbonus=Net(0),recipes={}}
+                local classified_recipes=setmetatable({}, {__index=function(t,key)
+                    if recipes[key] == nil then return end
+                    local known=Net(false);rawset(t,key,known);return known
+                end})
+                p.replica.builder.classified={isfreebuildmode=Net(false),sciencebonus=Net(0),magicbonus=Net(0),recipes=classified_recipes}
                 p.OnSave=function(_,data) data.builder=b:OnSave() end
                 p.OnLoad=function(_,data) if data.builder~=nil then b:OnLoad(data.builder) end end
-                prefabinit.klbq_kanami(p)
+                if name=='klbq_kanami' then prefabinit.klbq_kanami(p) end
                 return p,b
             end
             prefabinit={}
@@ -65,9 +71,15 @@ class MidgameMemory(unittest.TestCase):
                          + src[src.index('function Builder:OnSave'):src.index('function Builder:IsBuildBuffered')]
                          + src[src.index('function Builder:KnowsRecipe'):src.index('function Builder:HasIngredients')])
         self.lua.execute('RealReplica={}; local Builder=RealReplica; '
-                         + replica[replica.index('function Builder:KnowsRecipe'):replica.index('function Builder:HasIngredients')])
+                         + replica[replica.index('function Builder:AddRecipe'):replica.index('function Builder:SetRecipeCraftingLimit')]
+                         + replica[replica.index('function Builder:KnowsRecipe'):replica.index('function Builder:HasIngredients')]
+                         + replica[replica.index('function Builder:CanLearn'):replica.index('function Builder:CanBuildAtPoint')])
+        self.lua.execute(widgetutil[widgetutil.index('function CanPrototypeRecipe'):
+                                    widgetutil.index('local function BuilderCanAccessIngredientRecipe')])
         self.lua.execute('local Builder=RealBuilder; '
-                         + src[src.index('local function GiveOrDropItem'):src.index('function Builder:KnowsRecipe')])
+                         + src[src.index('local function GiveOrDropItem'):src.index('function Builder:KnowsRecipe')]
+                         + src[src.index('function Builder:CanLearn'):src.index('function Builder:LongUpdate')]
+                         + src[src.index('function Builder:MakeRecipeFromMenu'):src.index('function Builder:MakeRecipeAtPoint')])
         module = SCRIPTS / 'klbq_kanami/midgame.lua'
         self.assertTrue(module.exists(), 'memory sequence use and portable science are missing')
         self.lua.execute('package.preload["klbq_kanami/bag"]=function() '
@@ -134,10 +146,56 @@ class MidgameMemory(unittest.TestCase):
         self.assertFalse(self.lua.eval('Use(p)'))
         self.assertEqual(self.lua.eval('item.count'), 2)
 
+    def test_ancient_recipe_remembers_successful_builds_even_before_using_memory(self):
+        self.install_crystal_recipes()
+        self.lua.execute('''
+            table.insert(TechTree.AVAILABLE_TECH, 'ANCIENT')
+            TECH.NONE.ANCIENT=0
+            TECH.ANCIENT_FOUR={ANCIENT=4, SCIENCE=0, MAGIC=0, KLBQ_STRING=0}
+            Recipe2=AddRecipe2
+        ''')
+        self.lua.execute(next(line for line in self.native_recipes if line.startswith('Recipe2("ruinshat",')))
+        self.lua.execute(next(line for line in self.native_recipes if line.startswith('Recipe2("armorruins",')))
+        self.lua.execute('''
+            local crown, armor = recipes.ruinshat, recipes.armorruins
+            local altar={IsValid=function() return true end, PushEvent=noop,
+                components={prototyper={trees=TECH.ANCIENT_FOUR}}}
+            ValidateRecipeSkinRequest=noop
+            b.ActivateCurrentResearchMachine=noop
+            b.UnlockRecipe=noop -- The native implementation skips both nounlock recipes.
+            b.MakeRecipe=function(self, recipe, _, _, _, onsuccess)
+                if self:DoBuild(recipe.name) then onsuccess() end
+            end
+            b.inst.components.inventory.IsOpenedBy=function() return true end
+            b.current_prototyper=altar
+            b.accessible_tech_trees=TECH.ANCIENT_FOUR
+            b.accessible_tech_trees_no_temp=TECH.ANCIENT_FOUR
+            b:MakeRecipeFromMenu(crown)
+            assert(p.product=='ruinshat' and not b:KnowsRecipe(crown), 'knowledge applied before using memory')
+            spawnfails=true;b:MakeRecipeFromMenu(armor);spawnfails=false
+            assert(Use(p))
+            local builds=p.builds
+            b.current_prototyper=nil
+            b.accessible_tech_trees=TECH.NONE
+            b.accessible_tech_trees_no_temp=TECH.NONE
+            assert(b:KnowsRecipe(crown), 'successful native altar build was not remembered')
+            assert(not b:KnowsRecipe(armor), 'another recipe at the same tech level was unlocked')
+            b:MakeRecipeFromMenu(crown)
+            assert(p.builds==builds+1 and p.product=='ruinshat', 'away from the altar the build did not run')
+            local saved={};p:OnSave(saved)
+            local reloaded, builder=Player('klbq_kanami');reloaded:OnLoad(saved)
+            assert(builder:KnowsRecipe(crown) and not builder:KnowsRecipe(armor))
+            reloaded.components.builder=nil
+            assert(reloaded.replica.builder:KnowsRecipe('ruinshat') and not reloaded.replica.builder:KnowsRecipe(armor))
+            local _,other=Player('wilson')
+            other:OnLoad(saved.builder)
+            assert(not other:KnowsRecipe(crown), 'the memory leaked into native reroll data')
+        ''')
+
     def install_crystal_recipes(self):
         self.lua.globals().installrecipes = self.lua.execute((SCRIPTS / 'klbq_kanami/recipes.lua').read_text(encoding='utf-8-sig')).Install
         self.lua.execute('''
-            TECH.NONE={SCIENCE=0,MAGIC=0}
+            TECH.NONE={SCIENCE=0,MAGIC=0,KLBQ_STRING=0}
             TECH.SCIENCE_ONE={SCIENCE=1,MAGIC=0}
             TECH.KLBQ_STRING_ONE={SCIENCE=0,MAGIC=0,KLBQ_STRING=1}
             TechTree.AVAILABLE_TECH[3]="KLBQ_STRING"
@@ -145,8 +203,9 @@ class MidgameMemory(unittest.TestCase):
             PREFAB_SKINS_SHOULD_NOT_SELECT={}
             function Ingredient(kind,count,atlas) return {type=kind,amount=count,atlas=atlas} end
             function AddRecipe2(name, ingredients, tech, config, filters)
-                local recipe={name=name, level=setmetatable({ORPHANAGE=0}, {__index=tech}),
-                    product=name, ingredients=ingredients, filters=filters}
+                local recipe={name=name, level={ORPHANAGE=0},
+                    product=name, ingredients=ingredients, filters=filters, numtogive=1}
+                for key,value in pairs(tech) do recipe.level[key]=value end
                 for key,value in pairs(config) do recipe[key]=value end
                 recipes[name]=recipe
             end
@@ -181,6 +240,63 @@ class MidgameMemory(unittest.TestCase):
             doom=recipes.klbq_ammo_doom
             opal=recipes.klbq_crystal_opalpreciousgem
             bablo=recipes.klbq_resource_bablo_crystal
+        ''')
+
+    def test_station_tag_and_mod_structures_are_remembered_without_sharing_recipes(self):
+        self.install_crystal_recipes()
+        self.lua.execute('''
+            table.insert(TechTree.AVAILABLE_TECH,'LUNARFORGING')
+            TECH.NONE.LUNARFORGING=0
+            TECH.LUNARFORGING_TWO={LUNARFORGING=2,SCIENCE=0,MAGIC=0,KLBQ_STRING=0}
+            Recipe2=AddRecipe2
+        ''')
+
+        self.lua.execute(next(line for line in self.native_recipes if line.startswith('Recipe2("armor_lunarplant",')))
+        self.lua.execute('''
+            local armor=recipes.armor_lunarplant
+            Recipe2('mod_crate',{},TECH.LUNARFORGING_TWO,{nounlock=true,placer='mod_crate_placer'})
+            Recipe2('mod_machine_product',{},TECH.LUNARFORGING_TWO,{nounlock=true,manufactured=true})
+            local crate, machine=recipes.mod_crate,recipes.mod_machine_product
+            b.current_prototyper={IsValid=function() return true end, PushEvent=noop,
+                components={prototyper={trees=TECH.LUNARFORGING_TWO}}}
+            assert(Use(p))
+            assert(b:DoBuild(armor.name));assert(b:KnowsRecipe(armor), 'lunar forge recipe was excluded')
+            assert(not b:KnowsRecipe(crate), 'similar tech levels unlocked an unbuilt recipe')
+            b:SetBuildBuffered(crate.name,true)
+            assert(not b:KnowsRecipe(crate), 'buffering the recipe reserved it prematurely')
+            local spawn=SpawnPrefab
+            SpawnPrefab=function(name)
+                if name~=crate.product then return spawn(name) end
+                return {prefab=name,components={},Transform={SetPosition=noop,SetRotation=noop},
+                    PushEvent=noop,OnBuilt=noop}
+            end
+            assert(b:DoBuild(crate.name,{Get=function() return 0,0,0 end}))
+            assert(b:KnowsRecipe(crate), 'the mod structure was not remembered after placement')
+            assert(b:DoBuild(machine.name))
+            b.current_prototyper=nil
+            p.replica.builder:RemoveRecipe(armor.name) -- native station cleanup on exit
+            assert(p.replica.builder.classified.recipes[armor.name]:value(), 'station exit cleared the replicated memory')
+            assert(not b:DoBuild(machine.name), 'native machine dependency was removed')
+            local saved={};p:OnSave(saved)
+            assert(saved.klbq_remembered_recipes[machine.name], 'the machine recipe was not recorded')
+            local reloaded, builder=Player('klbq_kanami');reloaded:OnLoad(saved)
+            assert(builder:KnowsRecipe(armor) and builder:KnowsRecipe(crate))
+            reloaded.components.builder=nil
+            assert(reloaded.replica.builder:KnowsRecipe(armor) and reloaded.replica.builder:KnowsRecipe(crate))
+            local _,other=Player('wilson');other:OnLoad(saved.builder)
+            assert(not other:KnowsRecipe(armor) and not other:KnowsRecipe(crate))
+        ''')
+
+    def test_legacy_ancient_memory_moves_to_general_recipe_history(self):
+        self.lua.execute('''
+            TECH.NONE={SCIENCE=0,MAGIC=0}
+            local legacy=Recipe('ruinshat',0,4);legacy.nounlock=true
+            p:OnLoad({klbq_memory_sequence=true,klbq_ancient_recipes=',ruinshat,'})
+            assert(b:KnowsRecipe(legacy))
+            local saved={};p:OnSave(saved)
+            assert(saved.klbq_remembered_recipes.ruinshat and not saved.klbq_ancient_recipes)
+            p.components.builder=nil
+            assert(p.replica.builder:KnowsRecipe(legacy))
         ''')
 
     def test_crystal_recipe_products_and_terminal_assembly(self):

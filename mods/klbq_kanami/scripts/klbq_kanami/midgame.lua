@@ -34,6 +34,24 @@ local function CanLearnMemory(doer, item)
         and not doer._klbq_memory_sequence:value() and item ~= nil and item.prefab == MEMORY
 end
 
+local function IsPortableRecipe(recipe)
+    return recipe ~= nil and not recipe.manufactured
+end
+
+local function SyncRememberedRecipe(inst, recipe)
+    -- Manufactured recipes rely on the station to produce the item.
+    if IsPortableRecipe(recipe) then
+        inst.replica.builder:AddRecipe(recipe.name)
+    end
+end
+
+local function SyncRememberedRecipes(inst)
+    for name in pairs(inst._klbq_remembered_recipes) do
+        SyncRememberedRecipe(inst, GetValidRecipe(name))
+    end
+    inst:PushEvent("unlockrecipe")
+end
+
 local function Remember(act)
     local doer, item = act.doer, act.invobject
     if not TheWorld.ismastersim or not CanLearnMemory(doer, item)
@@ -46,7 +64,7 @@ local function Remember(act)
     if consumed == nil then return false end
     consumed:Remove()
     doer._klbq_memory_sequence:set(true)
-    doer:PushEvent("unlockrecipe")
+    SyncRememberedRecipes(doer)
     return true
 end
 
@@ -55,6 +73,22 @@ function M.CollectInventoryActions(item, doer, actions)
         and item.replica.inventoryitem:IsGrandOwner(doer) then
         actions[#actions + 1] = use
     end
+end
+
+local function RecordBuildResult(builder, name, ...)
+    if ... and not builder.freebuildmode then
+        local inst = builder.inst
+        local known = inst._klbq_remembered_recipes
+        local recipe = not known[name] and GetValidRecipe(name) or nil
+        if recipe ~= nil and not Technology.IsCrystalRecipe(recipe) then
+            known[name] = true
+            if inst._klbq_memory_sequence:value() then
+                SyncRememberedRecipe(inst, recipe)
+                inst:PushEvent("unlockrecipe")
+            end
+        end
+    end
+    return ...
 end
 
 local portable_levels = setmetatable({}, {__mode = "k"})
@@ -69,6 +103,11 @@ local function EnableRecipeMemory(builder)
         local memory = self.inst._klbq_memory_sequence
         if memory == nil or not memory:value() then return knows(self, recipe, ...) end
         recipe = checked
+        local remembered = self.inst._klbq_remembered_recipes
+        if IsPortableRecipe(recipe) and remembered ~= nil and remembered[recipe.name] and IsRecipeValid(recipe.name) then
+            -- Use native character and skin checks with portable technology for this recipe.
+            return knows(self, setmetatable({level = TECH.NONE}, {__index = recipe}), ...)
+        end
         if recipe ~= nil and not recipe.nounlock and not recipe.manufactured and recipe.station_tag == nil
             and not recipe.unlocks_from_skin and (recipe.level.SCIENCE or 0) > 0
             and recipe.level.SCIENCE <= TECH.SCIENCE_TWO.SCIENCE then
@@ -97,7 +136,22 @@ local function RefineMemory(inst)
     inst:ListenForEvent("klbq_memorysequencedirty", Refresh)
     inst:ListenForEvent("klbq_crystalbuiltdirty", Refresh)
     if not TheWorld.ismastersim then return end
-    EnableRecipeMemory(inst.components.builder)
+    local builder = inst.components.builder
+    local replica = inst.replica.builder
+    local known = {}
+    -- Native builder recipes survive character rerolls. Keep Kanami's history with the character.
+    inst._klbq_remembered_recipes = known
+    EnableRecipeMemory(builder)
+    local build = builder.DoBuild
+    builder.DoBuild = function(self, name, ...)
+        return RecordBuildResult(self, name, build(self, name, ...))
+    end
+    -- The native builder uses the same replica flag for recipes temporarily offered by stations.
+    local forget = replica.RemoveRecipe
+    replica.RemoveRecipe = function(self, name, ...)
+        if memory:value() and known[name] and IsPortableRecipe(GetValidRecipe(name)) then return end
+        return forget(self, name, ...)
+    end
     inst:ListenForEvent("builditem", Technology.RecordCrystalBuild)
 
     -- Player save records travel through native shard migration along with inventory.
@@ -107,18 +161,27 @@ local function RefineMemory(inst)
         data.klbq_memory_sequence = memory:value() or nil
         local mask = built ~= nil and built:value() or 0
         data.klbq_crystal_built = mask > 0 and mask or nil
+        data.klbq_remembered_recipes = next(known) ~= nil and known or nil
         return refs
     end
     inst.OnLoad = function(self, data, ...)
         local result = onload ~= nil and onload(self, data, ...) or nil
         if data ~= nil then
+            if type(data.klbq_remembered_recipes) == "table" then
+                for name, learned in pairs(data.klbq_remembered_recipes) do
+                    if type(name) == "string" and learned == true then known[name] = true end
+                end
+            end
+            if type(data.klbq_ancient_recipes) == "string" then
+                for name in data.klbq_ancient_recipes:gmatch("[^,]+") do known[name] = true end
+            end
             local mask = data.klbq_crystal_built
             if built ~= nil and type(mask) == "number" and mask >= 1 and mask <= 7 and mask == math.floor(mask) then
                 built:set(mask)
             end
             if data.klbq_memory_sequence == true then
                 memory:set(true)
-                Refresh()
+                SyncRememberedRecipes(self)
             end
         end
         return result
@@ -181,7 +244,7 @@ function M.Install(env)
     strings.RECIPE_DESC.KLBQ_RESOURCE_TERMINAL_KANAMI = "拼合序列因子终端的左右两半。"
     strings.RECIPE_DESC.KLBQ_CRYSTAL_OPALPRECIOUSGEM = "汇集六色宝石，凝成彩虹宝石。"
     strings.RECIPE_DESC.KLBQ_RESOURCE_BABLO_CRYSTAL = "将五颗彩虹宝石凝为巴布洛晶核。"
-    strings.RECIPE_DESC.KLBQ_RESOURCE_MEMORY_SEQUENCE = "铭记已做过的水晶配方，随身携带炼金引擎级科技。可使用未通电的知识饮水机。"
+    strings.RECIPE_DESC.KLBQ_RESOURCE_MEMORY_SEQUENCE = "随身携带炼金引擎级科技。亲手做过的配方，学过便不会忘。可使用未通电的知识饮水机。"
 
     use = G.Action({priority = 2, mount_valid = true})
     use.id, use.str, use.fn = "KLBQ_MEMORY_SEQUENCE", "铭记配方", Remember

@@ -14,7 +14,10 @@ local HUD=Class(Widget,function(self,owner,cast,keys)
         button:SetScale(.38)
         if keys[row[1]] then
             button:SetOnClick(function() cast(row[1]) end)
-            button:SetHoverText(names[row[1]].." · "..string.upper(string.char(keys[row[1]])))
+            local key=string.upper(string.char(keys[row[1]]))
+            local hover=names[row[1]].." · "..key
+            if row[1]=="x" then hover=hover.."\nShift + "..key.." 切换群伤" end
+            button:SetHoverText(hover)
         else
             button:SetClickable(false)
             if names[row[1]] then button:SetHoverText(names[row[1]]) end

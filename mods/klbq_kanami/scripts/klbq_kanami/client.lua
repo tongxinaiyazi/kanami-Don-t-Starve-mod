@@ -14,9 +14,18 @@ function M.Install(env)
         end
         local screen=G.TheFrontEnd:GetActiveScreen()
         if not p.HUD or p.HUD:IsChatInputScreenOpen() or (screen and screen.name~="HUD") then return end
+        if key=="x_damage" and G.TheFrontEnd.textProcessorWidget~=nil then return end
         env.SendModRPCToServer(env.GetModRPC("KLBQ_KANAMI","skill"),key)
     end
-    for key,code in pairs(keys) do G.TheInput:AddKeyUpHandler(code,function() Cast(key) end) end
+    for key,code in pairs(keys) do
+        G.TheInput:AddKeyUpHandler(code,function()
+            if code==keys.x and G.TheInput:IsKeyDown(G.KEY_SHIFT) then
+                if key=="x" then Cast("x_damage") end
+            else
+                Cast(key)
+            end
+        end)
+    end
     env.AddClassPostConstruct("widgets/controls",function(controls)
         if not controls.owner or controls.owner.prefab~="klbq_kanami" then return end
         local HUD=require("widgets/klbq_kanami_hud")

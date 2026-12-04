@@ -77,6 +77,11 @@ class Domain(unittest.TestCase):
    owner.components.inventory.pulsebag=bag
    domain.UpdatePulse(comp);local original=task
    domain.UpdatePulse(comp);assert(task==original and first.hits==0)
+   comp.domain_damage_disabled=true
+   domain.UpdatePulse(comp);assert(original.cancelled and comp.active and comp.domainpulsetask==nil)
+   domain.UpdatePulse(comp);assert(task==original)
+   comp.domain_damage_disabled=false
+   domain.UpdatePulse(comp);assert(task~=original and first.hits==0)
    task.run()
    assert(comp.groups==1 and first.hits==1 and second.hits==1)
    assert(ally.hits+player.hits+structure.hits+blocked.hits==0)

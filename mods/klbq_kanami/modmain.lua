@@ -277,11 +277,13 @@ AddModRPCHandler("KLBQ_KANAMI","skill",function(player,key)
     if player.prefab~="klbq_kanami" then return end
     local c=player.components.klbq_kanami
     if not c or not c:Alive() then return end
-    -- C is free, but repeated packets within one tick cannot toggle twice.
+    -- Repeated packets within one tick cannot toggle twice.
     local now=G.GetTime()
     if now<(c.nextinput or 0) then return end
     c.nextinput=now+.15
-    if key=="c" then c:ToggleString() elseif key=="z" or key=="x" then c:Cast(key) end
+    if key=="c" then c:ToggleString()
+    elseif key=="x_damage" then c:ToggleDomainDamage()
+    elseif key=="z" or key=="x" then c:Cast(key) end
 end)
 
 -- Capture a delayed attack at projectile creation, before a player swaps hands.

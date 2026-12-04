@@ -262,6 +262,12 @@ function Kanami:Protection(enabled,forceclear)
         self:UpdateColour()
     end
 end
+function Kanami:ToggleDomainDamage()
+    self.domain_damage_disabled=not self.domain_damage_disabled
+    Domain.UpdatePulse(self)
+    local talker=self.inst.components.talker
+    if talker then talker:Say(self.domain_damage_disabled and "演出群伤已关闭。" or "演出群伤已开启。") end
+end
 function Kanami:ClearDomain()
     Domain.StopPulse(self)
     Domain.Remove(self.inst,self.targets);self.targets={}
@@ -511,11 +517,13 @@ function Kanami:GuardOceanLoad()
 end
 function Kanami:OnSave()
     local data=Rules.Save(self.state,GetTime());data.lastsafe=self.lastsafe
+    data.domain_damage_disabled=self.domain_damage_disabled or nil
     data.lastsafe_shard=TheShard and TheShard:GetShardId() or nil
     return data
 end
 function Kanami:OnLoad(data)
     self.state=Rules.Load(data,GetTime())
+    self.domain_damage_disabled=data~=nil and data.domain_damage_disabled==true
     local shard=TheShard and TheShard:GetShardId() or nil
     self.lastsafe=data and data.lastsafe_shard==shard and data.lastsafe or nil
     self.inst:DoTaskInTime(0,function()

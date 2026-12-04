@@ -75,6 +75,22 @@ class Lifecycle(unittest.TestCase):
   self.lua.execute("component:Cast('x');now=12;data=component:OnSave();now=100;component:OnLoad(data)")
   self.assertEqual(self.lua.eval("component:Remaining('x_active')"),18)
   self.assertEqual(self.lua.eval("component:Remaining('x')"),48)
+ def test_domain_damage_toggle_stops_only_pulse_and_survives_reload(self):
+  self.lua.execute('''
+   component:Cast('x')
+   local pulse={Cancel=function() cancelled=true end}
+   component.domainpulsetask=pulse
+   component:ToggleDomainDamage()
+   assert(cancelled and component.domainpulsetask==nil and component:IsX())
+   local saved=component:OnSave()
+   component:ToggleDomainDamage()
+   assert(not component.domain_damage_disabled)
+   component:OnLoad(saved)
+   assert(component.domain_damage_disabled and component:IsX())
+   saved.domain_damage_disabled=nil
+   component:OnLoad(saved)
+   assert(not component.domain_damage_disabled)
+  ''')
  def test_doom_can_execute_visible_phase_that_rejects_ordinary_attacks(self):
   self.lua.execute('''
    target={components={health={currenthealth=1000,IsDead=function(s) return s.currenthealth<=0 end,SetVal=function(s,n) s.currenthealth=n end},combat={}},
