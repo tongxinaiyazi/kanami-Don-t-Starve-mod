@@ -22,7 +22,9 @@ class Garden(unittest.TestCase):
                                    'components/farmplanttendable', 'components/farmplantstress',
                                    'components/farmsoildrinker', 'components/pickable',
                                    'components/crop', 'components/timer',
+                                   'components/farming_manager', 'tuning', 'prefabs/farm_plant_defs',
                                    'prefabs/farm_plants', 'prefabs/planted_tree')}
+        self.native = native
         self.lua.execute(native['class'])
         modifiers = self.lua.execute(native['util/sourcemodifierlist'])
         self.lua.globals().package.loaded['util/sourcemodifierlist'] = modifiers
@@ -206,6 +208,118 @@ class Garden(unittest.TestCase):
         self.assertEqual(tuple(self.lua.eval('TheWorld.components.farming_manager.nutrients').values()), (0, 0, 0))
         self.assertGreater(self.lua.eval('TheWorld.components.farming_manager.water'), 0)
         self.assertEqual(self.lua.eval('crop.tend_count'), 4)
+
+    def test_a_regrown_farm_bed_root_waits_for_the_next_domain(self):
+        self.module()
+        self.lua.execute('''
+          TheWorld.components.farming_manager.nutrients={100,100,100}
+          local root={};crop._klbq_farm_root=root
+          for i=1,8 do garden.Scan(owner);now=now+1 end
+          assert(crop.components.growable:GetCurrentStageData().name=='full')
+          crop:Remove()
+          replacement=SpawnPrefab('farm_plant_carrot');replacement._klbq_farm_root=root
+          for i=1,6 do garden.Scan(owner);now=now+1 end
+          assert(replacement.components.growable:GetCurrentStageData().name=='seed')
+          garden.Remove(owner)
+          for i=1,6 do garden.Scan(owner);now=now+1 end
+          assert(replacement.components.growable:GetCurrentStageData().name=='full')
+        ''')
+
+    def test_native_giant_rules_for_mixed_and_single_species_plots(self):
+        self.lua.execute('''
+            TheWorld.state.season='spring'
+            function GetTableSize(t) local n=0;for _ in pairs(t) do n=n+1 end;return n end
+            PLANT_DEFS={}
+            for _,species in ipairs({'tomato','dragonfruit'}) do
+                local def={}
+                for k,v in pairs(plantdef) do def[k]=v end
+                def.prefab='farm_plant_'..species
+                def.product=species
+                def.seed=species..'_seeds'
+                def.product_oversized=species..'_oversized'
+                def.plant_type_tag=def.prefab
+                def.family_min_count=4;def.family_check_dist=4
+                PLANT_DEFS[species]=def
+            end
+            package.loaded['prefabs/farm_plant_defs']={PLANT_DEFS=PLANT_DEFS}
+        ''')
+        tuning = self.native['tuning'].splitlines()
+        self.lua.execute('TUNING.FARM_PANT_OVERCROWDING_MAX_PLANTS=' + next(
+            line.strip().split('=')[1].split(',')[0] for line in tuning if 'FARM_PANT_OVERCROWDING_MAX_PLANTS =' in line))
+        defs = self.native['prefabs/farm_plant_defs'].splitlines()
+        self.lua.execute('local S,L=2,8\n' + '\n'.join(
+            line for line in defs if line.startswith(('PLANT_DEFS.tomato.', 'PLANT_DEFS.dragonfruit.'))
+            and any(field in line for field in ('good_seasons', 'nutrient_consumption'))))
+        self.lua.execute('''
+            for _,def in pairs(PLANT_DEFS) do
+                def.nutrient_restoration={}
+                for i,v in ipairs(def.nutrient_consumption) do def.nutrient_restoration[i]=v==0 or nil end
+            end
+        ''')
+        self.lua.globals().plot_prefabs = self.lua.table_from(self.lua.execute(self.native['prefabs/farm_plants']))
+        native_soil = self.native['components/farming_manager']
+        self.lua.execute('''
+            local self=TheWorld.components.farming_manager
+            local _overlaygrid={GetDataAtPoint=function()return true end}
+            self.IsSoilMoistAtPoint=function()return true end
+            self.SetTileNutrients=function(s,_,_,a,b,c)s.nutrients={a,b,c}end
+        ''' + native_soil[native_soil.index('function self:AddTileNutrients'):
+                           native_soil.index('function self:GetTileBelowSoil')])
+        self.lua.execute('''
+            for _,p in ipairs(plot_prefabs) do prefabs[p.name]=p end
+            function TheWorld.Map:GetTileCoordsAtPoint(x,_,z) return math.floor((x+2)/4),math.floor((z+2)/4) end
+            function TheSim:FindEntities(x,_,z,r,must,cant)
+                local found={}
+                for _,plant in ipairs(entities) do
+                    local match=plant:IsValid() and (plant.x-x)^2+(plant.z-z)^2<=r*r
+                    for _,tag in ipairs(must or {}) do match=match and plant:HasTag(tag) end
+                    for _,tag in ipairs(cant or {}) do match=match and not plant:HasTag(tag) end
+                    if match then found[#found+1]=plant end
+                end
+                return found
+            end
+            function TheWorld.Map:GetEntitiesOnTileAtPoint(x,y,z)
+                local a,b=self:GetTileCoordsAtPoint(x,y,z)
+                local found={}
+                for _,plant in ipairs(entities) do
+                    local c,d=self:GetTileCoordsAtPoint(plant.x,0,plant.z)
+                    if a==c and b==d and plant:IsValid() then found[#found+1]=plant end
+                end
+                return found
+            end
+            function RunPlot(mixed, neighbor, fertilize)
+                entities={}
+                local manager=TheWorld.components.farming_manager
+                manager.nutrients={36,36,36}
+                local plants={}
+                for col=-1,1 do
+                    for row=-1,1 do
+                        local species=mixed and col<1 and 'tomato' or 'dragonfruit'
+                        local p=SpawnPrefab('farm_plant_'..species)
+                        p.Transform:SetPosition(col*1.25,0,row*1.25)
+                        plants[#plants+1]=p
+                    end
+                end
+                if neighbor then SpawnPrefab('farm_plant_dragonfruit').Transform:SetPosition(2.75,0,0) end
+                for phase=1,4 do
+                    if fertilize then manager:AddTileNutrients(0,0,0,0,76) end
+                    now=now+10
+                    for _,plant in ipairs(plants) do
+                        plant.components.farmplanttendable:TendTo(owner)
+                        plant.components.growable:Resume()
+                        plant.components.growable:DoGrowth()
+                    end
+                end
+                local giant=0
+                for _,plant in ipairs(plants) do if plant.is_oversized then giant=giant+1 end end
+                return giant, unpack(manager.nutrients)
+            end
+            local giant,a,b,c=RunPlot(true,true,false)
+            assert(giant==9 and a==36 and b==36 and c==36)
+            assert(RunPlot(true,false,false)==6)
+            assert(RunPlot(false,false,false)==0)
+            assert(RunPlot(false,false,true)==9)
+        ''')
 
     def test_common_pickables_get_one_harvest_per_activation_not_quarter_second_refills(self):
         self.module()

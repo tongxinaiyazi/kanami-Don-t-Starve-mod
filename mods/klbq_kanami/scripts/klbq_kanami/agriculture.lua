@@ -82,8 +82,9 @@ function M.Scan(owner)
         end
         if plant:IsValid() and (FARM_PLANTS[prefab] or PICKABLES[prefab] or LEGACY_CROPS[prefab]
             or TREE_SAPLINGS[prefab] or tree_stage) then
-            current[plant] = true
-            local record = Record(owner,state,plant)
+            local lineage = plant._klbq_farm_root or plant
+            current[lineage] = true
+            local record = Record(owner,state,lineage)
             local burning = components.burnable and components.burnable:IsBurning()
             if not burning then
                 if FARM_PLANTS[prefab] then
@@ -146,7 +147,7 @@ function M.Scan(owner)
                     end
                 end
             end
-            if record.complete then state.done[plant] = true end
+            if record.complete then state.done[lineage] = true end
         end
     end
     for plant in pairs(state.plants) do

@@ -22,3 +22,14 @@ def preload_defenses(lua):
         module='klbq_kanami/'+name
         path=ROOT/'mods/klbq_kanami/scripts'/f'{module}.lua'
         lua.execute('package.preload[...] = function() '+path.read_text(encoding='utf-8')+' end',module)
+
+def preload_farm_bed(lua):
+    for name in ('farm_bed', 'farm_bed_actions'):
+        module = 'klbq_kanami/' + name
+        source = (ROOT / 'mods/klbq_kanami/scripts' / (module + '.lua')).read_text(encoding='utf-8')
+        lua.execute('package.preload[...] = function()\n' + source + '\nend', module)
+    lua.execute('''
+        Map=Map or {CanTillSoilAtPoint=function() return true end,CanTerraformAtPoint=function() return true end}
+        package.preload['prefabs/farm_plant_defs']=function()return {PLANT_DEFS={tomato={prefab='farm_plant_tomato'}}} end
+        package.preload['prefabs/weed_defs']=function()return {WEED_DEFS={forgetmelots={prefab='weed_forgetmelots'}}} end
+    ''')

@@ -21,10 +21,11 @@ class Registration(unittest.TestCase):
   self.assertEqual([v.data for _,v in settings['bablo_damage_cap'].options.items()],[0,.25,.50,1,2,-1])
  def test_modmain_registers_in_restricted_game_mod_environment(self):
   lua=LuaRuntime(unpack_returned_tuples=True)
-  from resource_fixture import preload_resources, preload_midgame, preload_defenses
+  from resource_fixture import preload_resources, preload_midgame, preload_defenses, preload_farm_bed
   preload_resources(lua)
   preload_midgame(lua)
   preload_defenses(lua)
+  preload_farm_bed(lua)
   lua.execute('''
    STRINGS={CHARACTER_TITLES={},CHARACTER_NAMES={},CHARACTER_DESCRIPTIONS={},CHARACTER_QUOTES={},CHARACTER_SURVIVABILITY={},NAMES={},CHARACTERS={GENERIC={DESCRIBE={}}},SKIN_NAMES={},RECIPE_DESC={}}
    TheNet={IsDedicated=function() return true end};TECH={NONE=0,SCIENCE_ONE=1,SCIENCE_TWO=2}
@@ -58,6 +59,10 @@ class Registration(unittest.TestCase):
   self.assertEqual(lua.eval("recipes.klbq_crystal.ingredients[1].name"),'klbq_resource_terminal_kanami')
   self.assertEqual(lua.eval("recipes.klbq_crystal.ingredients[1].num"),1)
   self.assertEqual(lua.eval("recipes.klbq_crystal.ingredients[1].atlas"),'images/klbq_resources_items.xml')
+  self.assertEqual(lua.eval("recipes.klbq_farm_bed.config.placer"),'klbq_farm_bed_placer')
+  self.assertTrue(lua.eval("recipes.klbq_farm_bed.config.no_deconstruction"))
+  self.assertEqual([lua.eval(f'recipes.klbq_farm_bed.ingredients[{i}].num') for i in range(1, 5)],[4,2,1,8])
+  self.assertTrue(lua.eval("postinits.farm_plant_tomato~=nil and postinits.weed_forgetmelots~=nil"))
   self.assertNotIn('靠近',lua.eval('STRINGS.RECIPE_DESC.KLBQ_CRYSTAL'))
   self.assertNotIn('制作',lua.eval('STRINGS.RECIPE_DESC.KLBQ_CRYSTAL'))
   self.assertEqual(lua.eval("recipes.klbq_ammo_doom.tech.KLBQ_STRING"),1)

@@ -18,10 +18,11 @@ def vanilla(path, signature):
 
 
 def register(lua):
-    from resource_fixture import preload_resources, preload_midgame, preload_defenses
+    from resource_fixture import preload_resources, preload_midgame, preload_defenses, preload_farm_bed
     preload_resources(lua)
     preload_midgame(lua)
     preload_defenses(lua)
+    preload_farm_bed(lua)
     lua.execute('''
       STRINGS={CHARACTER_TITLES={},CHARACTER_NAMES={},CHARACTER_DESCRIPTIONS={},CHARACTER_QUOTES={},CHARACTER_SURVIVABILITY={},NAMES={},CHARACTERS={GENERIC={DESCRIBE={}}},SKIN_NAMES={},RECIPE_DESC={}}
       TheNet={IsDedicated=function() return true end};TECH={SCIENCE_ONE=1,SCIENCE_TWO=2}

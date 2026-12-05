@@ -1,0 +1,61 @@
+{
+  "version": "3.1.2",
+  "date": "2026-12-05",
+  "baseline_version": "3.1.1",
+  "baseline_workshop_item": "3827702076",
+  "baseline_git_commit": "b7dcb190dac01eeea08ed38b233b5dc1cbc864f5",
+  "packaged_git_tree": "324bdc38cf0f4e1f67da7812c113a1053c76f191",
+  "runtime_files": 136,
+  "runtime_added": [
+    "anim/klbq_farm_bed.zip",
+    "images/klbq_farm_bed.tex",
+    "images/klbq_farm_bed.xml",
+    "scripts/components/klbq_farm_bed.lua",
+    "scripts/klbq_kanami/farm_bed.lua",
+    "scripts/klbq_kanami/farm_bed_actions.lua",
+    "scripts/klbq_kanami/farm_bed_layouts.lua",
+    "scripts/prefabs/klbq_farm_bed.lua",
+    "scripts/widgets/klbq_farm_bed_screen.lua"
+  ],
+  "runtime_changed": [
+    "README.md",
+    "modinfo.lua",
+    "modmain.lua",
+    "scripts/klbq_kanami/agriculture.lua",
+    "scripts/klbq_kanami/recipes.lua"
+  ],
+  "existing_runtime_assets_matching_previous_release": 62,
+  "runtime_source_install_upload_zip_match": true,
+  "engineering_all_entries_match_snapshot": true,
+  "existing_engineering_art_files_matching_previous_release": 1604,
+  "engineering_art_added": [
+    "art/klbq_kanami/exported/klbq_farm_bed/animation.xml",
+    "art/klbq_kanami/exported/klbq_farm_bed/build.xml",
+    "art/klbq_kanami/exported/klbq_farm_bed/klbq_farm_bed_0.png"
+  ],
+  "workshop_preview_matches_previous_release": true,
+  "uploader_description_bytes": 3461,
+  "workshop_subscribed_version_and_mod_manifest_match_baseline": true,
+  "packages": [
+    {
+      "file": "klbq_kanami-3.1.2-dst.zip",
+      "bytes": 4798630,
+      "sha256": "728d8ca829d350980d8f492e190596031fff86b328156a68a084a9ec5cd86b96",
+      "entries": 136
+    },
+    {
+      "file": "klbq_kanami-3.1.2-source-art.zip",
+      "bytes": 162384289,
+      "sha256": "24e146596dd467b389ceffb0c925908423f67d6f6caeddabfd885b45c7459a3e",
+      "entries": 1915
+    }
+  ],
+  "publish_directory": "D:\\SOFTWARE\\DSTWorkshop\\klbq_kanami",
+  "local_development_install": "E:\\steam\\steamapps\\common\\Don't Starve Together\\mods\\klbq_kanami",
+  "workshop_uploaded_for_release": false,
+  "game_launched_for_release": false,
+  "fresh_tests": {
+    "gameplay": 582,
+    "lua_51_files": 70
+  }
+}

@@ -8,6 +8,7 @@ PrefabFiles[#PrefabFiles+1]="klbq_region_score"
 PrefabFiles[#PrefabFiles+1]="klbq_ember_core"
 PrefabFiles[#PrefabFiles+1]="klbq_defenses"
 PrefabFiles[#PrefabFiles+1]="klbq_string_armor"
+PrefabFiles[#PrefabFiles+1]="klbq_farm_bed"
 Assets={
     Asset("ATLAS","images/klbq_kanami_items.xml"),Asset("IMAGE","images/klbq_kanami_items.tex"),
     Asset("ATLAS","images/turf_klbq_imprint.xml"),Asset("IMAGE","images/turf_klbq_imprint.tex"),
@@ -70,6 +71,7 @@ local descriptions={
     KLBQ_MEOW_TURRET={"火力大喵","装入基弦，对附近的敌对生物发起位面齐射。"},
     KLBQ_BULLETPROOF_WINDOW={"防弹护窗","装入基弦，吸引附近的敌对生物并反击。"},
     KLBQ_STRING_ARMOR={"弦能装甲","穿上后可用基弦充能，吸收其他护甲结算后剩余的伤害。"},
+    KLBQ_FARM_BED={"弦能栽培床","自动浇水，采收后留根。空手右键可设置种植布局。"},
 }
 for name,data in pairs(descriptions) do
     S.NAMES[name]=data[1];S.RECIPE_DESC[name]=data[2];S.CHARACTERS.GENERIC.DESCRIBE[name]=data[2]
@@ -84,6 +86,7 @@ S.CHARACTERS.GENERIC.DESCRIBE.KLBQ_AMMO_DOOM="最后一个音符落下，便是�
 require("klbq_kanami/speech").Install(S,env)
 -- Crafting registration uses the shared material catalog.
 require("klbq_kanami/recipes").Install(env)
+require("klbq_kanami/farm_bed").Install(env)
 local region_actions=require("klbq_kanami/region_actions")
 local midgame=require("klbq_kanami/midgame")
 local bablo=require("klbq_kanami/bablo")
@@ -327,4 +330,4 @@ AddComponentPostInit("complexprojectile",function(c)
     end
 end)
 if not G.TheNet:IsDedicated() then require("klbq_kanami/client").Install(env) end
-print("[KLBQ_KANAMI] 3.1.1 registered (server-authoritative skills)")
+print("[KLBQ_KANAMI] 3.1.2 registered (server-authoritative skills)")

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Build name="klbq_farm_bed">
+  <Symbol name="klbq_farm_bed">
+    <Frame framenum="0" duration="1" x="0" y="0" w="552" h="552" image="klbq_farm_bed_0" />
+  </Symbol>
+</Build>
