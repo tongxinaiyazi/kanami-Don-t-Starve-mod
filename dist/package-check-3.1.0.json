@@ -1,45 +1,52 @@
 {
   "version": "3.1.0",
-  "date": "2026-12-05",
-  "baseline_workshop_item": "3827702076",
-  "baseline_git_commit": "d57080bc4950448d276bd0e9d9b3b77fb482725e",
-  "packaged_git_tree": "96d5e8ae3e1d3fff6317ce64de2a7d531d277671",
+  "baseline_version": "3.0.0",
+  "date": "2026-12-03",
   "runtime_files": 127,
   "runtime_changed": [
-    "README.md",
+    "anim/klbq_kanami.zip",
+    "anim/klbq_kanami_actions.zip",
+    "bigportraits/klbq_kanami.tex",
+    "bigportraits/klbq_kanami_none.tex",
+    "images/avatars/avatar_klbq_kanami.tex",
+    "images/avatars/self_inspect_klbq_kanami.tex",
+    "images/map_icons/klbq_kanami.tex",
+    "images/saveslot_portraits/klbq_kanami.tex",
+    "images/selectscreen_portraits/klbq_kanami.tex",
+    "images/selectscreen_portraits/klbq_kanami_silho.tex",
+    "modicon.tex",
+    "modinfo.lua",
     "modmain.lua",
-    "scripts/components/klbq_kanami.lua",
-    "scripts/klbq_kanami/client.lua",
-    "scripts/klbq_kanami/domain.lua",
-    "scripts/klbq_kanami/midgame.lua",
-    "scripts/widgets/klbq_kanami_hud.lua"
+    "scripts/klbq_kanami/states.lua"
   ],
-  "runtime_assets_matching_workshop": 62,
   "runtime_source_install_upload_zip_match": true,
-  "engineering_all_entries_match_snapshot": true,
-  "engineering_art_files_matching_previous_release": 1604,
-  "workshop_preview_matches_previous_release": true,
+  "engineering_all_entries_match_workspace": true,
   "editing_projects": 3,
   "packages": [
     {
       "file": "klbq_kanami-3.1.0-dst.zip",
-      "bytes": 4764922,
-      "sha256": "b1bedcba4f611fcf33a5b4f216416dbf7bbc13d086440516f5422abb9a86fdf4",
+      "bytes": 4763811,
+      "sha256": "4d0e4e1ba20b9f7a0ff5e279017c30b4e788219188a3159e2c003d8c1c76cf12",
       "entries": 127
     },
     {
       "file": "klbq_kanami-3.1.0-source-art.zip",
-      "bytes": 161874601,
-      "sha256": "fc9e260aa183b501cb8975b9429e778e1b33e1a1b76baabce861584ee63cc05d",
+      "bytes": 161870406,
+      "sha256": "9f09d6ee228d1b29271a473aece40caec91480d010e00e6e1abf9e1f54eb007d",
       "entries": 1901
     }
   ],
   "publish_directory": "D:\\SOFTWARE\\DSTWorkshop\\klbq_kanami",
   "local_development_install": "E:\\steam\\steamapps\\common\\Don't Starve Together\\mods\\klbq_kanami",
-  "workshop_uploaded_for_release": false,
-  "game_launched_for_release": false,
   "fresh_tests": {
-    "gameplay": 563,
+    "gameplay": 558,
+    "art_template": 11,
+    "render": 4,
+    "deployment": 5,
     "lua_51_files": 64
-  }
+  },
+  "rebuilt_animation_archives": 4,
+  "forms_baseline": "7e4679ad2f9d19f7fd1d8f90f5fc816189016ddb",
+  "workshop_uploaded_for_release": false,
+  "game_launched_for_release": false
 }
