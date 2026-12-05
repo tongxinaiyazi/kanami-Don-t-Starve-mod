@@ -194,7 +194,7 @@ class Recipes(unittest.TestCase):
           'klbq_region_score':(2,1,{'klbq_resource_topology_ring':2,'klbq_resource_tracing_plate':1}),
           'klbq_meow_turret':(2,1,{'purplegem':3,'redgem':2,'thulecite':3,'gears':1,'klbq_resource_base_string':8}),
           'klbq_bulletproof_window':(2,1,{'redgem':4,'yellowgem':2,'thulecite':4,'cutstone':3,'klbq_resource_base_string':8}),
-          'klbq_farm_bed':(2,1,{'cutstone':4,'gears':2,'klbq_resource_tracing_plate':1,'klbq_resource_base_string':8}),
+          'klbq_farm_bed':(2,1,{'cutstone':2,'poop':4,'cutgrass':6,'klbq_resource_tracing_plate':1,'klbq_resource_base_string':8}),
           'klbq_string_armor':(2,1,{'bluegem':3,'purplegem':1,'thulecite':2,'silk':4,'klbq_resource_base_string':4}),
           'turf_klbq_imprint':(2,2,{'klbq_resource_tracing_plate':2,'cutstone':2,'thulecite':1}),
           'klbq_resource_memory_sequence':(2,1,{'klbq_resource_topology_ring':2,'dreadstone':2,'klbq_resource_tracing_plate':1,'purplegem':1}),

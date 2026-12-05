@@ -61,7 +61,8 @@ function M.Install(env)
         {"CHARACTER","DECOR"},{atlas="images/turf_klbq_imprint.xml"})
     Recipe("klbq_resource_memory_sequence",{Resource("topology_ring",2),Ingredient("dreadstone",2),Resource("tracing_plate",1),
         Ingredient("purplegem",1)},TECH.SCIENCE_TWO,1,{"CHARACTER","REFINE"},{atlas=resource_atlas})
-    Recipe("klbq_farm_bed",{Ingredient("cutstone",4),Ingredient("gears",2),Resource("tracing_plate",1),Resource("base_string",8)},
+    Recipe("klbq_farm_bed",{Ingredient("cutstone",2),Ingredient("poop",4),Ingredient("cutgrass",6),
+        Resource("tracing_plate",1),Resource("base_string",8)},
         TECH.SCIENCE_TWO,1,{"CHARACTER","GARDENING","STRUCTURES"},{atlas="images/klbq_farm_bed.xml",
         placer="klbq_farm_bed_placer", no_deconstruction=true,
         overridecandeployrecipeatpointfn=function(pt,_,rot,builder)
