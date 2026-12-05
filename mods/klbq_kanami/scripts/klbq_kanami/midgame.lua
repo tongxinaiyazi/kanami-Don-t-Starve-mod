@@ -3,7 +3,9 @@ local Technology = require("klbq_kanami/technology")
 local M = {}
 local MEMORY = "klbq_resource_memory_sequence"
 local VISION = "klbq_singularity"
+local MENU_RPC = "KLBQ_RECIPE_MEMORY"
 local use
+local RequestMemoryMenu, SendMemoryRecipe
 
 local function InstallArchiveAccess(inst)
     if not TheWorld.ismastersim then return end
@@ -38,6 +40,16 @@ local function IsPortableRecipe(recipe)
     return recipe ~= nil and not recipe.manufactured
 end
 
+local function HasMemory(inst)
+    local memory = inst ~= nil and inst.prefab == "klbq_kanami" and inst._klbq_memory_sequence or nil
+    return memory ~= nil and memory:value()
+end
+
+local function RefreshMemoryMenu(inst)
+    inst._klbq_memory_menu_revision = (inst._klbq_memory_menu_revision or 0) + 1
+    inst:PushEvent("unlockrecipe")
+end
+
 local function SyncRememberedRecipe(inst, recipe)
     -- Manufactured recipes rely on the station to produce the item.
     if IsPortableRecipe(recipe) then
@@ -49,7 +61,7 @@ local function SyncRememberedRecipes(inst)
     for name in pairs(inst._klbq_remembered_recipes) do
         SyncRememberedRecipe(inst, GetValidRecipe(name))
     end
-    inst:PushEvent("unlockrecipe")
+    RefreshMemoryMenu(inst)
 end
 
 local function Remember(act)
@@ -84,7 +96,8 @@ local function RecordBuildResult(builder, name, ...)
             known[name] = true
             if inst._klbq_memory_sequence:value() then
                 SyncRememberedRecipe(inst, recipe)
-                inst:PushEvent("unlockrecipe")
+                if IsPortableRecipe(recipe) then SendMemoryRecipe(inst, recipe.name) end
+                RefreshMemoryMenu(inst)
             end
         end
     end
@@ -133,7 +146,12 @@ local function RefineMemory(inst)
     local built = inst._klbq_crystal_built
     EnableRecipeMemory(inst.replica.builder)
     local function Refresh() inst:PushEvent("unlockrecipe") end
-    inst:ListenForEvent("klbq_memorysequencedirty", Refresh)
+    local function RefreshMemory()
+        RequestMemoryMenu(inst)
+        Refresh()
+    end
+    inst:ListenForEvent("klbq_memorysequencedirty", RefreshMemory)
+    inst:ListenForEvent("playeractivated", RefreshMemory)
     inst:ListenForEvent("klbq_crystalbuiltdirty", Refresh)
     if not TheWorld.ismastersim then return end
     local builder = inst.components.builder
@@ -188,6 +206,82 @@ local function RefineMemory(inst)
     end
 end
 
+local function InstallMemoryMenu(env)
+    local G = env.GLOBAL
+    local function SendToOwner(inst, payload)
+        if inst ~= G.ThePlayer and inst.userid ~= nil then
+            env.SendModRPCToClient(env.GetClientModRPC(MENU_RPC, "recipes"), inst.userid, inst, payload)
+        end
+    end
+    SendMemoryRecipe = SendToOwner
+    RequestMemoryMenu = function(inst)
+        if not G.TheWorld.ismastersim and inst == G.ThePlayer and HasMemory(inst) then
+            env.SendModRPCToServer(env.GetModRPC(MENU_RPC, "request"))
+        end
+    end
+
+    env.AddModRPCHandler(MENU_RPC, "request", function(inst)
+        if not HasMemory(inst) or inst._klbq_remembered_recipes == nil then return end
+        local now = G.GetTime()
+        if inst._klbq_memory_menu_next_request ~= nil and inst._klbq_memory_menu_next_request > now then return end
+        inst._klbq_memory_menu_next_request = now + 1
+        local batch, size = {}, 0
+        for name in pairs(inst._klbq_remembered_recipes) do
+            if IsPortableRecipe(GetValidRecipe(name)) then
+                if size > 0 and size + #name > 240 then
+                    SendToOwner(inst, table.concat(batch, "\n"))
+                    batch, size = {}, 0
+                end
+                batch[#batch + 1] = name
+                size = size + #name + 1
+            end
+        end
+        if size > 0 then SendToOwner(inst, table.concat(batch, "\n")) end
+    end)
+
+    env.AddClientModRPCHandler(MENU_RPC, "recipes", function(inst, payload)
+        if inst ~= G.ThePlayer or inst == nil or inst.prefab ~= "klbq_kanami" or type(payload) ~= "string" then return end
+        local remembered = inst._klbq_memory_menu_recipes or {}
+        inst._klbq_memory_menu_recipes = remembered
+        for name in payload:gmatch("[^\n]+") do remembered[name] = true end
+        RefreshMemoryMenu(inst)
+    end)
+
+    env.AddClassPostConstruct("widgets/redux/craftingmenu_widget", function(widget)
+        local apply = widget.ApplyFilters
+        local update_buttons = widget.UpdateFilterButtons
+        widget.UpdateFilterButtons = function(self, ...)
+            local rebuild = update_buttons(self, ...)
+            local revision = self.owner ~= nil and self.owner._klbq_memory_menu_revision or nil
+            if self._klbq_memory_menu_revision ~= revision then
+                self._klbq_memory_menu_revision = revision
+                return rebuild or self.current_filter_name == "CHARACTER"
+            end
+            return rebuild
+        end
+        widget.ApplyFilters = function(self, ...)
+            local owner = self.owner
+            local filter = G.CRAFTING_FILTERS.CHARACTER
+            local remembered = HasMemory(owner) and (owner._klbq_remembered_recipes or owner._klbq_memory_menu_recipes) or nil
+            if filter == nil or self.current_filter_name ~= filter.name or remembered == nil or next(remembered) == nil then
+                return apply(self, ...)
+            end
+
+            -- Extend the native personal filter only while this owner's grid is populated.
+            local original = filter.default_sort_values
+            local existing = G.FunctionOrValue(original) or {}
+            filter.default_sort_values = setmetatable({}, {__index = function(_, name)
+                if existing[name] ~= nil then return existing[name] end
+                if remembered[name] and IsPortableRecipe(GetValidRecipe(name)) then return math.huge end
+            end})
+            local ok, result = pcall(apply, self, ...)
+            filter.default_sort_values = original
+            if not ok then error(result, 0) end
+            return result
+        end
+    end)
+end
+
 local function FindNightBag(inv)
     for _, slot in ipairs({EQUIPSLOTS.BACK or EQUIPSLOTS.BODY, EQUIPSLOTS.BODY}) do
         local item = inv:GetEquippedItem(slot)
@@ -238,6 +332,7 @@ end
 
 function M.Install(env)
     local G = env.GLOBAL
+    InstallMemoryMenu(env)
     local strings = G.STRINGS
     strings.NAMES.KLBQ_EMBER_CORE = "弦海信标·余烬核心"
     strings.CHARACTERS.GENERIC.DESCRIBE.KLBQ_EMBER_CORE = "龙蝇的余热仍在弦海信标中跳动。"

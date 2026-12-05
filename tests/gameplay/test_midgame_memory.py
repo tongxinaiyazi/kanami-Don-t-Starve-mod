@@ -21,6 +21,7 @@ class MidgameMemory(unittest.TestCase):
             self.actions = z.read('scripts/actions.lua').decode()
             self.native_recipes = z.read('scripts/recipes.lua').decode().splitlines()
             widgetutil = z.read('scripts/widgets/widgetutil.lua').decode()
+            self.crafting_widget = z.read('scripts/widgets/redux/craftingmenu_widget.lua').decode()
         self.lua.execute('''
             function noop() end
             table.contains=function(t,k) for _,v in ipairs(t) do if v==k then return true end end return false end
@@ -53,7 +54,8 @@ class MidgameMemory(unittest.TestCase):
                     if recipes[key] == nil then return end
                     local known=Net(false);rawset(t,key,known);return known
                 end})
-                p.replica.builder.classified={isfreebuildmode=Net(false),sciencebonus=Net(0),magicbonus=Net(0),recipes=classified_recipes}
+                p.replica.builder.classified={isfreebuildmode=Net(false),sciencebonus=Net(0),magicbonus=Net(0),
+                    current_prototyper=Net(nil),recipes=classified_recipes}
                 p.OnSave=function(_,data) data.builder=b:OnSave() end
                 p.OnLoad=function(_,data) if data.builder~=nil then b:OnLoad(data.builder) end end
                 if name=='klbq_kanami' then prefabinit.klbq_kanami(p) end
@@ -61,17 +63,25 @@ class MidgameMemory(unittest.TestCase):
             end
             prefabinit={}
             postconstruct={}
+            modrpc={};clientrpc={};sent={}
             STRINGS={NAMES={},RECIPE_DESC={},CHARACTERS={GENERIC={DESCRIBE={}}}}
             Action=function(t)return t end;ActionHandler=function()end
             api={GLOBAL=_G,AddAction=function(a)use=a end,AddStategraphActionHandler=noop,
                 AddPrefabPostInit=function(n,fn)prefabinit[n]=fn end,AddPlayerPostInit=noop,
-                AddClassPostConstruct=function(n,fn)postconstruct[n]=fn end}
+                AddClassPostConstruct=function(n,fn)postconstruct[n]=fn end,
+                AddModRPCHandler=function(_,name,fn)modrpc[name]=fn end,
+                AddClientModRPCHandler=function(_,name,fn)clientrpc[name]=fn end,
+                GetModRPC=function(_,name)return name end,GetClientModRPC=function(_,name)return name end,
+                SendModRPCToServer=function(name) requested=name end,
+                SendModRPCToClient=function(name,userid,inst,payload)
+                    sent[#sent+1]={name=name,userid=userid,inst=inst,payload=payload}
+                end}
         ''')
         self.lua.execute('RealBuilder={}; local Builder=RealBuilder; '
                          + src[src.index('function Builder:OnSave'):src.index('function Builder:IsBuildBuffered')]
                          + src[src.index('function Builder:KnowsRecipe'):src.index('function Builder:HasIngredients')])
         self.lua.execute('RealReplica={}; local Builder=RealReplica; '
-                         + replica[replica.index('function Builder:AddRecipe'):replica.index('function Builder:SetRecipeCraftingLimit')]
+                         + replica[replica.index('function Builder:GetCurrentPrototyper'):replica.index('function Builder:SetRecipeCraftingLimit')]
                          + replica[replica.index('function Builder:KnowsRecipe'):replica.index('function Builder:HasIngredients')]
                          + replica[replica.index('function Builder:CanLearn'):replica.index('function Builder:CanBuildAtPoint')])
         self.lua.execute(widgetutil[widgetutil.index('function CanPrototypeRecipe'):
@@ -297,6 +307,84 @@ class MidgameMemory(unittest.TestCase):
             assert(saved.klbq_remembered_recipes.ruinshat and not saved.klbq_ancient_recipes)
             p.components.builder=nil
             assert(p.replica.builder:KnowsRecipe(legacy))
+        ''')
+
+    def install_native_recipe_filter(self):
+        native = self.crafting_widget
+        self.lua.execute('NativeCrafting={};local CraftingMenuWidget=NativeCrafting\n'
+                         + native[native.index('local function IsRecipeValidForFilter'):
+                                  native.index('function CraftingMenuWidget:UpdateEventButtonLayout')])
+        self.lua.execute('''
+            function FunctionOrValue(value) return type(value)=='function' and value() or value end
+            metaipairs=ipairs
+            CRAFTING_FILTERS={
+                CHARACTER={name='CHARACTER',default_sort_values={personal_item=1}},
+                ARMOUR={name='ARMOUR',default_sort_values={armorwood=1}},
+                CRAFTING_STATION={name='CRAFTING_STATION',default_sort_values={ruinshat=1,station_test=2}},
+                EVERYTHING={name='EVERYTHING'},
+            }
+            function CraftingMenu(owner)
+                local menu=setmetatable({owner=owner,current_filter_name='CHARACTER',recipe_grid={},
+                    sort_class={'personal_item','armorwood','ruinshat','station_test','machine_test'},
+                    UpdateFilterButtons=function()return false end,
+                    crafting_hud={IsCraftingOpen=function()return false end,valid_recipes={}}},
+                    {__index=NativeCrafting})
+                for _, name in ipairs(menu.sort_class) do
+                    menu.crafting_hud.valid_recipes[name]={recipe=recipes[name],meta={build_state='no_ingredients'}}
+                end
+                local install=postconstruct['widgets/redux/craftingmenu_widget']
+                if install then install(menu) end
+                return menu
+            end
+            function HasTile(menu,name)
+                menu:ApplyFilters()
+                for _,data in ipairs(menu.filtered_recipes) do if data.recipe.name==name then return true end end
+                return false
+            end
+            TECH.NONE={SCIENCE=0,MAGIC=0}
+            ruin=Recipe('ruinshat',0,4);ruin.nounlock=true
+            sample=Recipe('station_test',0,4);sample.nounlock=true
+            machine=Recipe('machine_test',0,4);machine.manufactured=true
+            Recipe('personal_item',0);Recipe('armorwood',0)
+        ''')
+
+    def test_remembered_recipes_with_no_regular_filter_appear_in_personal_items(self):
+        self.install_native_recipe_filter()
+        self.lua.execute('''
+            p:OnLoad({klbq_memory_sequence=true,klbq_remembered_recipes={ruinshat=true,station_test=true,machine_test=true}})
+            local menu=CraftingMenu(p)
+            assert(HasTile(menu,'personal_item') and HasTile(menu,'ruinshat'))
+            assert(HasTile(menu,'station_test') and not HasTile(menu,'machine_test'))
+            assert(CRAFTING_FILTERS.CHARACTER.default_sort_values.ruinshat==nil)
+            local restricted=menu.crafting_hud.valid_recipes.ruinshat.meta
+            restricted.hide_due_to_missing_skin=true
+            assert(not HasTile(menu,'ruinshat'))
+            local other=CraftingMenu(Player('wilson'))
+            assert(not HasTile(other,'ruinshat'))
+        ''')
+
+    def test_remote_personal_items_sync_only_the_current_players_remembered_recipes(self):
+        self.install_native_recipe_filter()
+        self.lua.execute('''
+            p.userid='KU_memory'
+            p:OnLoad({klbq_memory_sequence=true,klbq_remembered_recipes={ruinshat=true}})
+            assert(modrpc.request~=nil)
+            modrpc.request(p)
+            assert(#sent==1 and sent[1].userid==p.userid and sent[1].inst==p)
+            local payload=sent[1].payload
+            TheWorld.ismastersim=false;ThePlayer=p
+            p.components.builder=nil;p._klbq_remembered_recipes=nil
+            p:PushEvent('playeractivated')
+            assert(requested=='request')
+            clientrpc.recipes(Player('wilson'), payload)
+            assert(not HasTile(CraftingMenu(p),'ruinshat'))
+            clientrpc.recipes(p, payload)
+            local menu=CraftingMenu(p)
+            assert(HasTile(menu,'ruinshat') and not HasTile(menu,'station_test'))
+            menu:UpdateFilterButtons()
+            assert(not menu:UpdateFilterButtons())
+            clientrpc.recipes(p, 'station_test')
+            assert(menu:UpdateFilterButtons() and HasTile(menu,'station_test'))
         ''')
 
     def test_crystal_recipe_products_and_terminal_assembly(self):

@@ -1,10 +1,10 @@
 {
-  "version": "3.1.2",
+  "version": "3.1.3",
   "runtime_files": {
     "modicon.tex": "ed771e3037884b1a90beaeca97ce166131c52a724213e9e3a193c880964d63ea",
     "modicon.xml": "9630d9e5c523d1be10f6996f7be351e87c8828389edf4e4744a17c11f84adcaa",
-    "modinfo.lua": "1115ce74fd5a21df8c8a694895ea7f530f6c908e26adb03ff870dc65532ba92e",
-    "modmain.lua": "0c87d75d3e650f95cee24e70f5895bd9830d060597f5a62ad87a0073b7aecede",
+    "modinfo.lua": "4dc16ae4df42ce062c3e4a56ae21b0a904a87954ce38b07b0fcdc48f94c9d9ce",
+    "modmain.lua": "1f5a3a0ac817dbe4d09af2b6bab1488baed9fce88c34585074fe25d762d26db3",
     "modworldgenmain.lua": "0d6a25ef2b4b21be3f07ecf0bd3bb5e3ddc9cfbf8d6820832cf9ff2177cdcb8e",
     "README.md": "5354c2ddaabd89abfe0bc46e175ff64817caa29a9d76f224d69cff00429b147b",
     "anim/ghost_klbq_kanami_build.zip": "3ecf71926ff6eff3ca9a5f60ab52115fc7786d5d42a4308914c4d6cfd190cd1b",
@@ -96,7 +96,7 @@
     "scripts/klbq_kanami/hermit.lua": "03c11088dfc8e48bd7e9985148a725e30790e42e3f0d62811615a5bc9b442517",
     "scripts/klbq_kanami/imprint.lua": "039d7cf2a5f2f32bae52a2ff50c323726820537f4a8c9e3be85daf8d88330ed0",
     "scripts/klbq_kanami/inventoryguard.lua": "a78eb9d3c3b5ab6c883ac18b60e87791607e46d7bd56b12ef54ab19e2e101fbe",
-    "scripts/klbq_kanami/midgame.lua": "ae0538b25fb54c483994c11ba203c0a4c98edb41463d0b7349582b0729fbd69c",
+    "scripts/klbq_kanami/midgame.lua": "06151fc6dc1448a5d1e3e944c9d0e06f715e8981622bbb1f0747c0153f4b52d3",
     "scripts/klbq_kanami/recipes.lua": "215e83bf384da23e35548a40d4f6cfcedbbf9760b6222d1c9fc86588cbdddfbd",
     "scripts/klbq_kanami/recruit.lua": "ede546dc5e605a11bd63a45dbcb3fdf9fc3bd2a19afc917da30d2cdee3219a9d",
     "scripts/klbq_kanami/regions.lua": "18ad46d0ec618b5af05408ff738c7e6c336cf8a55ed785561eabdf423d2958cc",
@@ -140,15 +140,15 @@
   },
   "packages": [
     {
-      "file": "klbq_kanami-3.1.2-dst.zip",
-      "bytes": 4798630,
-      "sha256": "728d8ca829d350980d8f492e190596031fff86b328156a68a084a9ec5cd86b96",
+      "file": "klbq_kanami-3.1.3-dst.zip",
+      "bytes": 4799556,
+      "sha256": "2a565fe76a4f3f7351d44dfa5fce3fbb88d98fb7251d107cf46b2625906de573",
       "entries": 136
     },
     {
-      "file": "klbq_kanami-3.1.2-source-art.zip",
-      "bytes": 162384289,
-      "sha256": "24e146596dd467b389ceffb0c925908423f67d6f6caeddabfd885b45c7459a3e",
+      "file": "klbq_kanami-3.1.3-source-art.zip",
+      "bytes": 162386186,
+      "sha256": "b59e31fb105175d1fa7d2548204f398456cae60ed6e25989f1d259891e9278b9",
       "entries": 1915
     }
   ],
