@@ -111,6 +111,41 @@ class Domain(unittest.TestCase):
   self.m.Scan(self.lua.globals().a,None)
   self.assertTrue(self.lua.eval('called==target'))
   self.assertTrue(self.lua.eval('hermit_query'))
+ def test_happy_friendly_fire_does_not_block_elysia_cleanse_in_coop(self):
+  happy=Path('E:/steam/steamapps/workshop/content/322330/2886753796/role/pvp.lua')
+  self.lua.globals().domain=self.m
+  self.lua.execute('''
+   TUNING={}; world_pvp=false
+   TheNet=setmetatable({},{__index={GetPVPEnabled=function()return world_pvp end}})
+   local function noop()end
+   AddComponentPostInit=noop
+   package.loaded["components/combat_replica"]={IsValidTarget=noop,CanTarget=noop,CanBeAttacked=noop}
+  ''')
+  self.lua.execute(happy.read_text(encoding='utf-8-sig'))
+  self.lua.execute('''
+   target=Target(true);target.prefab="aili"
+   function a.components.combat:IsAlly() return not TheNet:GetPVPEnabled() end
+   local timer={aili_invincible=3,aili_weak=7993}
+   function timer:TimerExists(k)return self[k]~=nil end
+   function timer:StopTimer(k)self[k]=nil end
+   target.components.timer=timer
+   target._ailiweaktime={left=7993,set=function(s,v)s.left=v end}
+   local effects={debuffs={aili_weak_buff={inst={prefab="aili_weak_buff"}}}}
+   function effects:RemoveDebuff(k)self.debuffs[k]=nil end
+   target.components.debuffable=effects
+   assert(TheNet:GetPVPEnabled())
+   local tracked=domain.Scan(a)
+   assert(tracked[target] and not effects.debuffs.aili_weak_buff,"co-op ally skipped")
+   assert(not timer.aili_weak and target._ailiweaktime.left==0 and timer.aili_invincible==3)
+   assert(TheNet:GetPVPEnabled() and TUNING.oldPVP2hm==nil)
+   timer.aili_weak=480
+   effects.debuffs.aili_weak_buff={inst={prefab="aili_weak_buff"}}
+   domain.Scan(a,tracked)
+   assert(not timer.aili_weak and not effects.debuffs.aili_weak_buff)
+   world_pvp=true; timer.aili_weak=480
+   target=Target(true);target.components.timer=timer
+   assert(not domain.Scan(a)[target] and timer.aili_weak==480)
+  ''')
  def test_allied_players_get_addition_on_existing_speed(self):
   self.lua.execute('target=Target(true);TheNet.GetPVPEnabled=function() return false end')
   self.m.Scan(self.lua.globals().a,None)

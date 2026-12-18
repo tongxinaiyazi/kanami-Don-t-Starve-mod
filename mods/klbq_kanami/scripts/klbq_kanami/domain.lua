@@ -49,11 +49,23 @@ function M.Install(env)
         end
     end)
 end
+-- HappyPatch's friendly-fire option reports PvP even in cooperative worlds.
+-- Use the same scoped opt-out as its combat replica, only for this query.
+local function PlayerPVPEnabled()
+    if not TUNING or TUNING.oldPVP2hm then return TheNet:GetPVPEnabled() end
+    local previous = TUNING.oldPVP2hm
+    TUNING.oldPVP2hm = true
+    local ok, enabled = pcall(TheNet.GetPVPEnabled, TheNet)
+    TUNING.oldPVP2hm = previous
+    if not ok then error(enabled, 0) end
+    return enabled
+end
+
 local function Friendly(owner,target)
     if target == owner then return true end
     if target:HasTag("player") then
         local combat=owner.components.combat
-        return not TheNet:GetPVPEnabled() or (combat and combat.IsAlly and combat:IsAlly(target)) or false
+        return not PlayerPVPEnabled() or (combat and combat.IsAlly and combat:IsAlly(target)) or false
     end
     local f = target.components.follower
     if f and f:GetLeader() then

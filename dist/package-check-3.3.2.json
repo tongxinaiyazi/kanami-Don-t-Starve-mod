@@ -1,0 +1,40 @@
+{
+  "version": "3.3.2",
+  "date": "2026-12-18",
+  "baseline_version": "3.3.1",
+  "baseline_workshop_item": "3827702076",
+  "baseline_git_commit": "65c602a1ea2b4e336f85d780dc571446838cc5cd",
+  "packaged_git_tree": "68835541fdbdf179784a32c171c280bef60db0d8",
+  "runtime_files": 148,
+  "runtime_changed": [
+    "modinfo.lua",
+    "modmain.lua",
+    "scripts/klbq_kanami/domain.lua"
+  ],
+  "runtime_source_install_upload_zip_match": true,
+  "engineering_all_entries_match_snapshot": true,
+  "local_workshop_modinfo_and_manifest_unchanged": true,
+  "packages": [
+    {
+      "file": "klbq_kanami-3.3.2-dst.zip",
+      "bytes": 7221789,
+      "sha256": "e99a613d0d22d5c908c1ab4b5ecd452355f1ece969ce1481655e0089fb88d3c1",
+      "entries": 148
+    },
+    {
+      "file": "klbq_kanami-3.3.2-source-art.zip",
+      "bytes": 171668884,
+      "sha256": "f1b4b3566bb230db0e6ca9b3c9bfab425d6e1c7cf351138c6e045a080ad756b0",
+      "entries": 2127
+    }
+  ],
+  "publish_directory": "D:\\SOFTWARE\\DSTWorkshop\\klbq_kanami",
+  "local_development_install": "E:\\steam\\steamapps\\common\\Don't Starve Together\\mods\\klbq_kanami",
+  "workshop_uploaded_for_release": false,
+  "graphical_client_tested": false,
+  "fresh_tests": {
+    "gameplay": 596,
+    "lua_51_files": 75
+  },
+  "change_notes_empty": true
+}
