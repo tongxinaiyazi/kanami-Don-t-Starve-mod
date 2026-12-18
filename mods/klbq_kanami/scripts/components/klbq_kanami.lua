@@ -454,6 +454,14 @@ function Kanami:InstallHooks()
         return oldequip(inv,item,...)
     end
     local health=inst.components.health
+    -- Hearts charge the ghost after requesting revival, portals charge during
+    -- DoActualRez. Keep existing penalties, living costs and healing intact.
+    local oldpenalty=health.DeltaPenalty
+    health.DeltaPenalty=function(h,delta,...)
+        if not self.removed and delta>0 and (self.state.dead
+            or inst:HasTag("playerghost") or inst:HasTag("reviving")) then return end
+        return oldpenalty(h,delta,...)
+    end
     local olddelta=health.DoDelta
     health.DoDelta=function(h,amount,...)
         if not self.removed then amount=Rules.Incoming(amount,self.state.string,self:IsProtected(),select(2,...)) end

@@ -281,6 +281,8 @@ AddModRPCHandler("KLBQ_KANAMI","skill",function(player,key)
     elseif key=="z" or key=="x" then c:Cast(key) end
 end)
 
+require("klbq_kanami/item_menu").Install(env)
+
 -- Capture a delayed attack at projectile creation, before a player swaps hands.
 -- Hooks preserve existing functions/return counts; no target-global changes.
 AddComponentPostInit("projectile",function(c)
@@ -322,4 +324,4 @@ AddComponentPostInit("complexprojectile",function(c)
     end
 end)
 if not G.TheNet:IsDedicated() then require("klbq_kanami/client").Install(env) end
-print("[KLBQ_KANAMI] 3.3.0 registered (server-authoritative skills)")
+print("[KLBQ_KANAMI] 3.3.1 registered (server-authoritative skills)")

@@ -43,7 +43,7 @@ class Cleanse(unittest.TestCase):
             modifiers = self.lua.execute(source.read('scripts/util/sourcemodifierlist.lua').decode())
             self.lua.globals().SourceModifierList = modifiers
             self.lua.globals().native_classes = self.lua.table()
-            for name in ['debuffable', 'grogginess', 'freezable', 'inkable']:
+            for name in ['debuffable', 'grogginess', 'freezable', 'inkable', 'timer']:
                 self.lua.globals().native_classes[name] = self.lua.execute(
                     source.read(f'scripts/components/{name}.lua').decode())
         self.lua.execute('''
@@ -62,6 +62,32 @@ class Cleanse(unittest.TestCase):
 
     def apply(self):
         self.m.Apply(self.lua.globals().t)
+
+    def test_elysia_weakness_ends_without_losing_protection_or_cake(self):
+        self.lua.execute("""
+            function t:DoTaskInTime() return {Cancel=function(s) s.cancelled=true end} end
+            timer=native_classes.timer(t)
+            t.components.timer=timer
+            timer:StartTimer('aili_invincible',10)
+            timer:StartTimer('aili_weak',480)
+            weak_task=timer.timers.aili_weak.timer
+            t._ailiweaktime={left=480,set=function(s,n) s.left=n end}
+            weak=AddEffect('aili_weak_buff','aili_weak_buff')
+            cake=AddEffect('aili_cake_buff','aili_cake_buff')
+            weak.components.debuff:SetDetachedFn(function(inst,owner)
+                owner:AddTag('aili_noweak')
+                inst:Remove()
+            end)
+        """)
+        self.apply()
+        self.apply()
+        self.lua.execute("""
+            assert(weak.removed and t:HasTag('aili_noweak'))
+            assert(not t.components.debuffable.debuffs.aili_weak_buff)
+            assert(not timer:TimerExists('aili_weak') and weak_task.cancelled)
+            assert(t._ailiweaktime.left==0 and timer:TimerExists('aili_invincible'))
+            assert(not cake.removed)
+        """)
 
     def test_only_evidenced_negative_prefabs_removed_even_with_custom_keys(self):
         names = ['firenettle_toxin', 'mitegland_debuff', 'miasmadebuff',

@@ -178,6 +178,101 @@ class CurseImmunity(unittest.TestCase):
         self.assertEqual(self.lua.eval('#p.components.inventory.items'), 1)
         self.assertFalse(self.lua.eval("t:HasTag('cursed_inventory_item')"))
 
+    def test_happy_death_respawn_rollback_and_saved_equipment(self):
+        source = (HAPPY.parents[1] / 'role/death.lua').read_text(encoding='utf-8-sig')
+        self.check_death_equipment(source, '@../mods/workshop-2886753796/role/death.lua')
+
+    def test_happy_remake_death_equipment(self):
+        path = '3442966746/gameplay/hard/roles/death_curse.lua'
+        source = (HAPPY.parents[2] / path).read_text(encoding='utf-8-sig')
+        # Load the actual rollback and respawn code without the unrelated soul system.
+        source = source[:source.index('local function on_client_stop_player_action')]
+        self.lua.execute("""
+          local api={
+            isHardEnabled=function() return true end,
+            get=function(k)
+              if k=='deathrollback' then return TUNING.TEMP2HM.deathrollback end
+              return 'include_rollback'
+            end,
+            getSlot=function(obj) return obj.components.persistent2hm.data end,
+            calcTimeOfDay=function() return 0 end,
+            t=function(s) return s end,
+          }
+          env={HM4={use=function() return api end}}
+        """)
+        source += """
+          AddPlayerPostInit(function(inst)
+            inst:DoTaskInTime(4.5, check_death_rollback)
+            inst:ListenForEvent('ms_respawnedfromghost', on_respawned_from_ghost)
+          end)
+        """
+        self.check_death_equipment(source, '@../mods/workshop-' + path)
+
+    def check_death_equipment(self, source, chunk):
+        with zipfile.ZipFile(GAME) as archive:
+            inventory = archive.read('scripts/components/inventory.lua').decode('utf-8-sig')
+        start = inventory.index('local function CheckMigrationPets(')
+        end = inventory.index('function Inventory:DropActiveItem()', start)
+        self.lua.execute('Inventory={};' + inventory[start:end])
+        self.lua.execute("""
+          function SpawnSaveRecord(record) return record end
+          function GetModConfigData() return true end
+          function AddShardModRPCHandler() end
+          function CalcTimeOfDay2hm() return 0 end
+          TheNet={Announce=function() end}
+          TheWorld.state={cycles=1}
+          TheWorld.components={persistent2hm={data={worldinit=true}}}
+          function makecurse(slot)
+            local c=entity('mod_hardmode_deathcursedequip_'..slot)
+            c.components.equippable={equipslot=slot}
+            c.components.inventoryitem={}
+            function c:Remove() self.removed=true end
+            return c
+          end
+          spawned=0
+          function SpawnPrefab(name)
+            assert(name=='mod_hardmode_deathcursedequip')
+            spawned=spawned+1
+            return makecurse('body')
+          end
+        """)
+        self.lua.execute(source, name=chunk)
+        self.lua.execute("""
+          function setup(id, prefab)
+            local pl=player(prefab,true)
+            pl.userid=id
+            local inv=pl.components.inventory
+            inv.current=entity('armorwood')
+            inv.current.components.inventoryitem={cangoincontainer=false}
+            function inv:GetEquippedItem() return self.current end
+            function inv:Equip(item,flag) self.current=item;return true,flag end
+            pl.components.persistent2hm={data={}}
+            for _,fn in ipairs(playerhooks) do fn(pl) end
+            pl.event_listeners={ms_respawnedfromghost={[pl]=pl.events.ms_respawnedfromghost}}
+            pl:RunTasks()
+            return pl
+          end
+          TUNING.TEMP2HM={deathrollback={a={cycles=3},b={cycles=3}}}
+          a=setup('a','klbq_kanami')
+          b=setup('b','wilson')
+          for _,pl in ipairs({a,b}) do
+            pl:PushEvent('ms_respawnedfromghost')
+            pl:RunTasks()
+          end
+          assert(spawned==2 and b.ejections==1)
+          assert(a.ejections==nil and a.components.inventory.current.prefab=='armorwood')
+          assert(b.components.inventory.current.prefab=='mod_hardmode_deathcursedequip_body')
+          local inv=a.components.inventory
+          for _,slot in ipairs({'body','head','hands','back'}) do
+            local saved,loose,active=makecurse(slot),makecurse(slot),makecurse(slot)
+            Inventory.OnLoad(inv,{equip={[slot]=saved},items={loose},activeitem=active})
+            assert(saved.removed and inv.current.prefab=='armorwood')
+            assert(loose.removed and active.removed and #inv.items==0)
+          end
+          local ok,flag=inv:Equip(entity('spear'),42)
+          assert(ok and flag==42 and inv.current.prefab=='spear')
+        """)
+
     def test_real_happy_curse_override_has_no_hit_for_immune_character(self):
         source = HAPPY.read_text(encoding='utf-8-sig')
         # Execute the actual installed first block, including its shared utility

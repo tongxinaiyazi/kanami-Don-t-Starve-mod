@@ -37,6 +37,7 @@ class Lifecycle(unittest.TestCase):
    inst.components.inventory={GetEquippedItem=function() return nil end,Equip=function() return true end}
    inst.AnimState.HideSymbol=function() end;inst.AnimState.ShowSymbol=function() end
    inst.AnimState.Hide=function() end;inst.AnimState.Show=function() end;inst.AnimState.ClearOverrideSymbol=function() end
+   inst.components.health.DeltaPenalty=function(h,n) h.penalty=(h.penalty or 0)+n end
    component=require('components/klbq_kanami')(inst);inst.components.klbq_kanami=component
   ''')
  def test_string_is_free_additive_and_reduces_all_health_damage(self):

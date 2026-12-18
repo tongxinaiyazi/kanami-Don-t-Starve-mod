@@ -8,6 +8,54 @@ local function IsImmune(inst)
     return inst ~= nil and (inst.prefab == "klbq_kanami" or inst:HasTag("klbq_kanami"))
 end
 
+-- Both HappyPatch versions drop the current equipment BEFORE calling Equip.
+-- Respawn and rollback share one local function in each version.
+local function GuardDeathPenalty(inst)
+    local listeners = inst.event_listeners and inst.event_listeners.ms_respawnedfromghost
+    if not (listeners and listeners[inst] and debug and debug.getinfo
+        and debug.getupvalue and debug.setupvalue) then return end
+    for _, callback in ipairs(listeners[inst]) do
+        local info = debug.getinfo(callback, "Su")
+        local path = info and info.source:gsub("\\", "/") or ""
+        local expected
+        path = path:gsub("/workshop%-", "/")
+        if path:match("/3442966746/gameplay/hard/roles/death_curse%.lua$") then
+            expected = "get_death_curse"
+        elseif path:match("/2886753796/role/death%.lua$") then
+            expected = "getdeathcurse"
+        end
+        if expected then
+            for index = 1, info.nups do
+                local name, apply = debug.getupvalue(callback, index)
+                if name == expected and type(apply) == "function"
+                and debug.getinfo(apply, "S").source == info.source then
+                    -- The replacement's source differs, so reconnects cannot wrap it twice.
+                    debug.setupvalue(callback, index, function(player, ...)
+                        if not IsImmune(player) then return apply(player, ...) end
+                    end)
+                    return
+                end
+            end
+        end
+    end
+end
+
+-- Inventory:OnLoad restores equipped and pocket items through these two
+-- methods. Reject only the death penalty, before its hunger/light callbacks.
+local function BlockDeathEquipment(original)
+    return function(inventory, item, ...)
+        local id = item and item.prefab
+        if id and (id == "mod_hardmode_deathcursedequip"
+            or id:match("^mod_hardmode_deathcursedequip_")) then
+            if item:IsValid() and (not item.lockowner2hm or item.lockowner2hm == inventory.inst) then
+                item:Remove()
+            end
+            return false
+        end
+        return original(inventory, item, ...)
+    end
+end
+
 local function ClearBinding(cursed)
     cursed.cursed_target = nil
     cursed.target = nil
@@ -58,6 +106,11 @@ end
 function M.Master(inst)
     if not IsImmune(inst) or inst._klbq_curseimmune then return end
     inst._klbq_curseimmune = true
+    local inventory = inst.components.inventory
+    if inventory then
+        inventory.Equip = BlockDeathEquipment(inventory.Equip)
+        inventory.GiveItem = BlockDeathEquipment(inventory.GiveItem)
+    end
     local cursable = inst.components.cursable
     if cursable then
         -- Native lookforplayer and OnUpdate both consult this before movement.
@@ -91,7 +144,10 @@ function M.Master(inst)
     end
     inst:ListenForEvent("ms_respawnedfromghost", ClearExisting)
     -- Covers late skin/inventory restoration without polling every frame.
-    inst:DoTaskInTime(0, function() ClearExisting(inst) end)
+    inst:DoTaskInTime(0, function()
+        GuardDeathPenalty(inst)
+        ClearExisting(inst)
+    end)
 end
 
 function M.Install(env)

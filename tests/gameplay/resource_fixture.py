@@ -9,7 +9,7 @@ def preload_resources(lua):
         lua.execute('package.preload[...] = function() '+path.read_text(encoding='utf-8')+' end',module)
 
 def preload_midgame(lua):
-    for name in ('region_actions','regions','midgame','technology','bablo'):
+    for name in ('region_actions','regions','midgame','technology','bablo','item_menu'):
         module='klbq_kanami/'+name
         path=ROOT/'mods/klbq_kanami/scripts'/f'{module}.lua'
         lua.execute('package.preload[...] = function() '+path.read_text(encoding='utf-8')+' end',module)

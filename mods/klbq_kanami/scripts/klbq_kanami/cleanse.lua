@@ -13,6 +13,8 @@ local NEGATIVE_PREFABS = {
     ipecacsyrup_buff = true,
     mindcontroller = true,
     slingshotammo_purebrilliance_debuff = true,
+    -- Elysia 0.11.6: detach restores bow eligibility and removes the x0 damage modifier.
+    aili_weak_buff = true,
     -- Void Realm: poison/DOT, healing lock and broken-armor state.
     tr_shihua_judu = true,
     tr_eguai_poison_buff = true,
@@ -48,6 +50,12 @@ end
 function M.Apply(target)
     local c = target.components
     CleanDebuffs(target)
+    -- The player timer is separate from the buff's own lifetime. Leaving it
+    -- running would add the remaining weakness to the next protection proc.
+    if c.timer and c.timer:TimerExists("aili_weak") then
+        c.timer:StopTimer("aili_weak")
+        if target._ailiweaktime then target._ailiweaktime:set(0) end
+    end
 
     local freezable = c.freezable
     if freezable and (freezable:IsFrozen() or freezable.coldness > 0) then

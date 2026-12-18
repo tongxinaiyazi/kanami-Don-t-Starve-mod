@@ -14,6 +14,8 @@ class Registration(unittest.TestCase):
   self.assertEqual(option.default,.03)
   self.assertEqual([v.data for _,v in option.options.items()],[.03,.05,.1,.2])
   settings={v.name:v for _,v in lua.globals().info.configuration_options.items()}
+  self.assertNotIn('kanami_item_menu',settings)
+  self.assertNotIn('KU_Mj6gSdrk',source)
   self.assertEqual(settings['passive_z_cap'].default,.1)
   self.assertEqual([v.data for _,v in settings['passive_z_cap'].options.items()],[i/10 for i in range(1,10)])
   self.assertEqual(settings['bablo_damage_cap'].default,.5)

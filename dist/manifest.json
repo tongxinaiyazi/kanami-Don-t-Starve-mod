@@ -1,12 +1,12 @@
 {
-  "version": "3.3.0",
+  "version": "3.3.1",
   "runtime_files": {
     "modicon.tex": "ed771e3037884b1a90beaeca97ce166131c52a724213e9e3a193c880964d63ea",
     "modicon.xml": "9630d9e5c523d1be10f6996f7be351e87c8828389edf4e4744a17c11f84adcaa",
-    "modinfo.lua": "b567393b982eca4911c46ef012d8424c597ce9196f3d1319a23da641d18d9f25",
-    "modmain.lua": "0b98ed57d302fe14cbebe3c9cdf7717f7a5c104ef2f4f5bdbfd043465ba715f4",
+    "modinfo.lua": "f95783b62460c1e2c3b89b2073a96d6aeb5847665660b65fddd70919480df09e",
+    "modmain.lua": "efb2f5dd31b1ad33bae54d241998f26dc3746a1b177d7f85af6508367f1de3cd",
     "modworldgenmain.lua": "0d6a25ef2b4b21be3f07ecf0bd3bb5e3ddc9cfbf8d6820832cf9ff2177cdcb8e",
-    "README.md": "f981cd5b40a00196bc08c5f8eb2d81e83f92bc47dc9e26ba9ba8a9211416262a",
+    "README.md": "235dfcb5944a64956a407641d9917bc93dc429e9a4299d40016ef42119f1c172",
     "anim/ghost_klbq_kanami_build.zip": "3ecf71926ff6eff3ca9a5f60ab52115fc7786d5d42a4308914c4d6cfd190cd1b",
     "anim/klbq_ammo_doom.zip": "3ee8968e15e321987956d1f4d0c4045ef9ad915c4e7084b8644a2631cbd24df0",
     "anim/klbq_ammo_fate.zip": "6ddc0cfc91b1a993430952767791e415b6c050327307bedc9ae6d4e34d7fc337",
@@ -79,7 +79,7 @@
     "levels/textures/klbq_imprint_noise.tex": "8ec7a66bc8cbc471d6f158a1edd309060a79e2750154a137b8e12addad00c236",
     "scripts/components/klbq_farm_bed.lua": "9aaf72adb68ff6fb7839477b5e6138de818e243bc2e52ef6d655a4054b0a7d89",
     "scripts/components/klbq_imprint.lua": "5c8b1fc709b2065a0bdeee18cc596d5c6ae33ed6adc7c22a2213039a3bbc3296",
-    "scripts/components/klbq_kanami.lua": "9fcd45e3f4cda30031552b65eb3a8b8da577e08257845c278c7977dc2e915fe3",
+    "scripts/components/klbq_kanami.lua": "a093f0c2fbf46a0e2cc17a104e6bd8405035f6676624f2a81f8686cc090ea258",
     "scripts/components/klbq_regiontiles.lua": "164429f0c6aa7f719da7a31fd46b55bd4e8be9bda544c16be970cc65fa9e0faf",
     "scripts/components/klbq_string_armor.lua": "9b20e2aeef69f6b82b0557c03c7b9b156d6d717eb02f31f900f0ae2d2e3f1a25",
     "scripts/klbq_kanami/agriculture.lua": "e37bd07ac18ffbaf332bf2ca7cad58bea92e716882cc0a0067a6a0dcad6ee4d9",
@@ -87,11 +87,11 @@
     "scripts/klbq_kanami/bag.lua": "26ffd5cdf7f0f9c5fdc13f75557ef68b28ae320c5fc67b5173b0a584111cd066",
     "scripts/klbq_kanami/camera.lua": "8e2944e54cce930512885db84654218d8c95c16a632dd2bb94faf9e279afe238",
     "scripts/klbq_kanami/chef.lua": "45e9e05a87b1d247006d6a66734ab1a0ec88e7d8f81d4848036c60d872475d4f",
-    "scripts/klbq_kanami/cleanse.lua": "bde058d201aa4a06eda1bcf1fa4def9aa09962621ac993a2bc0f154be222cce5",
+    "scripts/klbq_kanami/cleanse.lua": "fcee61233b04c17d8aa1c253aa8f8096353d66787a33ac2faf06fdb104879912",
     "scripts/klbq_kanami/client.lua": "aeb218e04593155518b26899319dd4bd6a1f59a1d133aaac6f968950ef93bf0b",
     "scripts/klbq_kanami/compat.lua": "c103c6932b7db8af9d3701affdf75fd329d1ddac300737b6651127b74f325bbf",
     "scripts/klbq_kanami/crossbow.lua": "065202a4eb5dd70e1a1438f086e51cebe475081662472b3d641f0a234eabc87b",
-    "scripts/klbq_kanami/curse.lua": "b14676ec83c96fa4dd87af1197e5a100c72a45b30d0cab2e4ccde7f6b90c9a71",
+    "scripts/klbq_kanami/curse.lua": "3633cdd3d5a0d1162a6a8c2d121dbefed2b673fbc7676cf8dabad59d8e65facd",
     "scripts/klbq_kanami/damage.lua": "9e45254bc9c92fb20e88d9debbe3eaa8d6f97ef951207a8ea728381b4dfaef1c",
     "scripts/klbq_kanami/defenses.lua": "a099a4222059b578da2852aba5d4f4f9fa47deff1804e65a6d6542c931a8a43e",
     "scripts/klbq_kanami/defense_catalog.lua": "f52efb5c49525504deb7a5e6aa8d3d5e8e4be1c50534c089673ddb3be317d6b4",
@@ -103,6 +103,7 @@
     "scripts/klbq_kanami/hermit.lua": "03c11088dfc8e48bd7e9985148a725e30790e42e3f0d62811615a5bc9b442517",
     "scripts/klbq_kanami/imprint.lua": "039d7cf2a5f2f32bae52a2ff50c323726820537f4a8c9e3be85daf8d88330ed0",
     "scripts/klbq_kanami/inventoryguard.lua": "a78eb9d3c3b5ab6c883ac18b60e87791607e46d7bd56b12ef54ab19e2e101fbe",
+    "scripts/klbq_kanami/item_menu.lua": "56b9d23bbb6948625c886bed55098f68877f33dc2a8cdef0bd482889ca05b931",
     "scripts/klbq_kanami/midgame.lua": "06151fc6dc1448a5d1e3e944c9d0e06f715e8981622bbb1f0747c0153f4b52d3",
     "scripts/klbq_kanami/recipes.lua": "5c7447619c27f7ecbee5c93b691cddb176c361dc5bac50af2298cc7a82a0eaa8",
     "scripts/klbq_kanami/recruit.lua": "ede546dc5e605a11bd63a45dbcb3fdf9fc3bd2a19afc917da30d2cdee3219a9d",
@@ -141,24 +142,26 @@
     "scripts/prefabs/klbq_string_armor.lua": "4f76e8bf6491841bf6cdd8fdaa915dcbbb3a0b2df0181af6c6ad57bbecfecc16",
     "scripts/prefabs/klbq_terminal_halves.lua": "5000f52a504973dca03d82a4dde20b89d1945c590de7248e4fbea7ff0527f5a5",
     "scripts/prefabs/klbq_thermal_amulet.lua": "daf5e78016d1253eb092f972b598179c41ed2d90d321b5b289613ccdeb3ff5e7",
-    "scripts/widgets/klbq_defense_filter.lua": "5ec600a5bdf45523ee30520bc7c0645bf9271107e7a84f6173d3f2e64246ec22",
+    "scripts/widgets/klbq_defense_filter.lua": "784dfe67b8bc3f506c7b0e6d55277af30e8f58caa8cedf3b75fc5e72c0fd84a3",
     "scripts/widgets/klbq_farm_bed_screen.lua": "5e61d24a00dd1a3097a74ba118f0c1ac22035aea1e34f47685816f3b7835f3ed",
+    "scripts/widgets/klbq_item_menu.lua": "a11eaffb1fef1fe2434a28c6c5499c08913f460a04c4e7111f5eeac689159b2f",
     "scripts/widgets/klbq_kanami_hud.lua": "df07a1af8f2d5f76c3891e13f11f8950b6c558f0a932b3715a714795884d945c",
     "scripts/widgets/klbq_kanami_shotbar.lua": "2070f3329f86e75a0489e464b39e7547a7f95485c24da4dfda6b325f635692ef",
+    "scripts/widgets/klbq_panel.lua": "b33b8caca8e1763f96271270f44ff24278ebca74a65294b84293bdcd73f860ba",
     "scripts/widgets/klbq_regionscreen.lua": "35563547ba497f8bb7f9579dd04b7c3668e99a2f39e2837ef474dff224750676"
   },
   "packages": [
     {
-      "file": "klbq_kanami-3.3.0-dst.zip",
-      "bytes": 7215176,
-      "sha256": "273c8ca17f276e64af1b38774b5bbe8146beaeb9b085f1c6998a0692f6df7606",
-      "entries": 145
+      "file": "klbq_kanami-3.3.1-dst.zip",
+      "bytes": 7221608,
+      "sha256": "898bbcf7cdeb79ddd27a02a9127b487400c4bccce8b92440094a65b41358f299",
+      "entries": 148
     },
     {
-      "file": "klbq_kanami-3.3.0-source-art.zip",
-      "bytes": 171658802,
-      "sha256": "f5c20b366012994520be440dd296d5dab13601406e1fc5aa156ce4e60aeba85a",
-      "entries": 2124
+      "file": "klbq_kanami-3.3.1-source-art.zip",
+      "bytes": 171668133,
+      "sha256": "2c14431c600c5617537fd12bb55b5d9c41fba7747b75c34c8462d736b4e6bd50",
+      "entries": 2127
     }
   ],
   "publish_directory": "D:\\SOFTWARE\\DSTWorkshop\\klbq_kanami"

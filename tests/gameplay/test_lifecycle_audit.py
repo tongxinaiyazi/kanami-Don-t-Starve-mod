@@ -49,6 +49,24 @@ class ResurrectionRace(unittest.TestCase):
             inst:PushEvent('respawnfromghost',{source=source})
         """)
 
+    def test_ghost_and_revival_penalties_do_not_lower_kanami_max_health(self):
+        self.lua.execute("""
+            local health=inst.components.health
+            health.penalty=.125
+            health:DeltaPenalty(.01)
+            health:DeltaPenalty(.25)
+            assert(health.penalty==.125)
+            inst:RemoveTag('playerghost')
+            health:DeltaPenalty(.25)
+            assert(health.penalty==.125)
+            inst:RemoveTag('reviving')
+            component:OnRespawn()
+            health:DeltaPenalty(.125)
+            assert(health.penalty==.25)
+            health:DeltaPenalty(-.25)
+            assert(health.penalty==0)
+        """)
+
     def test_native_delayed_external_revival_does_not_start_second_automatic_revival(self):
         self.lua.execute('now=60;component:Tick()')
         self.assertEqual(self.lua.eval('requests'), 1)
