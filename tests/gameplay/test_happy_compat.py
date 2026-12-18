@@ -9,7 +9,7 @@ from test_review_regressions import vanilla
 HAPPY = Path(r"E:\steam\steamapps\workshop\content\322330\2886753796")
 
 
-class HappyCompat(unittest.TestCase):
+class HappyFixture(unittest.TestCase):
     def load_happy(self, relative, source=None):
         path = HAPPY / relative
         if source is None:
@@ -49,6 +49,11 @@ class HappyCompat(unittest.TestCase):
           target.events.death=function(s,data)deathdata=data;sourceatdeath=s.components.combat.lastattacker end
           Damage=require('klbq_kanami/damage');Compat=require('klbq_kanami/compat')
         ''')
+
+
+class HappyCompat(HappyFixture):
+    def setUp(self):
+        super().setUp()
         # These are the actual installed cap/DoDelta registrations. The later
         # unrelated freeze/fire/boss feature registrations are outside this test.
         extra = (HAPPY / 'extra/extra.lua').read_text(encoding='utf-8-sig')
@@ -187,6 +192,107 @@ class HappyCompat(unittest.TestCase):
         self.lua.execute('Damage.TrueDamage(inst,target,300,gun)')
         self.assertEqual(self.lua.eval('target.components.health.currenthealth'),1000)
         self.assertTrue(self.lua.eval('target.components.health.SetVal==epicwrapper'))
+
+
+class ToadstoolCompat(HappyFixture):
+    def install(self, armor_first=False, with_armor=True):
+        self.lua.execute("""
+          inst.prefab='klbq_kanami';inst.components.klbq_kanami=component
+          inst._klbq_string={set=function()end,value=function()return false end}
+          component.state.deadlines.passive=999 -- isolate the bullet from Echo
+          target.prefab='toadstool'
+          hp=target.components.health
+          hp.currenthealth=200000;hp.maxhealth=200000
+          hp:SetMaxDamageTakenPerHit(1000)
+          env={HM4={
+            use=function()return {isHardEnabled=function()return true end,
+              get=function()return 'tier5' end,prefabTag=function()end}end,
+            define=function(_,module) armor=module end}}
+          happyconfigs={i23_worldset_sp_limmax=.1,i23_worldset_sp_limmax_epic=.005,
+            i23_worldset_sp_limtime=1,i40_limdmg_min=68}
+          count=10; math.random=function()return .01 end
+        """)
+        def load(mod, rel, start=None, stop=None, call=""):
+            path=HAPPY.parent/mod/rel
+            source=path.read_text(encoding='utf-8-sig')
+            if start:
+                source=source[source.index(start):source.index(stop,source.index(start))]+"\n"+call
+            self.lua.execute('local s,n=...;assert(loadstring(s,n))()',source,
+                             '@../mods/workshop-'+mod+'/'+rel)
+        def limiter():
+            load('3515569589','modmain.lua')
+            self.lua.execute('happycomponents.health(hp,target)')
+        def shield():
+            if with_armor:
+                load('3442966746','systems/epic_cross/epic_armor.lua')
+                self.lua.execute('assert(armor.applyToEntity(target))')
+        if armor_first:
+            shield();limiter()
+        else:
+            limiter();shield()
+        load('3442966746','gameplay/hard/bosses/toadstool.lua',
+             'local function doDamageDeltaList','local function SetupMushroomSproutWorkable',
+             'InitDamageAccumulate(target)')
+        self.lua.execute('root=hp.SetVal')
+
+    def test_critical_hits_ignore_cap_and_exhausted_frequency_in_both_orders(self):
+        for first in (False,True):
+            with self.subTest(armor_first=first):
+                self.setUp()
+                self.install(first)
+                self.lua.execute("ammo.prefab='klbq_ammo_fate';assert(shoot())")
+                self.assertEqual(self.lua.eval('hp.currenthealth'),194000)
+                self.lua.execute("hp.I40HurtNum=1;now=3;assert(shoot())")
+                self.assertEqual(self.lua.eval('hp.currenthealth'),188000)
+                self.lua.execute("""
+                  assert(hp.I40Newhealth==hp.currenthealth and hp.I40HurtNum==1)
+                  assert(target.epicarmor2hm.totalDelta==0 and hp.SetVal==root)
+                  assert(target.damage_accumulate_2hm.totalDelta==12000)
+                  hp:SetVal(187900,'ordinary',inst);assert(hp.currenthealth==188000)
+                  hp.I40HurtNum=0;hp:SetVal(186000,'ordinary',inst)
+                  assert(hp.currenthealth==187000)
+                """)
+
+    def test_doom_does_not_trigger_red_shield_and_kills_through_active_shield(self):
+        for mode in ('ready','charging','recovery'):
+            with self.subTest(mode=mode):
+                self.setUp()
+                self.install()
+                if mode=='charging':
+                    self.lua.execute('target.epicarmor2hm.timer={};hp.I40HurtNum=1')
+                if mode=='recovery':
+                    self.lua.execute('timer_invincible=true')
+                self.lua.execute("ammo.prefab='klbq_ammo_doom';assert(shoot())")
+                self.assertEqual(self.lua.eval('hp.currenthealth'),0)
+                self.lua.execute("""
+                  assert(hp.I40Newhealth==0 and hp:IsDead() and hp.SetVal==root)
+                  assert(target.epicarmor2hm.totalDelta==0)
+                  assert(kills==1 and death_callbacks==1 and deathdata.afflicter==inst)
+                """)
+
+    def test_super_limit_syncs_death_callback_and_restores_after_error(self):
+        self.install(armor_first=True)
+        self.lua.execute("""
+          local death=target.events.death
+          target.events.death=function(s,data)
+            assert(hp:IsDead() and hp.I40Newhealth==0)
+            death(s,data)
+            error('death listener failed')
+          end
+          local ok,err=pcall(Damage.Execute,inst,target)
+          assert(not ok and string.find(err,'death listener failed'))
+          assert(hp.SetVal==root and hp.currenthealth==0 and hp.I40Newhealth==0)
+          hp:SetVal(200000,'heal',inst)
+          hp:SetVal(197000,'ordinary',inst)
+          assert(hp.currenthealth==199000 and hp.I40Newhealth==199000)
+          assert(target.epicarmor2hm.totalDelta==1000 and hp.I40HurtNum==1)
+        """)
+
+    def test_super_limit_alone_keeps_ordinary_hit_counter_and_health_in_sync(self):
+        self.install(with_armor=False)
+        self.lua.execute("hp.I40HurtNum=1;assert(shoot())")
+        self.assertEqual(self.lua.eval('hp.currenthealth'),199950)
+        self.lua.execute("assert(hp.I40Newhealth==hp.currenthealth and hp.I40HurtNum==1)")
 
 
 if __name__=='__main__':unittest.main(verbosity=2)

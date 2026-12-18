@@ -138,37 +138,15 @@ class SingularityMinerHatUpgrade(unittest.TestCase):
         self.assertEqual(self.lua.eval("lights[2].radius"), 5.5)
         self.assertAlmostEqual(self.lua.eval("restored.components.armor.absorb_percent"), .9)
         self.assertTrue(self.lua.eval("restored.components.armor:IsIndestructible()"))
-        self.assertTrue(self.lua.eval("restored.components.trader.enabled"))
-        self.assertTrue(self.lua.eval("(Gift(restored,'orangegem',5))"))
         self.assertFalse(self.lua.eval("restored.components.trader.enabled"))
 
-    def test_orange_gem_progress_saves_and_unlocks_only_the_worn_bag(self):
+    def test_orange_gems_no_longer_required_or_consumed(self):
         lua = self.lua
-        self.assertTrue(lua.eval("(Gift(bag,'orangegem',2))"))
-        self.assertIn("2/5", lua.eval("bag:GetDisplayName()"))
-        lua.execute("""
-            Bag=require('klbq_kanami/bag')
-            gear={equipslots={},GetEquippedItem=function(s,slot)return s.equipslots[slot]end}
-            save={};bag:OnSave(save)
-            restored=bagprefab.fn();restored:OnLoad(save)
-            EQUIPSLOTS.BACK='back'
-            gear.equipslots.back=restored
-        """)
-        self.assertIsNone(lua.eval("Bag.GetPulseBag(gear)"))
-        lua.execute("success,remaining=Gift(restored,'orangegem',6)")
-        self.assertTrue(lua.eval("success"))
-        self.assertEqual(lua.eval("remaining.components.stackable:StackSize()"), 3)
-        self.assertIn("已解锁", lua.eval("restored:GetDisplayName()"))
-        self.assertTrue(lua.eval("Bag.GetPulseBag(gear)==restored"))
-        self.assertFalse(lua.eval("(Gift(restored,'orangegem',1))"))
-        lua.execute("""
-            save={};restored:OnSave(save)
-            restored=bagprefab.fn();restored:OnLoad(save)
-            gear.equipslots.back=nil;gear.equipslots.body=restored
-        """)
-        self.assertTrue(lua.eval("Bag.GetPulseBag(gear)==restored"))
-        lua.execute("gear.equipslots.body=nil")
-        self.assertIsNone(lua.eval("Bag.GetPulseBag(gear)"))
+        self.assertFalse(lua.eval("(Gift(bag,'orangegem',2))"))
+        lua.execute("bag:OnLoad({klbq_orangegems=3});save={};bag:OnSave(save)")
+        self.assertEqual(lua.eval("save.klbq_orangegems"), 3)
+        self.assertNotIn("脉冲", lua.eval("bag:GetDisplayName()"))
+        self.assertFalse(lua.eval("(Gift(bag,'orangegem',1))"))
 
     def test_legacy_eyeball_save_keeps_hat_upgrade_available_without_free_light(self):
         self.lua.execute("bag:OnLoad({klbq_eyeball=true});Wear(bag,giver)")

@@ -48,13 +48,20 @@ class Gameplay(unittest.TestCase):
   s=self.rules.New();self.assertTrue(self.rules.Cast(s,'x',100))
   self.assertFalse(self.rules.Cast(s,'x',130));self.assertEqual(self.rules.Remaining(s,'x_active',130),0)
   self.assertTrue(self.rules.Cast(s,'x',160))
+ def test_legacy_revive_deadline_is_capped_without_extending_shorter_saves(self):
+  for remaining in (5, 45):
+   s=self.rules.New()
+   self.rules.Death(s,0)
+   data=self.rules.Save(s,0)
+   data.remaining.revive=remaining
+   self.assertEqual(self.rules.Remaining(self.rules.Load(data,100),'revive',100),min(15,remaining))
  def test_early_revive_cancels_countdown_and_auto_protection(self):
   s=self.rules.New(); self.rules.Death(s,100)
-  self.assertFalse(self.rules.AutoReviveDue(s,159.99)); self.assertTrue(self.rules.AutoReviveDue(s,160))
-  self.rules.Revive(s,135,False); self.assertFalse(self.rules.AutoReviveDue(s,1000))
-  self.assertEqual(self.rules.Remaining(s,'protect',135),0)
-  self.rules.Death(s,200); self.rules.Revive(s,260,True)
-  self.assertEqual(self.rules.Remaining(s,'protect',260),30)
+  self.assertFalse(self.rules.AutoReviveDue(s,114.99)); self.assertTrue(self.rules.AutoReviveDue(s,115))
+  self.rules.Revive(s,110,False); self.assertFalse(self.rules.AutoReviveDue(s,1000))
+  self.assertEqual(self.rules.Remaining(s,'protect',110),0)
+  self.rules.Death(s,200); self.rules.Revive(s,215,True)
+  self.assertEqual(self.rules.Remaining(s,'protect',215),30)
  def test_snapshot_is_value_and_never_ammo_damage(self):
   a=self.rules.Snapshot(34,2,True); self.assertEqual(a.power,68); self.assertEqual(a.zmult,1.5)
  def test_damage_math_applies_string_and_z_once(self):

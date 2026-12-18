@@ -1,5 +1,6 @@
 -- Pure Lua 5.1 rules shared by engine code and executable unit tests.
 local M = {}
+M.REVIVE_DELAY = 15
 M.PASSIVE_COOLDOWN = 1.5
 M.PASSIVE_HEALTH_FRACTION = .03
 M.Z_SANITY_PER_SECOND = 150 / 60
@@ -42,7 +43,7 @@ end
 function M.Death(s, now)
     s.dead = true; s.string = false; s.zenabled = false
     s.deadlines.z_active = nil; s.deadlines.x_active = nil; s.deadlines.protect = nil
-    M.Start(s, "revive", now, 60)
+    M.Start(s, "revive", now, M.REVIVE_DELAY)
 end
 function M.AutoReviveDue(s, now) return s.dead and s.deadlines.revive ~= nil and M.Ready(s, "revive", now) end
 function M.Revive(s, now, automatic)
@@ -70,7 +71,10 @@ function M.Load(data, now)
     end
     for _, key in ipairs(timers) do
         local n = data.remaining and data.remaining[key]
-        if type(n) == "number" and n >= 0 and n < 86400 then M.Start(s,key,now,n) end
+        if type(n) == "number" and n >= 0 and n < 86400 then
+            if key == "revive" then n = math.min(n, M.REVIVE_DELAY) end
+            M.Start(s,key,now,n)
+        end
     end
     return s
 end

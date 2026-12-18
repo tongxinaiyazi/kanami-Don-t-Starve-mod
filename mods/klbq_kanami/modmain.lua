@@ -324,4 +324,4 @@ AddComponentPostInit("complexprojectile",function(c)
     end
 end)
 if not G.TheNet:IsDedicated() then require("klbq_kanami/client").Install(env) end
-print("[KLBQ_KANAMI] 3.3.2 registered (server-authoritative skills)")
+print("[KLBQ_KANAMI] 3.3.3 registered (server-authoritative skills)")

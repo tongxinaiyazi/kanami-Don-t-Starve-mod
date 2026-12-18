@@ -7,7 +7,6 @@ class Domain(unittest.TestCase):
   self.lua=LuaRuntime(unpack_returned_tuples=True)
   self.lua.globals().package.loaded['klbq_kanami/rules']=self.lua.execute((ROOT/'mods/klbq_kanami/scripts/klbq_kanami/rules.lua').read_text(encoding='utf8'))
   self.lua.globals().package.loaded['klbq_kanami/cleanse']=self.lua.execute((ROOT/'mods/klbq_kanami/scripts/klbq_kanami/cleanse.lua').read_text(encoding='utf8'))
-  self.lua.execute("package.preload['klbq_kanami/bag'] = function() return {GetPulseBag=function(inv) return inv and inv.pulsebag end} end")
   for name in ('recruit','hermit','agriculture'):
    self.lua.globals().package.loaded['klbq_kanami/'+name]=self.lua.execute((ROOT/'mods/klbq_kanami/scripts/klbq_kanami'/f'{name}.lua').read_text(encoding='utf8'))
   self.m=self.lua.execute((ROOT/'mods/klbq_kanami/scripts/klbq_kanami/domain.lua').read_text(encoding='utf8'))
@@ -29,12 +28,12 @@ class Domain(unittest.TestCase):
   self.assertEqual(t.components.locomotor.m,.5)
   self.m.Remove(a,aa);self.assertEqual(t.components.locomotor.m,.5)
   self.m.Remove(b,bb);self.assertEqual(t.components.locomotor.m,1)
- def test_upgraded_domain_pulses_as_one_native_physical_batch(self):
+ def test_base_domain_pulses_as_one_native_physical_batch(self):
   self.lua.globals().domain=self.m
   self.lua.execute('''
    TheWorld={ismastersim=true}
    local owner=a
-   local bag={};owner.components.inventory={}
+   owner.components.inventory={}
    local comp={inst=owner,active=true,alive=true,groups=0}
    function comp:IsX() return self.active end
    function comp:Alive() return self.alive end
@@ -73,8 +72,6 @@ class Domain(unittest.TestCase):
     assert(r==12 and must[1]=='_combat' and must[2]=='_health')
     return {first,second,ally,player,structure,blocked,shadow,nightmare,hand,disappearing,invulnerable}
    end
-   domain.UpdatePulse(comp);assert(task==nil)
-   owner.components.inventory.pulsebag=bag
    domain.UpdatePulse(comp);local original=task
    domain.UpdatePulse(comp);assert(task==original and first.hits==0)
    comp.domain_damage_disabled=true
@@ -87,9 +84,8 @@ class Domain(unittest.TestCase):
    assert(ally.hits+player.hits+structure.hits+blocked.hits==0)
    assert(shadow.hits==1 and nightmare.hits==1 and hand.hits==1)
    assert(disappearing.hits+invulnerable.hits==0)
-   owner.components.inventory.pulsebag=nil;task.run()
-   assert(task.cancelled and comp.groups==1)
-   owner.components.inventory.pulsebag=bag;domain.UpdatePulse(comp)
+   owner.components.inventory=nil;domain.UpdatePulse(comp)
+   assert(task==comp.domainpulsetask and not task.cancelled)
    comp.active=false;task.run();assert(task.cancelled and comp.groups==1)
    comp.active=true;domain.UpdatePulse(comp)
    comp.alive=false;task.run();assert(task.cancelled and comp.groups==1)

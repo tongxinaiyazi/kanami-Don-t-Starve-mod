@@ -6,7 +6,6 @@ local Cleanse = require("klbq_kanami/cleanse")
 local Recruit = require("klbq_kanami/recruit")
 local Hermit = require("klbq_kanami/hermit")
 local Agriculture
-local Bag
 local KEY = "klbq_domain"
 local AURA_SOURCE = "klbq_kanami_domain_negative_aura"
 local SANITY_KEY = "klbq_domain_sanity_regen"
@@ -84,9 +83,7 @@ function M.StopPulse(kanami)
 end
 
 local function HasPulse(kanami)
-    if kanami.domain_damage_disabled or not (kanami:IsX() and kanami:Alive()) then return false end
-    Bag = Bag or require("klbq_kanami/bag")
-    return Bag.GetPulseBag(kanami.inst.components.inventory) ~= nil
+    return not kanami.domain_damage_disabled and kanami:IsX() and kanami:Alive()
 end
 
 local function CanPulseTarget(owner, target)

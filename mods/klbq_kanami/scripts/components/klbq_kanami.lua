@@ -537,7 +537,7 @@ function Kanami:OnLoad(data)
     self.inst:DoTaskInTime(0,function()
         if self.inst:HasTag("playerghost") then
             self.state.dead=true
-            if self.state.deadlines.revive==nil then Rules.Start(self.state,"revive",GetTime(),60) end
+            if self.state.deadlines.revive==nil then Rules.Start(self.state,"revive",GetTime(),Rules.REVIVE_DELAY) end
         end
         self:ApplyString();self:Tick()
     end)

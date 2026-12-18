@@ -45,7 +45,7 @@ class ResurrectionRace(unittest.TestCase):
             inst.events.respawnfromghost=function(s,data)
                 requests=requests+1;NativeRespawnFromGhost(s,data)
             end
-            component:OnDeath();inst:AddTag('playerghost');now=59
+            component:OnDeath();inst:AddTag('playerghost');now=14
             inst:PushEvent('respawnfromghost',{source=source})
         """)
 
@@ -68,23 +68,23 @@ class ResurrectionRace(unittest.TestCase):
         """)
 
     def test_native_delayed_external_revival_does_not_start_second_automatic_revival(self):
-        self.lua.execute('now=60;component:Tick()')
+        self.lua.execute('now=15;component:Tick()')
         self.assertEqual(self.lua.eval('requests'), 1)
         self.assertIsNone(self.lua.eval('component.autoreviving'))
         self.assertFalse(self.lua.eval('component:IsProtected()'))
 
     def test_invalid_native_revival_source_keeps_original_automatic_deadline(self):
-        self.lua.execute('source.valid=false;now=59.4;due()')
+        self.lua.execute('source.valid=false;now=14.4;due()')
         self.assertIsNone(self.lua.eval('inst.rezsource'))
         self.assertTrue(self.lua.eval('inst:HasTag("reviving")'))
-        self.lua.execute('now=59.9;component:Tick()')
+        self.lua.execute('now=14.9;component:Tick()')
         self.assertEqual(self.lua.eval('requests'), 1)
-        self.lua.execute('now=60;component:Tick()')
+        self.lua.execute('now=15;component:Tick()')
         self.assertEqual(self.lua.eval('requests'), 2)
         self.assertTrue(self.lua.eval('component.autoreviving'))
 
     def test_completed_external_revival_cancels_timer_and_protection(self):
-        self.lua.execute("inst:RemoveTag('playerghost');component:OnRespawn();now=61;component:Tick()")
+        self.lua.execute("inst:RemoveTag('playerghost');component:OnRespawn();now=16;component:Tick()")
         self.assertEqual(self.lua.eval('requests'), 1)
         self.assertIsNone(self.lua.eval('component.state.deadlines.revive'))
         self.assertFalse(self.lua.eval('component:IsProtected()'))

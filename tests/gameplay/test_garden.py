@@ -322,6 +322,109 @@ class Garden(unittest.TestCase):
             assert(RunPlot(false,false,true)==9)
         ''')
 
+    def winter(self):
+        self.module()
+        self.lua.execute("""
+          TheWorld.state={season='winter',iswinter=true,isnight=true,temperature=-25}
+          function scan(n)
+            for i=1,n do garden.Scan(owner);garden.Scan(other);now=now+1 end
+          end
+        """)
+
+    def test_winter_native_rock_fruit_stops_at_pickable_not_crumble(self):
+        self.winter()
+        with zipfile.ZipFile(GAME) as z:
+            self.lua.globals().nativecomponents.simplemagicgrower = self.lua.execute(
+                z.read('scripts/components/simplemagicgrower.lua').decode('utf-8-sig'))
+            self.lua.globals().rock = self.lua.execute(
+                z.read('scripts/prefabs/rock_avocado_bush.lua').decode('utf-8-sig'))
+        self.lua.execute("""
+          MakeSmallObstaclePhysics=noop;MakeSnowCoveredPristine=noop;MakeSnowCovered=noop
+          MakeMediumPropagator=noop;SetLunarHailBuildupAmountSmall=noop
+          GetGameModeProperty=function()return true end
+          MakeMediumBurnable=function(inst)inst:AddComponent('burnable')end
+          CreateEntity=function()local e=Entity(rock.name);e.MiniMapEntity=Passive();return e end
+          TUNING.ROCK_FRUIT_PICKABLE_CYCLES=10
+          TUNING.ROCK_FRUIT_REGROW={}
+          for _,k in ipairs({'EMPTY','PREPICK','PICK','CRUMBLE'})do
+            TUNING.ROCK_FRUIT_REGROW[k]={BASE=100,VAR=0}
+          end
+          bush=rock.fn();entities={bush}
+          local g,p=bush.components.growable,bush.components.pickable
+          g:SetStage(1);g:StartGrowing();g:Pause('winter')
+          scan(1);assert(g:GetStage()==2)
+          scan(10);assert(g:GetStage()==3 and p:CanBePicked())
+          assert(p.product=='rock_avocado_fruit' and p.numtoharvest==3)
+          g:SetStage(1);scan(3);assert(g:GetStage()==1)
+          garden.Remove(owner);garden.Remove(other);scan(2);assert(g:GetStage()==3)
+          assert(TheWorld.state.iswinter)
+        """)
+
+    def test_winter_paused_bushes_and_modded_plants(self):
+        self.winter()
+        self.lua.execute("""
+          entities={}
+          for _,name in ipairs({'reeds','cactus','berrybush','example_orchard'})do
+            local b=Entity(name);b:AddTag('plant');b:AddComponent('pickable')
+            local p=b.components.pickable
+            p:SetUp('fruit',100);p:MakeEmpty();p:Pause()
+            table.insert(entities,b)
+          end
+          scan(2)
+          for _,b in ipairs(entities)do
+            local p=b.components.pickable
+            assert(p:CanBePicked() and p.paused)
+            p:MakeEmpty()
+          end
+          scan(5)
+          for _,b in ipairs(entities)do assert(not b.components.pickable:CanBePicked())end
+        """)
+
+    def test_winter_custom_stages_legacy_crops_and_unsafe_objects(self):
+        self.winter()
+        self.lua.execute("""
+          crop.prefab='mod_garden_fruit'
+          local old=Entity('mod_legacy');old:AddComponent('crop')
+          old.components.crop.product_prefab='corn'
+          local b=Entity('mod_flower');b:AddTag('farm_plant');b:AddComponent('growable')
+          local g=b.components.growable
+          g.stages={{name='dormant'},{name='flowering'},{name='ripe'},{name='rotten'}}
+          g:SetStage(1);g:StopGrowing()
+          local weed=Entity('weed_example');weed:AddTag('plant');weed:AddTag('weed')
+          local trap=Entity('trap')
+          for _,e in ipairs({weed,trap})do
+            e:AddComponent('pickable');e.components.pickable:SetUp('trap',100)
+            e.components.pickable:MakeEmpty()
+          end
+          entities={crop,old,b,weed,trap}
+          scan(10)
+          assert(crop.components.growable:GetCurrentStageData().name=='full')
+          assert(old.components.crop:IsReadyForHarvest() and g:GetStage()==3)
+          assert(not weed.components.pickable:CanBePicked() and not trap.components.pickable:CanBePicked())
+        """)
+
+    def test_winter_perennials_and_harvestables(self):
+        self.winter()
+        with zipfile.ZipFile(GAME) as z:
+            self.lua.globals().nativecomponents.harvestable = self.lua.execute(
+                z.read('scripts/components/harvestable.lua').decode('utf-8-sig'))
+        self.lua.execute("""
+          local b=Entity('mod_bush');b:AddTag('plant');b:AddComponent('harvestable')
+          local h=b.components.harvestable
+          h:SetUp('fruit',3,100);h:PauseGrowing()
+          entities={b}
+          for _,id in ipairs({'perennialcrop','perennialcrop2'})do
+            local e=Entity('example_'..id);e:AddTag('plant');e:AddComponent('growable')
+            e.components.growable.stages={}
+            e.components[id]={stage=1,stage_max=4,time_mult=0,DoGrowth=function(s)s.stage=s.stage+1 end}
+            table.insert(entities,e)
+          end
+          scan(9)
+          assert(h.produce==3 and h:CanBeHarvested())
+          assert(entities[2].components.perennialcrop.stage==4)
+          assert(entities[3].components.perennialcrop2.stage==4)
+        """)
+
     def test_common_pickables_get_one_harvest_per_activation_not_quarter_second_refills(self):
         self.module()
         self.lua.execute('''

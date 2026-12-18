@@ -1,0 +1,47 @@
+{
+  "version": "3.3.3",
+  "date": "2026-12-18",
+  "baseline_version": "3.3.2",
+  "baseline_workshop_item": "3827702076",
+  "baseline_git_commit": "1ea092b9c317a32f3b17be151cede1b742743922",
+  "packaged_git_tree": "bbfaec487ce229286e13f1bd7a60b96f8315225a",
+  "runtime_files": 148,
+  "runtime_changed": [
+    "README.md",
+    "modinfo.lua",
+    "modmain.lua",
+    "scripts/components/klbq_kanami.lua",
+    "scripts/klbq_kanami/agriculture.lua",
+    "scripts/klbq_kanami/bag.lua",
+    "scripts/klbq_kanami/compat.lua",
+    "scripts/klbq_kanami/domain.lua",
+    "scripts/klbq_kanami/rules.lua",
+    "scripts/prefabs/klbq_singularity.lua"
+  ],
+  "runtime_source_install_upload_zip_match": true,
+  "engineering_all_entries_match_snapshot": true,
+  "local_workshop_modinfo_and_manifest_unchanged": true,
+  "packages": [
+    {
+      "file": "klbq_kanami-3.3.3-dst.zip",
+      "bytes": 7222207,
+      "sha256": "890b1adbd03bd7785a20910510bbad3b355f1413c61f256f04c7f2fe6e19e9dd",
+      "entries": 148
+    },
+    {
+      "file": "klbq_kanami-3.3.3-source-art.zip",
+      "bytes": 171671236,
+      "sha256": "06019065beac2e39d33ea74c99e1f40ad685b45243def403164734388facc256",
+      "entries": 2127
+    }
+  ],
+  "publish_directory": "D:\\SOFTWARE\\DSTWorkshop\\klbq_kanami",
+  "local_development_install": "E:\\steam\\steamapps\\common\\Don't Starve Together\\mods\\klbq_kanami",
+  "workshop_uploaded_for_release": false,
+  "graphical_client_tested": false,
+  "fresh_tests": {
+    "gameplay": 605,
+    "lua_51_files": 75
+  },
+  "change_notes_empty": true
+}

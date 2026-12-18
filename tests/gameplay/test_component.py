@@ -62,7 +62,7 @@ class Lifecycle(unittest.TestCase):
   self.assertTrue(self.lua.eval('spawned.klbq_kanami_domain_cast_fx'))
  def test_revive_stats_and_protection_block_attacks(self):
   self.lua.execute('inst.components.health.ForceUpdateHUD=function() hud_health=inst.components.health.currenthealth end')
-  self.lua.execute('component:OnDeath();now=60;inst:AddTag("playerghost"); component:Tick();inst:RemoveTag("playerghost");component:OnRespawn()')
+  self.lua.execute('component:OnDeath();now=15;inst:AddTag("playerghost"); component:Tick();inst:RemoveTag("playerghost");component:OnRespawn()')
   self.assertEqual(self.lua.eval('inst.components.health.currenthealth'),1)
   self.assertEqual(self.lua.eval('inst.components.hunger.p'),.5)
   self.assertEqual(self.lua.eval('inst.components.sanity.p'),1)
