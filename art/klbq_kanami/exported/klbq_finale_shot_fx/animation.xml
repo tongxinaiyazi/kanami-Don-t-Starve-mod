@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Anims>
+  <anim name="fate_flash" root="klbq_finale_shot_fx" framerate="30">
+    <frame x="0" y="0" w="240" h="240">
+      <element name="fate_flash" frame="0" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="240" h="240">
+      <element name="fate_flash" frame="1" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="240" h="240">
+      <element name="fate_flash" frame="2" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="240" h="240">
+      <element name="fate_flash" frame="3" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="240" h="240">
+      <element name="fate_flash" frame="4" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="240" h="240">
+      <element name="fate_flash" frame="5" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="240" h="240">
+      <element name="fate_flash" frame="6" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="240" h="240">
+      <element name="fate_flash" frame="7" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+  </anim>
+  <anim name="fate_trail" root="klbq_finale_shot_fx" framerate="30">
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="0" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="1" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="2" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="3" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="4" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="5" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="6" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="7" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="8" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="9" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="920" h="144">
+      <element name="fate_trail" frame="10" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+  </anim>
+  <anim name="fate_burst" root="klbq_finale_shot_fx" framerate="30">
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="0" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="1" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="2" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="3" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="4" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="5" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="6" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="7" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="8" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="9" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="10" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="11" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="12" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="13" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="14" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="15" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="16" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="416" h="416">
+      <element name="fate_burst" frame="17" layername="object" z_index="0" m_a="2.0" m_b="0" m_c="0" m_d="2.0" m_tx="0" m_ty="0" />
+    </frame>
+  </anim>
+</Anims>

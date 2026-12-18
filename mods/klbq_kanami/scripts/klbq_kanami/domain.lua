@@ -10,8 +10,8 @@ local Bag
 local KEY = "klbq_domain"
 local AURA_SOURCE = "klbq_kanami_domain_negative_aura"
 local SANITY_KEY = "klbq_domain_sanity_regen"
-local PULSE_PERIOD = 1
-local PULSE_DAMAGE = 5
+local PULSE_PERIOD = .3
+local PULSE_DAMAGE = 2
 local PULSE_MUST = {"_combat", "_health"}
 local PULSE_EXCLUDE = {
     "player", "playerghost", "INLIMBO", "FX", "DECOR", "notarget", "NOCLICK",

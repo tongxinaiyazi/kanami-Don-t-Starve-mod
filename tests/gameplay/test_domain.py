@@ -40,13 +40,13 @@ class Domain(unittest.TestCase):
    function comp:Alive() return self.alive end
    function comp:IsZ() return true end
    function comp:WithEchoWindow(fn,snapshot)
-    assert(snapshot.power==5 and snapshot.zmult==1.5)
+    assert(snapshot.power==2 and snapshot.zmult==1.5)
     self.groups=self.groups+1
     fn()
    end
    local task
    function owner:DoPeriodicTask(interval,run)
-    assert(interval==1)
+    assert(interval==.3)
     task={run=run,Cancel=function(t) t.cancelled=true end}
     return task
    end
@@ -59,7 +59,7 @@ class Domain(unittest.TestCase):
      for _,k in ipairs({...}) do if self:HasTag(k) then return true end end
     end
     function e.components.combat:GetAttacked(attacker,n,weapon,stimuli)
-     assert(attacker==owner and n==5 and weapon==nil and stimuli=='klbq_domain_pulse')
+     assert(attacker==owner and n==2 and weapon==nil and stimuli=='klbq_domain_pulse')
      e.hits=e.hits+1
     end
     return e

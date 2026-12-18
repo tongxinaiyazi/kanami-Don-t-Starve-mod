@@ -30,4 +30,11 @@ local function fn()
     MakeHauntableLaunch(inst)
     return inst
 end
-return Prefab("klbq_finale",fn,assets,{"klbq_ammo_heart","klbq_ammo_fate","klbq_ammo_doom"})
+local prefabs = {"klbq_ammo_heart","klbq_ammo_fate","klbq_ammo_doom"}
+for _,style in ipairs({"heart","fate","doom"}) do
+    for _,part in ipairs({"flash","trail","burst"}) do
+        prefabs[#prefabs+1] = "klbq_finale_"..style.."_"..part.."_fx"
+    end
+end
+prefabs[#prefabs+1] = "klbq_finale_doom_finish_fx"
+return Prefab("klbq_finale",fn,assets,prefabs)

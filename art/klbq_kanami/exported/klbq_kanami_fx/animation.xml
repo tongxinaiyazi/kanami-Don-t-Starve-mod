@@ -1,185 +1,965 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Anims>
   <anim name="domain" root="klbq_kanami_fx" framerate="30">
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0" m_b="0" m_c="0" m_d="1.0" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0010452846326765" m_b="0" m_c="0" m_d="1.0010452846326765" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0007112693582432" m_b="0.006549733465570868" m_c="-0.006549733465570868" m_d="1.0007112693582432" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0020791169081775" m_b="0" m_c="0" m_d="1.0020791169081775" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0013776006868556" m_b="0.013108750865682587" m_c="-0.013108750865682587" m_d="1.0013776006868556" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0030901699437496" m_b="0" m_c="0" m_d="1.0030901699437496" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0019969008333791" m_b="0.0196766918671041" m_c="-0.0196766918671041" m_d="1.0019969008333791" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.004067366430758" m_b="0" m_c="0" m_d="1.004067366430758" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0025670912009936" m_b="0.0262531432180371" m_c="-0.0262531432180371" m_d="1.0025670912009936" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.005" m_b="0" m_c="0" m_d="1.005" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0030861140583875" m_b="0.032837639326592005" m_c="-0.032837639326592005" m_d="1.0030861140583875" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0058778525229248" m_b="0" m_c="0" m_d="1.0058778525229248" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0035519387893208" m_b="0.03942966306278675" m_c="-0.03942966306278675" m_d="1.0035519387893208" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0066913060635885" m_b="0" m_c="0" m_d="1.0066913060635885" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0039625680621165" m_b="0.04602864678101831" m_c="-0.04602864678101831" m_d="1.0039625680621165" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.007431448254774" m_b="0" m_c="0" m_d="1.007431448254774" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0043160438995677" m_b="0.05263397355910566" m_c="-0.05263397355910566" m_d="1.0043160438995677" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0080901699437494" m_b="0" m_c="0" m_d="1.0080901699437494" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.004610453630084" m_b="0.05924497864916444" m_c="-0.05924497864916444" m_d="1.004610453630084" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0086602540378444" m_b="0" m_c="0" m_d="1.0086602540378444" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0048439357012735" m_b="0.06586095113475406" m_c="-0.06586095113475406" m_d="1.0048439357012735" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.009135454576426" m_b="0" m_c="0" m_d="1.009135454576426" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0050146853376272" m_b="0.07248113578793823" m_c="-0.07248113578793823" m_d="1.0050146853376272" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0095105651629515" m_b="0" m_c="0" m_d="1.0095105651629515" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.005120960024451" m_b="0.07910473511912337" m_c="-0.07910473511912337" m_d="1.005120960024451" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.009781476007338" m_b="0" m_c="0" m_d="1.009781476007338" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.005161084800793" m_b="0.08573091161178975" m_c="-0.08573091161178975" m_d="1.005161084800793" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0099452189536828" m_b="0" m_c="0" m_d="1.0099452189536828" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0051334573447062" m_b="0.09235879013350921" m_c="-0.09235879013350921" m_d="1.0051334573447062" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.01" m_b="0" m_c="0" m_d="1.01" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0050365528348815" m_b="0.09898746051395424" m_c="-0.09898746051395424" m_d="1.0050365528348815" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0099452189536828" m_b="0" m_c="0" m_d="1.0099452189536828" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0048689285734098" m_b="0.1056159802799479" m_c="-0.1056159802799479" m_d="1.0048689285734098" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.009781476007338" m_b="0" m_c="0" m_d="1.009781476007338" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.00462922835521" m_b="0.11224337753698686" m_c="-0.11224337753698686" m_d="1.00462922835521" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0095105651629515" m_b="0" m_c="0" m_d="1.0095105651629515" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0043161865704857" m_b="0.11886865398608956" m_c="-0.11886865398608956" m_d="1.0043161865704857" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.009135454576426" m_b="0" m_c="0" m_d="1.009135454576426" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0039286320274456" m_b="0.1254907880642842" m_c="-0.1254907880642842" m_d="1.0039286320274456" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0086602540378444" m_b="0" m_c="0" m_d="1.0086602540378444" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.003465491483428" m_b="0.132108738196557" m_c="-0.132108738196557" m_d="1.003465491483428" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0080901699437494" m_b="0" m_c="0" m_d="1.0080901699437494" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.002925792873524" m_b="0.13872144614662946" m_c="-0.13872144614662946" m_d="1.002925792873524" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.007431448254774" m_b="0" m_c="0" m_d="1.007431448254774" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0023086682267734" m_b="0.14532784045353306" m_c="-0.14532784045353306" m_d="1.0023086682267734" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0066913060635885" m_b="0" m_c="0" m_d="1.0066913060635885" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0016133562610297" m_b="0.1519268399405927" m_c="-0.1519268399405927" m_d="1.0016133562610297" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0058778525229248" m_b="0" m_c="0" m_d="1.0058778525229248" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="1.0008392046486223" m_b="0.15851735728312608" m_c="-0.15851735728312608" m_d="1.0008392046486223" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.005" m_b="0" m_c="0" m_d="1.005" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9999856719460326" m_b="0.16509830262091257" m_c="-0.16509830262091257" m_d="0.9999856719460326" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.004067366430758" m_b="0" m_c="0" m_d="1.004067366430758" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9990523291818664" m_b="0.17166858720128" m_c="-0.17166858720128" m_d="0.9990523291818664" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0030901699437496" m_b="0" m_c="0" m_d="1.0030901699437496" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9980388610985341" m_b="0.17822712703851076" m_c="-0.17822712703851076" m_d="0.9980388610985341" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0020791169081775" m_b="0" m_c="0" m_d="1.0020791169081775" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9969450670441639" m_b="0.18477284657516985" m_c="-0.18477284657516985" m_d="0.9969450670441639" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0010452846326765" m_b="0" m_c="0" m_d="1.0010452846326765" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9957708615123975" m_b="0.1913046823309141" m_c="-0.1913046823309141" m_d="0.9957708615123975" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0" m_b="0" m_c="0" m_d="1.0" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9945162743288757" m_b="0.19782158652435405" m_c="-0.19782158652435405" m_d="0.9945162743288757" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9989547153673235" m_b="0" m_c="0" m_d="0.9989547153673235" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9931814504843424" m_b="0.20432253065360154" m_c="-0.20432253065360154" m_d="0.9931814504843424" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9979208830918224" m_b="0" m_c="0" m_d="0.9979208830918224" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9917666496154497" m_b="0.21080650902125753" m_c="-0.21080650902125753" m_d="0.9917666496154497" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9969098300562506" m_b="0" m_c="0" m_d="0.9969098300562506" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.990272245135477" m_b="0.21727254218976313" m_c="-0.21727254218976313" m_d="0.990272245135477" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.995932633569242" m_b="0" m_c="0" m_d="0.995932633569242" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9886987230183064" m_b="0.2237196803532625" m_c="-0.2237196803532625" m_d="0.9886987230183064" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.995" m_b="0" m_c="0" m_d="0.995" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9870466802401067" m_b="0.23014700661240278" m_c="-0.23014700661240278" m_d="0.9870466802401067" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9941221474770753" m_b="0" m_c="0" m_d="0.9941221474770753" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9853168228842871" m_b="0.23655364013882213" m_c="-0.23655364013882213" m_d="0.9853168228842871" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9933086939364114" m_b="0" m_c="0" m_d="0.9933086939364114" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9835099639163486" m_b="0.24293873921645645" m_c="-0.24293873921645645" m_d="0.9835099639163486" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9925685517452261" m_b="0" m_c="0" m_d="0.9925685517452261" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9816270206363261" m_b="0.2493015041472187" m_c="-0.2493015041472187" m_d="0.9816270206363261" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9919098300562506" m_b="0" m_c="0" m_d="0.9919098300562506" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9796690118175441" m_b="0.2556411800090816" m_c="-0.2556411800090816" m_d="0.9796690118175441" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9913397459621556" m_b="0" m_c="0" m_d="0.9913397459621556" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9776370545413977" m_b="0.2619570592551089" m_c="-0.2619570592551089" m_d="0.9776370545413977" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9908645454235739" m_b="0" m_c="0" m_d="0.9908645454235739" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9755323607388524" m_b="0.2682484841425482" m_c="-0.2682484841425482" m_d="0.9755323607388524" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9904894348370484" m_b="0" m_c="0" m_d="0.9904894348370484" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9733562334502736" m_b="0.27451484898169703" m_c="-0.27451484898169703" m_d="0.9733562334502736" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.990218523992662" m_b="0" m_c="0" m_d="0.990218523992662" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9711100628160908" m_b="0.280755602194904" m_c="-0.280755602194904" m_d="0.9711100628160908" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9900547810463173" m_b="0" m_c="0" m_d="0.9900547810463173" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9687953218116536" m_b="0.28697024817674316" m_c="-0.28697024817674316" m_d="0.9687953218116536" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.99" m_b="0" m_c="0" m_d="0.99" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9664135617404292" m_b="0.2931583489471188" m_c="-0.2931583489471188" m_d="0.9664135617404292" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9900547810463173" m_b="0" m_c="0" m_d="0.9900547810463173" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9639664075004587" m_b="0.2993195255898072" m_c="-0.2993195255898072" m_d="0.9639664075004587" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.990218523992662" m_b="0" m_c="0" m_d="0.990218523992662" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9614555526396823" m_b="0.3054534594697178" m_c="-0.3054534594697178" m_d="0.9614555526396823" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9904894348370484" m_b="0" m_c="0" m_d="0.9904894348370484" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9588827542164029" m_b="0.3115598932229662" m_c="-0.3115598932229662" m_d="0.9588827542164029" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9908645454235739" m_b="0" m_c="0" m_d="0.9908645454235739" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9562498274817532" m_b="0.3176386315146763" m_c="-0.3176386315146763" m_d="0.9562498274817532" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9913397459621556" m_b="0" m_c="0" m_d="0.9913397459621556" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9535586404015713" m_b="0.3236895415602837" m_c="-0.3236895415602837" m_d="0.9535586404015713" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9919098300562506" m_b="0" m_c="0" m_d="0.9919098300562506" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9508111080355723" m_b="0.3297125534069791" m_c="-0.3297125534069791" m_d="0.9508111080355723" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9925685517452261" m_b="0" m_c="0" m_d="0.9925685517452261" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9480091867921295" m_b="0.3357076599728168" m_c="-0.3357076599728168" m_d="0.9480091867921295" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9933086939364114" m_b="0" m_c="0" m_d="0.9933086939364114" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9451548685773394" m_b="0.3416749168419064" m_c="-0.3416749168419064" m_d="0.9451548685773394" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9941221474770753" m_b="0" m_c="0" m_d="0.9941221474770753" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9422501748573394" m_b="0.3476144418150128" m_c="-0.3476144418150128" m_d="0.9422501748573394" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.995" m_b="0" m_c="0" m_d="0.995" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9392971506530934" m_b="0.3535264142157975" m_c="-0.3535264142157975" m_d="0.9392971506530934" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.995932633569242" m_b="0" m_c="0" m_d="0.995932633569242" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9362978584870254" m_b="0.3594110739538483" m_c="-0.3594110739538483" m_d="0.9362978584870254" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9969098300562506" m_b="0" m_c="0" m_d="0.9969098300562506" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9332543723009941" m_b="0.36526872034655117" m_c="-0.36526872034655117" m_d="0.9332543723009941" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9979208830918224" m_b="0" m_c="0" m_d="0.9979208830918224" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9301687713651444" m_b="0.3710997107027704" m_c="-0.3710997107027704" m_d="0.9301687713651444" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9989547153673235" m_b="0" m_c="0" m_d="0.9989547153673235" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9270431341971512" m_b="0.37690445867219313" m_c="-0.37690445867219313" m_d="0.9270431341971512" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9238795325112867" m_b="0.3826834323650898" m_c="-0.3826834323650898" m_d="0.9238795325112867" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9206800252165961" m_b="0.38843715224810765" m_c="-0.38843715224810765" m_d="0.9206800252165961" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9174466524832486" m_b="0.3941661888225765" m_c="-0.3941661888225765" m_d="0.9174466524832486" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9141814298958651" m_b="0.3998711600926332" m_c="-0.3998711600926332" m_d="0.9141814298958651" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9108863427122779" m_b="0.4055527288312882" m_c="-0.4055527288312882" m_d="0.9108863427122779" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9075633402457923" m_b="0.41121159965333964" m_c="-0.41121159965333964" m_d="0.9075633402457923" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9042143303885555" m_b="0.41684851590479344" m_c="-0.41684851590479344" m_d="0.9042143303885555" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.9008411742931318" m_b="0.4224642563791711" m_c="-0.4224642563791711" m_d="0.9008411742931318" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8974456812288155" m_b="0.4280596318717775" m_c="-0.4280596318717775" m_d="0.8974456812288155" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8940296036285882" m_b="0.4336354815836426" m_c="-0.4336354815836426" m_d="0.8940296036285882" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8905946323419595" m_b="0.4391926693874683" m_c="-0.4391926693874683" m_d="0.8905946323419595" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8871423921082077" m_b="0.4447320799684738" m_c="-0.4447320799684738" m_d="0.8871423921082077" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8836744372637677" m_b="0.4502546148535576" m_c="-0.4502546148535576" m_d="0.8836744372637677" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.880192247696708" m_b="0.45576118834266843" m_c="-0.45576118834266843" m_d="0.880192247696708" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8766972250603815" m_b="0.4612527233567066" m_c="-0.4612527233567066" m_d="0.8766972250603815" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8731906892574484" m_b="0.4667301472166534" m_c="-0.4667301472166534" m_d="0.8731906892574484" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8696738752045452" m_b="0.47219438736895447" m_c="-0.47219438736895447" m_d="0.8696738752045452" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8661479298869179" m_b="0.477646367072452" m_c="-0.477646367072452" m_d="0.8661479298869179" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8626139097113507" m_b="0.48308700106238417" m_c="-0.48308700106238417" m_d="0.8626139097113507" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8590727781647156" m_b="0.48851719120713333" m_c="-0.48851719120713333" m_d="0.8590727781647156" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8555254037844388" m_b="0.4939378221735089" m_c="-0.4939378221735089" m_d="0.8555254037844388" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8519725584461217" m_b="0.4993497571164122" m_c="-0.4993497571164122" m_d="0.8519725584461217" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8484149159725076" m_b="0.5047538334087155" m_c="-0.5047538334087155" m_d="0.8484149159725076" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8448530510668897" m_b="0.5101508584271349" m_c="-0.5101508584271349" m_d="0.8448530510668897" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8412874385729973" m_b="0.5155416054097572" m_c="-0.5155416054097572" m_d="0.8412874385729973" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8377184530622933" m_b="0.5209268094007019" m_c="-0.5209268094007019" m_d="0.8377184530622933" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8341463687485433" m_b="0.5263071632971773" m_c="-0.5263071632971773" m_d="0.8341463687485433" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8305713597284284" m_b="0.5316833140138992" m_c="-0.5316833140138992" m_d="0.8305713597284284" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8269935005459067" m_b="0.5370558587795012" m_c="-0.5370558587795012" m_d="0.8269935005459067" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8234127670769585" m_b="0.5424253415791749" m_c="-0.5424253415791749" m_d="0.8234127670769585" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8198290377303096" m_b="0.5477922497573278" m_c="-0.5477922497573278" m_d="0.8198290377303096" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8162420949586898" m_b="0.5531570107935605" m_c="-0.5531570107935605" m_d="0.8162420949586898" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8126516270741816" m_b="0.5585199892647043" m_c="-0.5585199892647043" m_d="0.8126516270741816" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8090572303602277" m_b="0.5638814840050794" m_c="-0.5638814840050794" m_d="0.8090572303602277" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.805458411471906" m_b="0.569241725476494" m_c="-0.569241725476494" m_d="0.805458411471906" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.8018545901151685" m_b="0.5746008733588144" m_c="-0.5746008733588144" m_d="0.8018545901151685" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.798245101994834" m_b="0.5799590143712239" m_c="-0.5799590143712239" m_d="0.798245101994834" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7946292020202889" m_b="0.5853161603335193" m_c="-0.5853161603335193" m_d="0.7946292020202889" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7910060677570224" m_b="0.5906722464759989" m_c="-0.5906722464759989" m_d="0.7910060677570224" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7873748031113644" m_b="0.5960271300056653" m_c="-0.5960271300056653" m_d="0.7873748031113644" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.783734442235063" m_b="0.6013805889356013" m_c="-0.6013805889356013" m_d="0.783734442235063" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.78008395363566" m_b="0.6067323211834912" m_c="-0.6067323211834912" m_d="0.78008395363566" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7764222444780043" m_b="0.6120819439443449" m_c="-0.6120819439443449" m_d="0.7764222444780043" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7727481650616543" m_b="0.617428993341543" m_c="-0.617428993341543" m_d="0.7727481650616543" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7690605134584071" m_b="0.6227729243593721" m_c="-0.6227729243593721" m_d="0.7690605134584071" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7653580402937247" m_b="0.628113111059247" m_c="-0.628113111059247" m_d="0.7653580402937247" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7616394536554084" m_b="0.6334488470808378" m_c="-0.6334488470808378" m_d="0.7616394536554084" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7579034241125325" m_b="0.6387793464283289" m_c="-0.6387793464283289" m_d="0.7579034241125325" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7541485898273421" m_b="0.6441037445410431" m_c="-0.6441037445410431" m_d="0.7541485898273421" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.750373561742591" m_b="0.6494210996466744" m_c="-0.6494210996466744" m_d="0.750373561742591" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7465769288266245" m_b="0.6547303943943683" m_c="-0.6547303943943683" m_d="0.7465769288266245" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7427572633583913" m_b="0.6600305377639138" m_c="-0.6600305377639138" m_d="0.7427572633583913" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7389131262345207" m_b="0.6653203672463227" m_c="-0.6653203672463227" m_d="0.7389131262345207" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7350430722806107" m_b="0.6705986512901108" m_c="-0.6705986512901108" m_d="0.7350430722806107" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.731145655548938" m_b="0.6758640920066448" m_c="-0.6758640920066448" m_d="0.731145655548938" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7272194345849315" m_b="0.6811153281269853" m_c="-0.6811153281269853" m_d="0.7272194345849315" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7232629776449453" m_b="0.6863509382017491" m_c="-0.6863509382017491" m_d="0.7232629776449453" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7192748678481032" m_b="0.6915694440346323" m_c="-0.6915694440346323" m_d="0.7192748678481032" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.715253708245309" m_b="0.6967693143393789" m_c="-0.6967693143393789" m_d="0.715253708245309" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7111981267888615" m_b="0.7019489686091617" m_c="-0.7019489686091617" m_d="0.7111981267888615" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7071067811865476" m_b="0.7071067811865476" m_c="-0.7071067811865476" m_d="0.7071067811865476" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.7029783636245419" m_b="0.712241085521481" m_c="-0.712241085521481" m_d="0.7029783636245419" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6988116053439812" m_b="0.7173501786039994" m_c="-0.7173501786039994" m_d="0.6988116053439812" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6946052810566395" m_b="0.7224323255577343" m_c="-0.7224323255577343" m_d="0.6946052810566395" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6903582131857587" m_b="0.7274857643796302" m_c="-0.7274857643796302" m_d="0.6903582131857587" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6860692759187571" m_b="0.7325087108107398" m_c="-0.7325087108107398" m_d="0.6860692759187571" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6817373990592386" m_b="0.737499363322433" m_c="-0.737499363322433" m_d="0.6817373990592386" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6773615716664848" m_b="0.7424559082018817" m_c="-0.7424559082018817" m_d="0.6773615716664848" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6729408454713937" m_b="0.7473765247202676" m_c="-0.7473765247202676" m_d="0.6729408454713937" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6684743380586495" m_b="0.7522593903668022" m_c="-0.7522593903668022" m_d="0.6684743380586495" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6639612358057694" m_b="0.75710268613133" m_c="-0.75710268613133" m_d="0.6639612358057694" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6594007965705464" m_b="0.7619046018180544" m_c="-0.7619046018180544" m_d="0.6594007965705464" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6547923521193242" m_b="0.76666334137272" m_c="-0.76666334137272" m_d="0.6547923521193242" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6501353102894659" m_b="0.7713771282054681" m_c="-0.7713771282054681" m_d="0.6501353102894659" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6454291568803314" m_b="0.7760442104915107" m_c="-0.7760442104915107" m_d="0.6454291568803314" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6406734572680439" m_b="0.7806628664317491" m_c="-0.7806628664317491" m_d="0.6406734572680439" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6358678577403029" m_b="0.7852314094555344" m_c="-0.7852314094555344" m_d="0.6358678577403029" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6310120865484924" m_b="0.7897481933478627" m_c="-0.7897481933478627" m_d="0.6310120865484924" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6261059546753232" m_b="0.7942116172834854" m_c="-0.7942116172834854" m_d="0.6261059546753232" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6211493563172417" m_b="0.7986201307506402" m_c="-0.7986201307506402" m_d="0.6211493563172417" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6161422690818401" m_b="0.8029722383474075" m_c="-0.8029722383474075" m_d="0.6161422690818401" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6110847539014775" m_b="0.8072665044340498" m_c="-0.8072665044340498" m_d="0.6110847539014775" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.6059769546653191" m_b="0.8115015576250989" m_c="-0.8115015576250989" m_d="0.6059769546653191" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.600819097572955" m_b="0.8156760951054276" m_c="-0.8156760951054276" m_d="0.600819097572955" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5956114902137224" m_b="0.8197888867550609" m_c="-0.8197888867550609" m_d="0.5956114902137224" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.59035452037679" m_b="0.8238387790680619" m_c="-0.8238387790680619" m_d="0.59035452037679" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5850486545979735" m_b="0.8278246988514518" m_c="-0.8278246988514518" m_d="0.5850486545979735" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5796944364501451" m_b="0.8317456566907996" m_c="-0.8317456566907996" m_d="0.5796944364501451" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5742924845849614" m_b="0.8356007501698497" m_c="-0.8356007501698497" m_d="0.5742924845849614" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.568843490534459" m_b="0.8393891668323145" m_c="-0.8393891668323145" m_d="0.568843490534459" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5633482162818767" m_b="0.8431101868747809" m_c="-0.8431101868747809" m_d="0.5633482162818767" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5578074916118119" m_b="0.8467631855605275" m_c="-0.8467631855605275" m_d="0.5578074916118119" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5522222112505529" m_b="0.8503476353449413" m_c="-0.8503476353449413" m_d="0.5522222112505529" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5465933318081013" m_b="0.8538631077041445" m_c="-0.8538631077041445" m_d="0.5465933318081013" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5409218685340457" m_b="0.8573092746594033" m_c="-0.8573092746594033" m_d="0.5409218685340457" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5352088919000342" m_b="0.8606859099908645" m_c="-0.8606859099908645" m_d="0.5352088919000342" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5294555240221405" m_b="0.8639928901351872" m_c="-0.8639928901351872" m_d="0.5294555240221405" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5236629349369201" m_b="0.8672301947626533" m_c="-0.8672301947626533" m_d="0.5236629349369201" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5178323387453886" m_b="0.8703979070303978" m_c="-0.8703979070303978" m_d="0.5178323387453886" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5119649896395572" m_b="0.8734962135094618" m_c="-0.8734962135094618" m_d="0.5119649896395572" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.5060621778264912" m_b="0.8765254037844387" m_c="-0.8765254037844387" m_d="0.5060621778264912" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.500125225365156" m_b="0.8794858697255717" m_c="-0.8794858697255717" m_d="0.500125225365156" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.4941554819315257" m_b="0.8823781044342436" m_c="-0.8823781044342436" m_d="0.4941554819315257" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.48815432052762264" m_b="0.8852027008638813" m_c="-0.8852027008638813" m_d="0.48815432052762264" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.4821231331502623" m_b="0.8879603501193855" m_c="-0.8879603501193855" m_d="0.4821231331502623" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.476063326435342" m_b="0.8906518394392615" m_c="-0.8906518394392615" m_d="0.476063326435342" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.46997631729351635" m_b="0.893278049865702" m_c="-0.893278049865702" m_d="0.46997631729351635" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.46386352855305135" m_b="0.8958399536089066" m_c="-0.8958399536089066" m_d="0.46386352855305135" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.457726384625536" m_b="0.8983386111129681" m_c="-0.8983386111129681" m_d="0.457726384625536" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.45156630720997126" m_b="0.9007751678316566" m_c="-0.9007751678316566" m_d="0.45156630720997126" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.44538471105053423" m_b="0.903150850723417" m_c="-0.903150850723417" m_d="0.44538471105053423" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.4391829997630415" m_b="0.905466964475855" m_c="-0.905466964475855" m_d="0.4391829997630415" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.43296256174481285" m_b="0.9077248874709055" m_c="-0.9077248874709055" m_d="0.43296256174481285" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.42672476618225513" m_b="0.9099260675027785" m_c="-0.9099260675027785" m_d="0.42672476618225513" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.4204709591700628" m_b="0.9120720172616069" m_c="-0.9120720172616069" m_d="0.4204709591700628" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.4142024599554497" m_b="0.9141643095965591" m_c="-0.9141643095965591" m_d="0.4142024599554497" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.4079205573203124" m_b="0.916204572572924" m_c="-0.916204572572924" m_d="0.4079205573203124" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.4016265061136487" m_b="0.9181944843384068" m_c="-0.9181944843384068" m_d="0.4016265061136487" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.3953215239459579" m_b="0.9201357678145479" m_c="-0.9201357678145479" m_d="0.3953215239459579" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.3890067880566836" m_b="0.9220301852297889" m_c="-0.9220301852297889" m_d="0.3890067880566836" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.38268343236508984" m_b="0.9238795325112867" m_c="-0.9238795325112867" m_d="0.38268343236508984" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.37635254471422835" m_b="0.925685633553085" m_c="-0.925685633553085" m_d="0.37635254471422835" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.3700151643169021" m_b="0.9274503343787038" m_c="-0.9274503343787038" m_d="0.3700151643169021" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.3636722794117483" m_b="0.929175497216613" m_c="-0.929175497216613" m_d="0.3636722794117483" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.3573248251367522" m_b="0.9308629945073782" m_c="-0.9308629945073782" m_d="0.3573248251367522" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.35097368162666953" m_b="0.9325147028615579" m_c="-0.9325147028615579" m_d="0.35097368162666953" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.34461967233997315" m_b="0.9341324969876288" m_c="-0.9341324969876288" m_d="0.34461967233997315" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.33826356262008206" m_b="0.9357182436093702" m_c="-0.9357182436093702" m_d="0.33826356262008206" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.331906058494725" m_b="0.9372737953922272" m_c="-0.9372737953922272" m_d="0.331906058494725" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.32554780571640807" m_b="0.9388009848981838" m_c="-0.9388009848981838" m_d="0.32554780571640807" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.31918938904603955" m_b="0.9403016185886398" m_c="-0.9403016185886398" m_d="0.31918938904603955" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.31283133178086303" m_b="0.9417774708946745" m_c="-0.9417774708946745" m_d="0.31283133178086303" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.30647409552692867" m_b="0.9432302783739043" m_c="-0.9432302783739043" m_d="0.30647409552692867" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.3001180802154314" m_b="0.9446617339729116" m_c="-0.9446617339729116" m_d="0.3001180802154314" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.2937636243613347" m_b="0.9460734814139145" m_c="-0.9460734814139145" m_d="0.2937636243613347" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.2874110055618058" m_b="0.9474671097239884" m_c="-0.9474671097239884" m_d="0.2874110055618058" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.2810604412311022" m_b="0.9488441479247325" m_c="-0.9488441479247325" m_d="0.2810604412311022" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.27471208956768045" m_b="0.9502060598997797" m_c="-0.9502060598997797" m_d="0.27471208956768045" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.26836605074845155" m_b="0.951554239457021" m_c="-0.951554239457021" m_d="0.26836605074845155" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.2620223683442679" m_b="0.9528900056018063" m_c="-0.9528900056018063" m_d="0.2620223683442679" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.25568103094993255" m_b="0.954214598036739" m_c="-0.954214598036739" m_d="0.25568103094993255" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.24934197402123426" m_b="0.9555291729029755" m_c="-0.9555291729029755" m_d="0.24934197402123426" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.2430050819107675" m_b="0.9568347987771827" m_c="-0.9568347987771827" m_d="0.2430050819107675" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.23667019009357673" m_b="0.9581324529375077" m_c="-0.9581324529375077" m_d="0.23667019009357673" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.23033708757298874" m_b="0.959423017911066" m_c="-0.959423017911066" m_d="0.23033708757298874" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.22400551945634367" m_b="0.9607072783145606" m_c="-0.9607072783145606" m_d="0.22400551945634367" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.2176751896897399" m_b="0.961985917998719" m_c="-0.961985917998719" m_d="0.2176751896897399" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.21134576394033833" m_b="0.9632595175062679" m_c="-0.9632595175062679" m_d="0.21134576394033833" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.20501687261426102" m_b="0.9645285518521617" m_c="-0.9645285518521617" m_d="0.20501687261426102" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.1986881139976328" m_b="0.9657933886337604" m_c="-0.9657933886337604" m_d="0.1986881139976328" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.19235905750790253" m_b="0.9670542864775852" m_c="-0.9670542864775852" m_d="0.19235905750790253" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.18602924704219637" m_b="0.9683113938282104" m_c="-0.9683113938282104" m_d="0.18602924704219637" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.1796982044091253" m_b="0.9695647480837453" m_c="-0.9695647480837453" m_d="0.1796982044091253" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.17336543283019842" m_b="0.9708142750812491" m_c="-0.9708142750812491" m_d="0.17336543283019842" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.16703042049676917" m_b="0.9720597889342892" m_c="-0.9720597889342892" m_d="0.16703042049676917" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.16069264416826498" m_b="0.9733009922237253" m_c="-0.9733009922237253" m_d="0.16069264416826498" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.15435157279733572" m_b="0.9745374765416532" m_c="-0.9745374765416532" m_d="0.15435157279733572" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.14800667116749736" m_b="0.9757687233873054" m_c="-0.9757687233873054" m_d="0.14800667116749736" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.14165740352882553" m_b="0.9769941054125669" m_c="-0.9769941054125669" m_d="0.14165740352882553" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.13530323721730678" m_b="0.9782128880136305" m_c="-0.9782128880136305" m_d="0.13530323721730678" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.1289436462435463" m_b="0.9794242312641926" m_c="-0.9794242312641926" m_d="0.1289436462435463" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.12257811483668654" m_b="0.9806271921844886" m_c="-0.9806271921844886" m_d="0.12257811483668654" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.11620614092958578" m_b="0.9818207273393669" m_c="-0.9818207273393669" m_d="0.11620614092958578" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.10982723957156851" m_b="0.9830036957575461" m_c="-0.9830036957575461" m_d="0.10982723957156851" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.103440946255359" m_b="0.9841748621631367" m_c="-0.9841748621631367" m_d="0.103440946255359" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.09704682014516712" m_b="0.9853329005095122" m_c="-0.9853329005095122" m_d="0.09704682014516712" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.09064444719329569" m_b="0.9864763978046173" m_c="-0.9864763978046173" m_d="0.09064444719329569" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.08423344313309367" m_b="0.9876038582158578" m_c="-0.9876038582158578" m_d="0.08423344313309367" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.07781345633656657" m_b="0.9887137074418051" m_c="-0.9887137074418051" m_d="0.07781345633656657" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.07138417052550057" m_b="0.9898042973370766" m_c="-0.9898042973370766" m_d="0.07138417052550057" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.06494530732553204" m_b="0.9908739107759332" m_c="-0.9908739107759332" m_d="0.06494530732553204" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.05849662865321358" m_b="0.9919207667393481" m_c="-0.9919207667393481" m_d="0.05849662865321358" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.05203793892678213" m_b="0.9929430256095799" m_c="-0.9929430256095799" m_d="0.05203793892678213" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.04556908709202332" m_b="0.9939387946556038" m_c="-0.9939387946556038" m_d="0.04556908709202332" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.039089968455350524" m_b="0.9949061336921249" m_c="-0.9949061336921249" m_d="0.039089968455350524" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.03260052631696029" m_b="0.9958430608943438" m_c="-0.9958430608943438" m_d="0.03260052631696029" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.026100753397709415" m_b="0.9967475587501209" m_c="-0.9967475587501209" m_d="0.026100753397709415" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.019590693054152453" m_b="0.9976175801307506" m_c="-0.9976175801307506" m_d="0.019590693054152453" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.013070440277006205" m_b="0.9984510544611583" m_c="-0.9984510544611583" m_d="0.013070440277006205" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="896" h="896">
+      <element name="domain" frame="0" layername="domain" z_index="0" m_a="1.0" m_b="0.0" m_c="-0.0" m_d="1.0" m_tx="0" m_ty="0" />
+      <element name="melody" frame="0" layername="melody" z_index="1" m_a="0.0065401424691329466" m_b="0.9992458939700152" m_c="-0.9992458939700152" m_d="0.0065401424691329466" m_tx="0" m_ty="0" />
     </frame>
   </anim>
   <anim name="tracer" root="klbq_kanami_fx" framerate="30">
@@ -209,95 +989,95 @@
     </frame>
   </anim>
   <anim name="domain_cast" root="klbq_kanami_fx" framerate="30">
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.15" m_b="0" m_c="0" m_d="0.15" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.07" m_b="0.0" m_c="-0.0" m_d="0.07" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.1793103448275862" m_b="0" m_c="0" m_d="0.1793103448275862" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.13301388234413616" m_b="0.002201810159737388" m_c="-0.002201810159737388" m_d="0.13301388234413616" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.20862068965517241" m_b="0" m_c="0" m_d="0.20862068965517241" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.193746350652828" m_b="0.006416016107409179" m_c="-0.006416016107409179" m_d="0.193746350652828" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.2379310344827586" m_b="0" m_c="0" m_d="0.2379310344827586" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.25215018055202504" m_b="0.0125308612308948" m_c="-0.0125308612308948" m_d="0.25215018055202504" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.2672413793103448" m_b="0" m_c="0" m_d="0.2672413793103448" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.308181831068161" m_b="0.02043362727173089" m_c="-0.02043362727173089" m_d="0.308181831068161" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.296551724137931" m_b="0" m_c="0" m_d="0.296551724137931" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.36180146244202216" m_b="0.030010735701802436" m_c="-0.030010735701802436" m_d="0.36180146244202216" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.3258620689655172" m_b="0" m_c="0" m_d="0.3258620689655172" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.41297295142965385" m_b="0.04114784940424499" m_c="-0.04114784940424499" m_d="0.41297295142965385" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.35517241379310344" m_b="0" m_c="0" m_d="0.35517241379310344" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.4616639040855428" m_b="0.0537299746004001" m_c="-0.0537299746004001" m_d="0.4616639040855428" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.38448275862068965" m_b="0" m_c="0" m_d="0.38448275862068965" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.5078456660246012" m_b="0.06764156296460035" m_c="-0.06764156296460035" m_d="0.5078456660246012" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.4137931034482758" m_b="0" m_c="0" m_d="0.4137931034482758" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.5514933301607643" m_b="0.08276661386852274" m_c="-0.08276661386852274" m_d="0.5514933301607643" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.443103448275862" m_b="0" m_c="0" m_d="0.443103448275862" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.5925857419212848" m_b="0.098988776696836" m_c="-0.098988776696836" m_d="0.5925857419212848" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.4724137931034482" m_b="0" m_c="0" m_d="0.4724137931034482" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.6311055019371025" m_b="0.11619145317588501" m_c="-0.11619145317588501" m_d="0.6311055019371025" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.5017241379310344" m_b="0" m_c="0" m_d="0.5017241379310344" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.6670389662109418" m_b="0.13425789965719798" m_c="-0.13425789965719798" m_d="0.6670389662109418" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.5310344827586206" m_b="0" m_c="0" m_d="0.5310344827586206" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.7003762437660718" m_b="0.1530713292976721" m_c="-0.1530713292976721" m_d="0.7003762437660718" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.5603448275862069" m_b="0" m_c="0" m_d="0.5603448275862069" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.7311111917799387" m_b="0.17251501407839107" m_c="-0.17251501407839107" m_d="0.7311111917799387" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.5896551724137931" m_b="0" m_c="0" m_d="0.5896551724137931" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.7592414082081651" m_b="0.19247238660415358" m_c="-0.19247238660415358" m_d="0.7592414082081651" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.6189655172413793" m_b="0" m_c="0" m_d="0.6189655172413793" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.7847682219056669" m_b="0.2128271416259406" m_c="-0.2128271416259406" m_d="0.7847682219056669" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.6482758620689655" m_b="0" m_c="0" m_d="0.6482758620689655" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8076966802529225" m_b="0.23346333722873158" m_c="-0.23346333722873158" m_d="0.8076966802529225" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.6775862068965517" m_b="0" m_c="0" m_d="0.6775862068965517" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8280355342966847" m_b="0.25426549562728257" m_c="-0.25426549562728257" m_d="0.8280355342966847" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.7068965517241379" m_b="0" m_c="0" m_d="0.7068965517241379" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8457972214156823" m_b="0.27511870351271117" m_c="-0.27511870351271117" m_d="0.8457972214156823" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.7362068965517241" m_b="0" m_c="0" m_d="0.7362068965517241" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8609978455231225" m_b="0.2959087118929957" m_c="-0.2959087118929957" m_d="0.8609978455231225" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.7655172413793103" m_b="0" m_c="0" m_d="0.7655172413793103" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8736571548190416" m_b="0.31652203537077567" m_c="-0.31652203537077567" m_d="0.8736571548190416" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.7948275862068965" m_b="0" m_c="0" m_d="0.7948275862068965" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8837985171067998" m_b="0.3368460508021589" m_c="-0.3368460508021589" m_d="0.8837985171067998" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.8241379310344829" m_b="0" m_c="0" m_d="0.8241379310344829" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8914488926892454" m_b="0.3567690952805727" m_c="-0.3567690952805727" m_d="0.8914488926892454" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.853448275862069" m_b="0" m_c="0" m_d="0.853448275862069" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8966388048613063" m_b="0.37618056339006495" m_c="-0.37618056339006495" m_d="0.8966388048613063" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.8827586206896552" m_b="0" m_c="0" m_d="0.8827586206896552" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.899402308016975" m_b="0.39497100367285015" m_c="-0.39497100367285015" m_d="0.899402308016975" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9120689655172414" m_b="0" m_c="0" m_d="0.9120689655172414" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8997769533898765" m_b="0.4130322142563094" m_c="-0.4130322142563094" m_d="0.8997769533898765" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9413793103448276" m_b="0" m_c="0" m_d="0.9413793103448276" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8978037524477961" m_b="0.43025733758509754" m_c="-0.43025733758509754" m_d="0.8978037524477961" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="0.9706896551724138" m_b="0" m_c="0" m_d="0.9706896551724138" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8935271379627394" m_b="0.4465409542044762" m_c="-0.4465409542044762" m_d="0.8935271379627394" m_tx="0" m_ty="0" />
     </frame>
-    <frame x="0" y="0" w="512" h="512">
-      <element name="domain" frame="0" layername="object" z_index="0" m_a="1.0" m_b="0" m_c="0" m_d="1.0" m_tx="0" m_ty="0" />
+    <frame x="0" y="0" w="896" h="896">
+      <element name="downbeat" frame="0" layername="downbeat" z_index="0" m_a="0.8869949227792842" m_b="0.46177917554148284" m_c="-0.46177917554148284" m_d="0.8869949227792842" m_tx="0" m_ty="0" />
     </frame>
   </anim>
   <anim name="revive" root="klbq_kanami_fx" framerate="30">

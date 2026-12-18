@@ -18,6 +18,43 @@ def active_registration():
  return json.loads(registration_path().read_text(encoding='utf8'))
 
 class Assets(unittest.TestCase):
+ def test_finale_rounds_have_distinct_compiled_frames(self):
+  groups={'heart':('heart',[8,11,18]),'shot':('fate',[8,11,18]),
+          'doom':('doom',[8,11,18]),'finish':('doom',[72])}
+  for group,(style,lengths) in groups.items():
+   bank='klbq_finale_'+group+'_fx'
+   with zipfile.ZipFile(ROOT/'mods/klbq_kanami/anim'/(bank+'.zip')) as archive:
+    self.assertIsNone(archive.testzip())
+    build=read_build(archive.read('build.bin'))
+    clips={a['name']:a for a in read_anim(archive.read('anim.bin'))}
+    self.assertEqual(build['name'],bank)
+    self.assertEqual(build['atlases'],['atlas-0.tex'])
+    self.assertEqual(archive.read('atlas-0.tex')[:4],b'KTEX')
+    frames={(s['name'],f['frame']):f for s in build['symbols'] for f in s['frames']}
+    parts=['finish'] if group=='finish' else ['flash','trail','burst']
+    self.assertEqual(set(clips),{style+'_'+p for p in parts})
+    for part,count in zip(parts,lengths):
+     name=style+'_'+part
+     clip=clips[name]
+     self.assertEqual((clip['root'],clip['fps'],len(clip['frames'])),(bank,30,count))
+     for i,frame in enumerate(clip['frames']):
+      elt=frame['elements'][0]
+      key=(name,i)
+      self.assertEqual((elt['symbol'],elt['frame']),key)
+      self.assertAlmostEqual(frames[key]['w']*elt['a'],frame['box'][2],places=3)
+      self.assertAlmostEqual(frames[key]['h']*elt['d'],frame['box'][3],places=3)
+
+ def test_pendant_inventory_region_matches_native_slot(self):
+  import struct
+  from xml.etree import ElementTree as ET
+  path=ROOT/'mods/klbq_kanami/images/klbq_thermal_amulet.xml'
+  tex=path.with_suffix('.tex').read_bytes()
+  self.assertEqual(tex[:4],b'KTEX')
+  width,height=struct.unpack_from('<HH',tex,8)
+  icon=ET.parse(path).find("./Elements/Element[@name='klbq_thermal_amulet.tex']")
+  for axis,extent in [('u',width),('v',height)]:
+   self.assertAlmostEqual((float(icon.get(axis+'2'))-float(icon.get(axis+'1')))*extent,63)
+
  def test_defense_builds_have_placement_states_and_inventory_art(self):
   from xml.etree import ElementTree as ET
   mod=ROOT/'mods/klbq_kanami'

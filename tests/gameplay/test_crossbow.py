@@ -149,6 +149,7 @@ class Crossbow(unittest.TestCase):
             IsEnabled=function() return true end,IsOverrideAttack=function() return false end,
             CanLocomote=function() return true end,GetCombatTarget=function() return combat.target end}, {__index=PlayerController})
           player.components.playercontroller=pc
+          player.components.playeractionpicker={IsBlockingAllActions=function() return false end}
           player.GetBufferedAction=function(s) return s.bufferedaction end
           player.ClearBufferedAction=function(s) s.bufferedaction=nil end
           player.PerformBufferedAction=function(s) local a=s.bufferedaction;s.bufferedaction=nil;if a then return a.action.fn(a) end end

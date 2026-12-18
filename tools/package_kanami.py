@@ -29,7 +29,7 @@ assert any(n=='modinfo.lua' for _,n in runtime) and any(n=='modmain.lua' for _,n
 manifest={'version':VERSION,'runtime_files':{n:digest(p) for p,n in runtime},'packages':[]}
 manifest['packages'].append(archive(OUT/f'klbq_kanami-{VERSION}-dst.zip',runtime))
 engineering=[(p,'mods/klbq_kanami/'+n) for p,n in runtime]
-own_tools={'build_kanami_assets.py','deploy_kanami.ps1','inspect_dst_assets.py',
+own_tools={'build_kanami_assets.py','kanami_score_fx.py','kanami_shot_fx.py','deploy_kanami.ps1','inspect_dst_assets.py',
            'kanami_client_qa.py','prepare_kanami_client.py','package_kanami.py','render_kanami_rig.py',
            'run_kanami_engine.py','run_kanami_void.py','qa_imprint_visual.py',
            'build_kanami_body_v2.py','promote_kanami_body_v2.py','audit_kanami_body.py',

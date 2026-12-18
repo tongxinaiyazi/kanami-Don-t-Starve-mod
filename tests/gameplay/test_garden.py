@@ -66,6 +66,7 @@ class Garden(unittest.TestCase):
             local e={prefab=name,components={},tags={},events={},valid=true,x=0,z=0}
             e.IsValid=function(s) return s.valid end
             e.IsAsleep=function() return false end
+            e.AddOrRemoveTag=function(s,t,on) s.tags[t]=on or nil end
             e.AddTag=function(s,t) s.tags[t]=true end
             e.RemoveTag=function(s,t) s.tags[t]=nil end
             e.HasTag=function(s,t) return s.tags[t] or false end

@@ -1,7 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Build name="klbq_kanami_fx">
   <Symbol name="domain">
-    <Frame framenum="0" duration="1" x="0" y="0" w="512" h="512" image="domain_0" />
+    <Frame framenum="0" duration="1" x="0" y="0" w="896" h="896" image="domain_0" />
+  </Symbol>
+  <Symbol name="melody">
+    <Frame framenum="0" duration="1" x="0" y="0" w="896" h="896" image="melody_0" />
+  </Symbol>
+  <Symbol name="downbeat">
+    <Frame framenum="0" duration="1" x="0" y="0" w="896" h="896" image="downbeat_0" />
   </Symbol>
   <Symbol name="tracer">
     <Frame framenum="0" duration="1" x="0" y="0" w="512" h="512" image="tracer_0" />

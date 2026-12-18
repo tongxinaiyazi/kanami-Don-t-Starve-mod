@@ -340,6 +340,22 @@ def simple_animation(bank,symbol,name='idle',frames=1,size=(120,120),transform=N
         fs.append(dict(box=(0,0,*size),events=[],elements=[e]))
     return dict(name=name,root=bank,facing=255,fps=30,frames=fs)
 
+def make_pendant_icon(source):
+    # ItemTile renders the atlas region at its native size.
+    name = 'klbq_thermal_amulet'
+    atlas(fit(source, (64, 64), 6), MOD/'images'/name, {name+'.tex': (0, 0, 64, 64)})
+
+
+def make_thermal_amulet():
+    name = 'klbq_thermal_amulet'
+    source = image('thermal-amulet.png')
+    make_pendant_icon(source)
+    size = (88, 104)
+    build = ET.Element('Build', name=name)
+    key, value = add_frame(build, name, 0, fit(source, size), (0, -size[1]/2, *size))
+    compile_build(name, build, {key: value}, anim_xml([simple_animation(name, name, size=size)]))
+
+
 def make_items():
     rifle=image('rifle.png')
     for name,file,size in [('klbq_finale','rifle.png',(240,80)),('klbq_ammo_heart','ammo-heart.png',(64,112)),
@@ -460,19 +476,12 @@ def make_paper():
 
 def make_fx():
     build=ET.Element('Build',name='klbq_kanami_fx');images={}
-    for symbol in ('domain','tracer','revive','sweep'):
+    from kanami_score_fx import score_layers, score_animation
+    for symbol,im in score_layers().items():
+        key,value=add_frame(build,symbol,0,im);images[key]=value
+    for symbol in ('tracer','revive','sweep'):
         im=Image.new('RGBA',(512,512));d=ImageDraw.Draw(im)
-        if symbol=='domain':
-            # A normal-view field has a clear boundary, not a full-screen tint.
-            # The principal ring's radius (236px) matches gameplay's 12 units.
-            for inset,alpha,width in [(17,55,8),(20,220,3),(27,95,2)]:
-                d.ellipse((inset,inset,512-inset,512-inset),outline=(226,114,228,alpha),width=width)
-            d.line((252,264,252,232,274,227,274,254),fill=(255,192,236,185),width=3)
-            d.ellipse((245,261,254,268),fill=(255,192,236,185));d.ellipse((267,251,276,258),fill=(255,192,236,185))
-            for i in range(16):
-                t=i*math.tau/16;x=256+219*math.cos(t);y=256+219*math.sin(t)
-                d.polygon([(x,y-7),(x+5,y),(x,y+7),(x-5,y)],fill=(250,183,227,150))
-        elif symbol=='tracer':
+        if symbol=='tracer':
             d.line((20,256,490,256),fill=(255,174,211,200),width=8)
             d.line((20,256,490,256),fill=(255,248,255,255),width=2)
         elif symbol=='sweep':
@@ -487,9 +496,9 @@ def make_fx():
                 t=i*math.tau/8;x=256+160*math.cos(t);y=256+160*math.sin(t)
                 d.polygon([(x,y-24),(x+8,y),(x,y+24),(x-8,y)],fill=(255,212,247,210))
         key,value=add_frame(build,symbol,0,im);images[key]=value
-    anims=[simple_animation('klbq_kanami_fx','domain','domain',60,(512,512),lambda i,n:dict(a=1+.01*math.sin(i/n*math.tau),d=1+.01*math.sin(i/n*math.tau))),
+    anims=[score_animation('domain'),
         simple_animation('klbq_kanami_fx','tracer','tracer',8,(512,512)),
-        simple_animation('klbq_kanami_fx','domain','domain_cast',30,(512,512),lambda i,n:dict(a=.15+.85*i/(n-1),d=.15+.85*i/(n-1))),
+        score_animation('domain_cast'),
         simple_animation('klbq_kanami_fx','revive','revive',30,(512,512),lambda i,n:dict(a=.4+i/n,d=.4+i/n)),
         simple_animation('klbq_kanami_fx','sweep','sweep',15,(512,512),lambda i,n:dict(a=math.cos(i/n*math.tau),b=math.sin(i/n*math.tau),c=-math.sin(i/n*math.tau),d=math.cos(i/n*math.tau)))]
     compile_build('klbq_kanami_fx',build,images,anim_xml(anims))
@@ -599,7 +608,7 @@ def make_spriter(build,images,anims,*,output=None,by_symbol=False):
     xml_save(root,out/'klbq_kanami.scml')
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--only',choices=['character','paper','actions','items','imprint','ghost','fx','ui','all'],default='all')
+    p=argparse.ArgumentParser();p.add_argument('--only',choices=['character','paper','actions','items','pendant','imprint','ghost','fx','shots','ui','all'],default='all')
     p.add_argument('--body-v2',action='store_true',help='Build and promote the registered v2 body into source; no game deployment')
     args=p.parse_args()
     marker=ART/'body-pipeline.json'
@@ -616,9 +625,14 @@ def main():
     if not template and args.only in ('paper','all'):make_paper()
     if not (v2 or template) and args.only in ('actions','all'):anims=make_actions()
     if args.only in ('items','all'):make_items()
+    if args.only in ('pendant','items','all'):make_thermal_amulet()
     if args.only in ('imprint','items','all'):make_imprint()
     if not template and args.only in ('ghost','all'):make_ghost()
     if args.only in ('fx','all'):make_fx()
+    if args.only in ('shots','fx','all'):
+        import sys
+        from kanami_shot_fx import build_fx
+        build_fx(sys.modules[__name__])
     if args.only in ('ui','all'):make_ui(character_portraits=not template)
     if template and args.only in ('character','actions','paper','ghost','ui','all'):
         import sys

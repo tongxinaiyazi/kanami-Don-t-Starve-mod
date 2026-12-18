@@ -78,6 +78,9 @@ function RunKanamiCaveRifleChecks(p,check,done)
     end
     world:DoTaskInTime(3.2,function()
         check("native remote Ctrl-click acquires Finale target",function()
+            -- Keep cave hazards and surviving mobs from interrupting the shot tests.
+            p.components.health:SetInvincible(true)
+            p:AddTag("notarget")
             p.Physics:Teleport(sx,0,sz)
             if not p.components.playercontroller then p:AddComponent("playercontroller") end
             if not p.components.playeractionpicker then p:AddComponent("playeractionpicker") end
@@ -92,7 +95,7 @@ function RunKanamiCaveRifleChecks(p,check,done)
             ammo.components.stackable:SetStackSize(8)
             assert(gun.components.container:GiveItem(ammo,1))
             target=assert(G.SpawnPrefab("hound"))
-            target.Physics:Teleport(sx,0,sz)
+            target.Physics:Teleport(sx-3*G.math.cos(angle*G.DEGREES),0,sz+3*G.math.sin(angle*G.DEGREES))
             target:StopBrain("klbq_cave_rifle_test")
             target.components.locomotor:Stop()
             target.components.health:SetMaxHealth(10000);target.components.health:SetPercent(1)
@@ -103,6 +106,27 @@ function RunKanamiCaveRifleChecks(p,check,done)
             assert(ammo.components.stackable:StackSize()==7)
         end)
     end)
+    local function CheckShot(style)
+        local found={}
+        local parts={"flash","trail","burst"}
+        if style=="doom" then parts[4]="finish" end
+        for _,fx in ipairs(G.TheSim:FindEntities(sx,0,sz,6,{"FX"})) do
+            for _,part in ipairs(parts) do
+                local clip=style.."_"..part
+                if fx.prefab=="klbq_finale_"..clip.."_fx" then
+                    assert(fx.Network and fx.AnimState:IsCurrentAnimation(clip) and not fx.persists,clip)
+                    local group=part=="finish" and "finish" or style=="fate" and "shot" or style
+                    assert(fx.AnimState:GetBuild()=="klbq_finale_"..group.."_fx",clip.." wrong build")
+                    assert(not found[part],"duplicate "..part)
+                    found[part]=true
+                end
+            end
+        end
+        for _,part in ipairs(parts) do assert(found[part],"missing "..part) end
+    end
+    world:DoTaskInTime(3.3,function()
+        check("remote Finale shot spawns three live animated network entities",function() CheckShot("heart") end)
+    end)
     world:DoTaskInTime(5.1,function()
         check("automatic fire spends one at existing cooldown and releases on phase change",function()
             local ammo=assert(gun.components.container:GetItemInSlot(1))
@@ -110,7 +134,8 @@ function RunKanamiCaveRifleChecks(p,check,done)
                 ..", lock: "..G.tostring(p._klbq_rifle_lock~=nil)..", state: "..p.sg.currentstate.name)
             target:PushEvent("phasetransition")
             assert(p._klbq_rifle_lock==nil)
-            second=assert(G.SpawnPrefab("hound"));second.Physics:Teleport(sx,0,sz)
+            second=assert(G.SpawnPrefab("hound"))
+            second.Physics:Teleport(sx-2*math.cos(angle*G.DEGREES),0,sz+2*math.sin(angle*G.DEGREES))
             second:StopBrain("klbq_cave_rifle_test");second.components.locomotor:Stop()
             -- The test clicks again outside a firing animation while still
             -- on cooldown; switching targets must not spend a round early.
@@ -122,6 +147,40 @@ function RunKanamiCaveRifleChecks(p,check,done)
         check("holstering Finale drops the target",function()
             assert(inv:Unequip(G.EQUIPSLOTS.HANDS,nil,true)==gun)
             assert(p._klbq_rifle_lock==nil)
+        end)
+    end)
+    local function CheckRound(style)
+        if inv:GetEquippedItem(G.EQUIPSLOTS.HANDS)~=gun then assert(inv:Equip(gun)) end
+        local chamber=gun.components.container
+        local old=chamber:RemoveItemBySlot(1)
+        if old then old:Remove() end
+        assert(chamber:GiveItem(G.SpawnPrefab("klbq_ammo_"..style),1))
+        target.Physics:Teleport(sx-3*math.cos(angle*G.DEGREES),0,sz+3*math.sin(angle*G.DEGREES))
+        assert(c:Shoot(target),style.." shot failed, state="..p.sg.currentstate.name..", HP="..G.tostring(p.components.health.currenthealth))
+        CheckShot(style)
+    end
+    world:DoTaskInTime(6.7,function()
+        check("Fate round plays the full network effect",function() CheckRound("fate") end)
+    end)
+    world:DoTaskInTime(8.5,function()
+        check("Doom round retains the impact location after execution",function() CheckRound("doom") end)
+    end)
+    world:DoTaskInTime(10.1,function()
+        check("only Doom still shows its finisher after 1.6 seconds",function()
+            local found=false
+            for _,fx in ipairs(G.TheSim:FindEntities(sx,0,sz,6,{"FX"})) do
+                if fx.prefab=="klbq_finale_doom_finish_fx" then
+                    found=fx.AnimState:IsCurrentAnimation("doom_finish")
+                end
+            end
+            assert(found)
+        end)
+    end)
+    world:DoTaskInTime(11.7,function()
+        check("Finale effects expire",function()
+            for _,fx in ipairs(G.TheSim:FindEntities(sx,0,sz,6,{"FX"})) do
+                assert(not (fx.prefab and fx.prefab:match("^klbq_finale_.*_fx$")),fx.prefab)
+            end
         end)
         if target and target:IsValid() then target:Remove() end
         if second and second:IsValid() then second:Remove() end

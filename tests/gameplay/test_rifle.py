@@ -76,6 +76,87 @@ class Rifle(unittest.TestCase):
           TheNet.GetPVPEnabled=function()return false end
         ''')
 
+    def test_finale_fx_for_all_rounds_host_client_and_dedicated(self):
+        self.lua.execute("""
+          created={}
+          function noop() end
+          factories={}
+          Asset=noop; Prefab=function(name,fn) factories[name]=fn;return fn end
+          ANIM_ORIENTATION={OnGround=1}
+          function CreateEntity()
+            local e={GUID=#created+1,events={},AddTag=noop,Remove=noop}
+            e.entity=setmetatable({AddNetwork=function()e.network=true end},{__index=function()return noop end})
+            e.Transform={GetWorldPosition=function()return e.x,e.y,e.z end,
+              SetPosition=function(_,x,y,z)e.x=x;e.y=y;e.z=z end}
+            e.AnimState=setmetatable({PlayAnimation=function(_,a)e.anim=a end,
+              SetBank=function(_,b)e.bank=b end,SetBuild=function(_,b)e.build=b end,
+              SetFinalOffset=function(_,d)e.depth=d end,
+              SetScale=function(_,scale,width)e.scale=scale;e.width=width end},{__index=function()return noop end})
+            e.ForceFacePoint=function(_,x,y,z)e.tx=x;e.tz=z end
+            e.ListenForEvent=inst.ListenForEvent
+            e.DoTaskInTime=function(s,t,fn)s.timeout=t end
+            table.insert(created,e)
+            return e
+          end
+          TheNet.IsDedicated=function()return dedicated end
+          SpawnPrefab=function(n)return assert(factories[n],n)()end
+          playerpostinit(inst)
+        """)
+        path = ROOT / 'mods/klbq_kanami/scripts/prefabs/klbq_finale_shot_fx.lua'
+        self.lua.execute(path.read_text(encoding='utf8'))
+        self.lua.execute("""
+          count=0; assert(not shoot() and #created==0)
+          count=3
+          inst.components.health.maxhealth=5000; inst.components.health.currenthealth=5000
+          target.components.health.maxhealth=5000; target.components.health.currenthealth=5000
+          target.Transform.GetWorldPosition=function()return -3,0,4 end
+          for i,style in ipairs({'heart','fate','doom'}) do
+            now=2*i; created={}; ammo.prefab='klbq_ammo_'..style
+            if style=='doom' then target.events.death=function() target.Transform=nil end end
+            local expected=style=='doom' and 4 or 3
+            assert(shoot() and spent==i and #created==expected)
+            if expected==4 then assert(created[4].anim=='doom_finish' and created[4].x==-3 and created[4].z==4) end
+            for j,part in ipairs({'flash','trail','burst'}) do
+              local sprite=created[j]
+              assert(sprite.anim==style..'_'..part and sprite.events.animover==sprite.Remove)
+              assert(sprite.network and sprite.timeout==3 and not sprite.persists)
+            end
+            assert(math.abs(created[2].scale*6-3.85)<.001)
+            assert(created[2].width==1)
+            assert(created[2].tx==-3 and created[2].tz==4)
+            assert(created[3].x==-3 and created[3].z==4)
+            assert(not shoot() and #created==expected)
+          end
+          created={}; now=10; count=1; ammo.prefab='klbq_ammo_heart'
+          inst.components.health.currenthealth=1000; target.components.health.currenthealth=10
+          target.Transform={GetWorldPosition=function()return 2,0,1 end}
+          assert(shoot() and #created==3 and created[3].anim=='heart_burst')
+          created={}; now=12; count=1; ammo.prefab='klbq_ammo_doom'
+          inst.components.health.currenthealth=1000; target.components.health.currenthealth=500
+          target.components.health.minhealth=1
+          target.Transform={GetWorldPosition=function()return 2,0,1 end}
+          assert(shoot() and target.components.health.currenthealth==1 and #created==3)
+          dedicated=true; created={}
+          local shot={ammo='klbq_ammo_fate',x=1,y=0,z=3,tx=1.02,tz=3}
+          require('klbq_kanami/rifle').PlayShot(shot)
+          assert(#created==2 and created[1].anim=='fate_flash' and created[2].anim=='fate_burst')
+          TheWorld.ismastersim=false; dedicated=false
+          require('klbq_kanami/rifle').PlayShot(shot)
+          assert(#created==2)
+          -- First replication alone must start playback, even without dirty events.
+          for _,style in ipairs({'heart','fate','doom'}) do
+            for _,part in ipairs({'flash','trail','burst'}) do
+              local clip=style..'_'..part
+              local remote=SpawnPrefab('klbq_finale_'..clip..'_fx')
+              assert(remote.anim==clip and remote.network and not remote.timeout)
+              local group=style=='fate' and 'shot' or style
+              assert(remote.bank=='klbq_finale_'..group..'_fx' and remote.build==remote.bank and remote.depth==3)
+            end
+          end
+          local finish=SpawnPrefab('klbq_finale_doom_finish_fx')
+          assert(finish.bank=='klbq_finale_finish_fx' and finish.bank==finish.build and finish.depth>3)
+        """)
+
     def test_lock_pauses_without_ammo_or_when_busy_and_releases_when_holstered(self):
         self.lua.execute('''
           inst.components.health:SetVal(10000)

@@ -45,6 +45,7 @@ class SingularityBag(unittest.TestCase):
             EQUIPSLOTS={BODY='body'}
             SEASONS={WINTER='winter',SUMMER='summer'}
             MAXUINT=4294967295
+            GetLocalTemperature=function() return TheWorld.state.temperature end
             TheWorld={ismastersim=true,state={temperature=20,isacidraining=false}}
             TheWorld.HasTag=function() return false end
             TheSim={ReskinEntity=function() end}
@@ -153,7 +154,7 @@ class SingularityBag(unittest.TestCase):
         self.native = native
         # Extract the installed constants used by the eyebrella, not copied values.
         seg_time = re.search(r"local seg_time\s*=\s*([^\r\n]+)", native["tuning"]).group(1)
-        for key in ("WATERPROOFNESS_ABSOLUTE", "INSULATION_LARGE", "STACK_SIZE_MEDITEM"):
+        for key in ("WATERPROOFNESS_ABSOLUTE", "INSULATION_LARGE", "STACK_SIZE_MEDITEM", "PERISH_FRIDGE_MULT"):
             value = re.search(r"\b" + key + r"\s*=\s*([^,\r\n]+)", native["tuning"]).group(1)
             self.lua.execute("local seg_time=" + seg_time + ";TUNING." + key + "=" + value)
         self.lua.execute("bagprefab=(function() " + PREFAB.read_text(encoding="utf-8-sig") + " end)()")

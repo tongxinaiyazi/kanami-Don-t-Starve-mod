@@ -19,6 +19,37 @@ local function EquippedRifle(inst)
     return rifle and rifle.prefab=="klbq_finale" and rifle or nil
 end
 
+local styles = {klbq_ammo_heart="heart",klbq_ammo_fate="fate",klbq_ammo_doom="doom"}
+
+function M.PlayShot(data)
+    local style = styles[data.ammo]
+    if not TheWorld.ismastersim or not style then return end
+    local dx,dz = data.tx-data.x,data.tz-data.z
+    local distance = math.sqrt(dx*dx+dz*dz)
+    local offset = math.min(1.15,distance*.4)
+    local fraction = distance > 0 and offset/distance or 0
+    local mx,mz = data.x+dx*fraction,data.z+dz*fraction
+    local y = data.y+.9
+    local function Spawn(part,x,z)
+        local fx = SpawnPrefab("klbq_finale_"..style.."_"..part.."_fx")
+        if fx then fx.Transform:SetPosition(x,y,z) end
+        return fx
+    end
+    Spawn("flash",mx,mz)
+    if distance-offset > .1 then
+        local trail = Spawn("trail",(mx+data.tx)/2,(mz+data.tz)/2)
+        if trail then
+            trail:ForceFacePoint(data.tx,y,data.tz)
+            -- The authored 900 px trail spans six world units at unit scale.
+            trail.AnimState:SetScale((distance-offset)/6,1)
+        end
+    end
+    Spawn("burst",data.tx,data.tz)
+    if data.finisher and style=="doom" then
+        Spawn("finish",data.tx,data.tz)
+    end
+end
+
 function M.Shoot(inst,target)
     if not TheWorld.ismastersim then return false end
     local health=inst.components.health
@@ -34,11 +65,14 @@ function M.Shoot(inst,target)
     local ammo=container and container:GetItemInSlot(1)
     if not ammo or not ammo:HasTag("klbq_ammo") then return false end
     local name=ammo.prefab
-    if name~="klbq_ammo_heart" and name~="klbq_ammo_fate" and name~="klbq_ammo_doom" then return false end
+    if not styles[name] then return false end
     if name=="klbq_ammo_doom" then
         -- Execute only the selected visible phase, retaining the world's PvP rule.
         if target:HasTag("player") and not TheNet:GetPVPEnabled() then return false end
     elseif not inst.components.combat:CanTarget(target) then return false end
+    -- Preserve both endpoints even if execution removes the target or the shooter dies.
+    local x,y,z=inst.Transform:GetWorldPosition()
+    local tx,ty,tz=target.Transform:GetWorldPosition()
     local snapshot=Damage.Snapshot(inst,target,rifle)
     -- A player owns the deadline: swapping rifles cannot reset the 1.5s interval.
     inst._klbq_nextshot=now+Rules.SHOT_COOLDOWN
@@ -64,6 +98,8 @@ function M.Shoot(inst,target)
         end
     end
     if kanami then kanami:WithEchoWindow(Hit,snapshot) else Hit() end
+    -- Min-health phase transitions can leave the selected form alive.
+    local finisher = name=="klbq_ammo_doom" and before>0 and targethealth:IsDead()
     if not kanami then
         if name=="klbq_ammo_doom" then
             -- Native death events/stategraph own drops, ghosts and resurrection.
@@ -80,8 +116,8 @@ function M.Shoot(inst,target)
         inst._klbq_hittarget:set(target);inst._klbq_hitdamage:set(actual)
         inst._klbq_hitseq:set((inst._klbq_hitseq:value()+1)%256)
     end
-    inst:ForceFacePoint(target.Transform:GetWorldPosition())
-    inst:PushEvent("klbq_shot",{target=target,damage=actual})
+    inst:ForceFacePoint(tx,ty,tz)
+    inst:PushEvent("klbq_shot",{target=target,damage=actual,ammo=name,finisher=finisher,x=x,y=y,z=z,tx=tx,tz=tz})
     if kanami then kanami:Sync() end
     return true
 end

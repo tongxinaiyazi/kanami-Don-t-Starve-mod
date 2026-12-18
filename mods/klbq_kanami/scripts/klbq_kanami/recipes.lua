@@ -54,6 +54,9 @@ function M.Install(env)
     Recipe("klbq_bulletproof_window",{Ingredient("redgem",4),Ingredient("yellowgem",2),Ingredient("thulecite",4),
         Ingredient("cutstone",3),Resource("base_string",8)},TECH.SCIENCE_TWO,1,
         {"CHARACTER","STRUCTURES"},{atlas=defense_atlas,placer="klbq_bulletproof_window_placer"})
+    Recipe("klbq_thermal_amulet",{Ingredient("heatrock",1),Ingredient("redgem",1),Ingredient("bluegem",1),
+        Ingredient("goldnugget",4),Resource("base_string",4)},TECH.SCIENCE_TWO,1,
+        {"CHARACTER","WINTER","SUMMER"},{atlas="images/klbq_thermal_amulet.xml"})
     Recipe("klbq_string_armor",{Ingredient("bluegem",3),Ingredient("purplegem",1),Ingredient("thulecite",2),
         Ingredient("silk",4),Resource("base_string",4)},TECH.SCIENCE_TWO,1,
         {"CHARACTER","ARMOUR"},{atlas=defense_atlas})

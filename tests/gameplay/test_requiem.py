@@ -68,6 +68,7 @@ class Requiem(unittest.TestCase):
               GetActionPoint=function(s) return s.pos end}
           end
           picker={inst=player,containers={},GetRightClickActions=function() return originalactions or {} end}
+          picker.IsBlockingAllActions=function() return false end
           player.components.playeractionpicker=picker
         """)
         self.lua.execute("requiem=(function() " + MODULE.read_text(encoding="utf-8-sig") + " end)();requiem.Install(env)")

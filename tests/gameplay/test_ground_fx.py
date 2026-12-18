@@ -36,5 +36,5 @@ class GroundFx(unittest.TestCase):
      self.assertAlmostEqual(inst.animscale[1],1.5*radius/4)
      self.assertAlmostEqual(inst.animscale[2],1.5*radius/4)
      self.assertEqual(len(inst.plays),1,'Do not queue an obsolete animation before changing banks')
-     self.assertEqual(inst.plays[1].bank,'reticuleaoe')
-     self.assertEqual(inst.plays[1].anim,'idle')
+     self.assertEqual(inst.plays[1].bank,'reticuleaoe' if radius==4.5 else 'klbq_kanami_fx')
+     self.assertEqual(inst.plays[1].anim, 'idle' if radius==4.5 else ('domain' if prefab==prefabs[0] else 'domain_cast'))

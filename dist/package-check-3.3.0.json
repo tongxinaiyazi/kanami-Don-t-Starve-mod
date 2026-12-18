@@ -1,0 +1,57 @@
+{
+  "version": "3.3.0",
+  "date": "2026-12-18",
+  "baseline_version": "3.2.0",
+  "baseline_workshop_item": "3827702076",
+  "baseline_git_commit": "89a9506eb4abb7df842b024c29ea77e112e1aafe",
+  "packaged_git_tree": "e96935ae945a1460c32fa0e0384c03d61a247261",
+  "runtime_files": 145,
+  "runtime_changed": [
+    "README.md",
+    "anim/klbq_finale_doom_fx.zip",
+    "anim/klbq_finale_finish_fx.zip",
+    "anim/klbq_finale_heart_fx.zip",
+    "anim/klbq_finale_shot_fx.zip",
+    "anim/klbq_kanami_fx.zip",
+    "anim/klbq_thermal_amulet.zip",
+    "images/klbq_thermal_amulet.tex",
+    "images/klbq_thermal_amulet.xml",
+    "modinfo.lua",
+    "modmain.lua",
+    "scripts/klbq_kanami/domain.lua",
+    "scripts/klbq_kanami/recipes.lua",
+    "scripts/klbq_kanami/rifle.lua",
+    "scripts/klbq_kanami/string_armor.lua",
+    "scripts/prefabs/klbq_finale.lua",
+    "scripts/prefabs/klbq_finale_shot_fx.lua",
+    "scripts/prefabs/klbq_kanami_fx.lua",
+    "scripts/prefabs/klbq_thermal_amulet.lua"
+  ],
+  "runtime_source_install_upload_zip_match": true,
+  "engineering_all_entries_match_snapshot": true,
+  "local_workshop_modinfo_and_manifest_unchanged": true,
+  "packages": [
+    {
+      "file": "klbq_kanami-3.3.0-dst.zip",
+      "bytes": 7215176,
+      "sha256": "273c8ca17f276e64af1b38774b5bbe8146beaeb9b085f1c6998a0692f6df7606",
+      "entries": 145
+    },
+    {
+      "file": "klbq_kanami-3.3.0-source-art.zip",
+      "bytes": 171658802,
+      "sha256": "f5c20b366012994520be440dd296d5dab13601406e1fc5aa156ce4e60aeba85a",
+      "entries": 2124
+    }
+  ],
+  "publish_directory": "D:\\SOFTWARE\\DSTWorkshop\\klbq_kanami",
+  "local_development_install": "E:\\steam\\steamapps\\common\\Don't Starve Together\\mods\\klbq_kanami",
+  "workshop_uploaded_for_release": false,
+  "graphical_client_tested": false,
+  "fresh_tests": {
+    "gameplay": 588,
+    "lua_51_files": 72,
+    "isolated_cave_rifle_equipment": 12,
+    "isolated_cave_server_exit_code": 0
+  }
+}

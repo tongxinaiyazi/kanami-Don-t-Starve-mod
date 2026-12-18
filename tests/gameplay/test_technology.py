@@ -40,6 +40,7 @@ class Technology(unittest.TestCase):
             s.PushEvent=function(s,n,d)if s.events[n]then s.events[n](s,d)end end
             s.IsValid=function(s)return not s.removed end;s.IsInLimbo=function(s)return s:HasTag('INLIMBO')end
             s.GetPosition=function(s)return {x=s.x,y=0,z=s.z}end
+            s.Transform={GetWorldPosition=function()return s.x,0,s.z end}
             s.IsNear=function(s,other,range)return (s.x-other.x)^2+(s.z-other.z)^2<range^2 end
             s.entity={IsValid=function()return true end,AddTransform=function()end,AddAnimState=function()end,
               AddNetwork=function()end,SetPristine=function()s.pristine=true end}

@@ -1,5 +1,6 @@
 local M = {CHARGE_COOLDOWN = 3, BASE_CAPACITY = 50}
 local NAME = "klbq_string_armor"
+local AMULET = "klbq_thermal_amulet"
 local MATERIAL = "klbq_resource_base_string"
 local CHARGE = 10
 local COST = 4
@@ -244,9 +245,22 @@ local function Spend(armor, item, stack, count, used)
 end
 
 function M.Charge(doer, item, fuel)
-    if item == nil or item.prefab ~= NAME or not item:IsValid() or doer == nil then return false end
+    if item == nil or not item:IsValid() or doer == nil then return false end
     local carried = fuel and fuel:IsValid() and fuel.prefab == MATERIAL and fuel.components.inventoryitem
     if not carried or carried:GetGrandOwner() ~= doer then return false end
+    if item.prefab == AMULET then
+        local inv, health = doer.components.inventory, doer.components.health
+        if item.spending or not inv or inv:GetEquippedItem(item.components.equippable.equipslot) ~= item
+            or not health or health:IsDead() or doer:HasTag("playerghost") then return false end
+        local stack = fuel.components.stackable
+        local count = stack and stack:StackSize() or 1
+        local used = math.min(count, item:GetStringSpace())
+        if used <= 0 then return false, "吊坠没有空位了。" end
+        Spend(item, fuel, stack, count, used)
+        item:AddStrings(used, doer)
+        return true
+    end
+    if item.prefab ~= NAME then return false end
     local armor = GetWornArmor(doer)
     local health = doer.components.health
     if armor == nil or armor.spending or item ~= armor.inst or health == nil or health:IsDead() or doer:HasTag("playerghost") then return false end
@@ -286,10 +300,11 @@ end
 
 function M.CollectChargeAction(fuel, doer, target, actions, right)
     if not right or not charge_action or fuel.prefab ~= MATERIAL or target == nil
-        or target.prefab ~= NAME or doer:HasTag("playerghost") then return end
+        or (target.prefab ~= NAME and target.prefab ~= AMULET) or doer:HasTag("playerghost") then return end
+    local slot = target.prefab == AMULET and (EQUIPSLOTS.NECK or EQUIPSLOTS.AMULET) or EQUIPSLOTS.BODY
     local item = fuel.replica.inventoryitem
     local inventory = doer.replica.inventory
-    if item and item:IsGrandOwner(doer) and inventory and inventory:GetEquippedItem(EQUIPSLOTS.BODY) == target then
+    if item and item:IsGrandOwner(doer) and inventory and inventory:GetEquippedItem(slot) == target then
         actions[#actions + 1] = charge_action
     end
 end

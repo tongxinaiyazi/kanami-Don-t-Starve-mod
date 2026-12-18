@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Build name="klbq_finale_doom_fx">
+  <Symbol name="doom_flash">
+    <Frame framenum="0" duration="1" x="0" y="0" w="120" h="120" image="doom_flash_0" />
+    <Frame framenum="1" duration="1" x="0" y="0" w="120" h="120" image="doom_flash_1" />
+    <Frame framenum="2" duration="1" x="0" y="0" w="120" h="120" image="doom_flash_2" />
+    <Frame framenum="3" duration="1" x="0" y="0" w="120" h="120" image="doom_flash_3" />
+    <Frame framenum="4" duration="1" x="0" y="0" w="120" h="120" image="doom_flash_4" />
+    <Frame framenum="5" duration="1" x="0" y="0" w="120" h="120" image="doom_flash_5" />
+    <Frame framenum="6" duration="1" x="0" y="0" w="120" h="120" image="doom_flash_6" />
+    <Frame framenum="7" duration="1" x="0" y="0" w="120" h="120" image="doom_flash_7" />
+  </Symbol>
+  <Symbol name="doom_trail">
+    <Frame framenum="0" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_0" />
+    <Frame framenum="1" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_1" />
+    <Frame framenum="2" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_2" />
+    <Frame framenum="3" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_3" />
+    <Frame framenum="4" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_4" />
+    <Frame framenum="5" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_5" />
+    <Frame framenum="6" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_6" />
+    <Frame framenum="7" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_7" />
+    <Frame framenum="8" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_8" />
+    <Frame framenum="9" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_9" />
+    <Frame framenum="10" duration="1" x="0" y="0" w="460" h="72" image="doom_trail_10" />
+  </Symbol>
+  <Symbol name="doom_burst">
+    <Frame framenum="0" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_0" />
+    <Frame framenum="1" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_1" />
+    <Frame framenum="2" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_2" />
+    <Frame framenum="3" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_3" />
+    <Frame framenum="4" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_4" />
+    <Frame framenum="5" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_5" />
+    <Frame framenum="6" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_6" />
+    <Frame framenum="7" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_7" />
+    <Frame framenum="8" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_8" />
+    <Frame framenum="9" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_9" />
+    <Frame framenum="10" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_10" />
+    <Frame framenum="11" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_11" />
+    <Frame framenum="12" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_12" />
+    <Frame framenum="13" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_13" />
+    <Frame framenum="14" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_14" />
+    <Frame framenum="15" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_15" />
+    <Frame framenum="16" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_16" />
+    <Frame framenum="17" duration="1" x="0" y="0" w="208" h="208" image="doom_burst_17" />
+  </Symbol>
+</Build>

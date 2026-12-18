@@ -4,10 +4,12 @@ local rules=require("klbq_kanami/rules")
 rules.ConfigureFate(GetModConfigData("fate_crit_fraction"))
 rules.ConfigureGrowth(GetModConfigData("passive_z_cap"),GetModConfigData("bablo_damage_cap"))
 PrefabFiles={"klbq_kanami","klbq_finale","klbq_ammo","klbq_kanami_fx","klbq_singularity","klbq_omurice","klbq_crystal","klbq_blade","klbq_crossbow","klbq_requiem","klbq_imprint_tool"}
+PrefabFiles[#PrefabFiles+1]="klbq_finale_shot_fx"
 PrefabFiles[#PrefabFiles+1]="klbq_region_score"
 PrefabFiles[#PrefabFiles+1]="klbq_ember_core"
 PrefabFiles[#PrefabFiles+1]="klbq_defenses"
 PrefabFiles[#PrefabFiles+1]="klbq_string_armor"
+PrefabFiles[#PrefabFiles+1]="klbq_thermal_amulet"
 PrefabFiles[#PrefabFiles+1]="klbq_farm_bed"
 Assets={
     Asset("ATLAS","images/klbq_kanami_items.xml"),Asset("IMAGE","images/klbq_kanami_items.tex"),
@@ -35,6 +37,7 @@ for _,name in ipairs({"klbq_finale","klbq_ammo_heart","klbq_ammo_fate","klbq_amm
     RegisterInventoryItemAtlas("images/klbq_kanami_items.xml",name..".tex")
 end
 require("klbq_kanami/resources").Install(env)
+RegisterInventoryItemAtlas("images/klbq_thermal_amulet.xml", "klbq_thermal_amulet.tex")
 RegisterInventoryItemAtlas("images/klbq_region_score.xml", "klbq_region_score.tex")
 RegisterInventoryItemAtlas("images/turf_klbq_imprint.xml", "turf_klbq_imprint.tex")
 for _,name in ipairs({"klbq_meow_turret","klbq_bulletproof_window","klbq_string_armor"}) do
@@ -71,6 +74,7 @@ local descriptions={
     KLBQ_MEOW_TURRET={"火力大喵","装入基弦，对附近的敌对生物发起位面齐射。"},
     KLBQ_BULLETPROOF_WINDOW={"防弹护窗","装入基弦，吸引附近的敌对生物并反击。"},
     KLBQ_STRING_ARMOR={"弦能装甲","穿上后可用基弦充能，吸收其他护甲结算后剩余的伤害。"},
+    KLBQ_THERMAL_AMULET={"香奈美的吊坠","戴上后用基弦右键充能，维持体温在35°C。最多20个。"},
     KLBQ_FARM_BED={"弦能栽培床","自动浇水，采收后留根。空手右键可设置种植布局。"},
 }
 for name,data in pairs(descriptions) do
@@ -250,19 +254,7 @@ local function InstallRiflePlayer(inst)
         end
     end
     inst:ListenForEvent("klbq_shot",function(_,data)
-        local fx=G.SpawnPrefab("klbq_kanami_tracer_fx")
-        if fx then
-            local x,y,z=inst.Transform:GetWorldPosition();fx.Transform:SetPosition(x,y,z)
-            fx:ForceFacePoint(data.target.Transform:GetWorldPosition())
-        end
-        local impact=G.SpawnPrefab("impact")
-        if impact and data.target:IsValid() then
-            local combat=data.target.components.combat
-            if combat and combat.hiteffectsymbol then
-                impact.entity:AddFollower():FollowSymbol(data.target.GUID,combat.hiteffectsymbol,0,0,0)
-            else impact.Transform:SetPosition(data.target.Transform:GetWorldPosition()) end
-            impact:FacePoint(inst.Transform:GetWorldPosition())
-        end
+        require("klbq_kanami/rifle").PlayShot(data)
     end)
 end
 AddPlayerPostInit(InstallRiflePlayer)
@@ -330,4 +322,4 @@ AddComponentPostInit("complexprojectile",function(c)
     end
 end)
 if not G.TheNet:IsDedicated() then require("klbq_kanami/client").Install(env) end
-print("[KLBQ_KANAMI] 3.2.0 registered (server-authoritative skills)")
+print("[KLBQ_KANAMI] 3.3.0 registered (server-authoritative skills)")

@@ -158,6 +158,77 @@ class StringArmor(unittest.TestCase):
                 self.lua.execute(vanilla(path, signature))
         self.lua.execute('Armor.Install(env); inv:Equip(armor)')
 
+    def test_thermal_amulet_charge_temperature_save_and_cleanup(self):
+        import zipfile
+        from test_review_regressions import GAME
+        lua = self.lua
+        lua.execute("""
+            EQUIPSLOTS.NECK='neck'
+            TUNING={MAX_ENTITY_TEMP=90,STARTING_TEMP=35,INSULATION_MED=120,SEG_TIME=30}
+            FUELTYPE={BURNABLE='burnable'}
+            package.preload['util/sourcemodifierlist']=function() return function() return Mult(1) end end
+            Temperature={}
+            temp=setmetatable({inst=defender,current=-5,mintemp=-20,maxtemp=90,overheattemp=70},{__index=Temperature})
+            defender.components.temperature=temp
+            function noop() end
+            Asset=noop; MakeInventoryPhysics=noop; MakeInventoryFloatable=noop; MakeHauntableLaunch=noop
+            function Prefab(name,fn) return fn end
+            function CreateEntity()
+                local i=Entity('klbq_thermal_amulet')
+                i.entity=setmetatable({},{__index=function() return noop end})
+                i.AnimState=i.entity
+                i.DoPeriodicTask=function() return {Cancel=noop} end
+                function i:AddComponent(name)
+                    local c=name=='fueled' and Fueled(self) or {}
+                    if name=='equippable' then
+                        c.SetOnEquip=function(self,fn) self.start=fn end
+                        c.SetOnUnequip=function(self,fn) self.stop=fn end
+                    end
+                    self.components[name]=c
+                    return c
+                end
+                return i
+            end
+        """)
+        with zipfile.ZipFile(GAME) as archive:
+            lua.globals().Fueled = lua.execute(archive.read('scripts/components/fueled.lua').decode('utf-8-sig'))
+        for signature in ('function Temperature:SetTemp(', 'function Temperature:SetTemperature('):
+            lua.execute(vanilla('components/temperature.lua', signature))
+        path = ROOT / 'mods/klbq_kanami/scripts/prefabs/klbq_thermal_amulet.lua'
+        lua.globals().spawn = lua.execute(path.read_text(encoding='utf-8-sig'))
+        lua.execute("""
+            TheWorld.ismastersim=false
+            assert(spawn().components.fueled==nil)
+            TheWorld.ismastersim=true
+            p=spawn(); f=p.components.fueled; eq=p.components.equippable
+            assert(eq.equipslot=='neck' and f:IsEmpty())
+            assert(not Armor.Charge(defender,p,Fuel(1)))
+            inv.equipslots.neck=p; eq.start(p,defender)
+            assert(temp.current==-5 and not f.consuming)
+            assert(not Armor.Charge(defender,p,Fuel(1,attacker)))
+            assert(not Armor.Charge(defender,p,Fuel(1,nil,'rocks')))
+            actions={}; Armor.CollectChargeAction(Fuel(4),defender,p,actions,true)
+            assert(actions[1].fn({doer=defender,target=p,invobject=Fuel(4)}))
+            assert(f.currentfuel==525 and temp.current==35 and f.consuming)
+            temp:SetTemperature(80); assert(temp.current==35)
+            f:DoUpdate(525); assert(f:IsEmpty() and not f.consuming and temp.settemp==nil)
+            assert(Armor.Charge(defender,p,Fuel(1)))
+            f:DoUpdate(10); assert(f.currentfuel==121.25 and p:GetStringSpace()==19)
+            eq.stop(p); f:DoUpdate(60); assert(f.currentfuel==121.25 and temp.settemp==nil)
+            eq.start(p,defender); f:DoUpdate(121.25)
+            stack=Fuel(40); assert(Armor.Charge(defender,p,stack))
+            assert(f:IsFull() and f.currentfuel==2625 and stack.components.stackable.size==20)
+            assert(not Armor.Charge(defender,p,stack) and inv.strings==55)
+            copy=spawn(); copy.components.fueled:OnLoad(f:OnSave())
+            assert(copy.components.fueled:IsFull())
+            f:DoUpdate(123); copy.components.fueled:OnLoad(f:OnSave())
+            assert(copy.components.fueled.currentfuel==2502)
+            defender:PushEvent('death'); assert(temp.settemp==nil and not f.consuming)
+            temp:SetTemp(22); eq.start(p,defender); p:OnRemoveEntity()
+            assert(temp.settemp==22 and not f.consuming)
+            EQUIPSLOTS.NECK=nil; assert(spawn().components.equippable.equipslot=='body')
+        """)
+
     def test_only_equipped_slot_charge_costs_four_and_has_a_fifty_point_cap(self):
         lua = self.lua
         self.assertFalse(lua.eval('Armor.Charge(attacker,armor)'))

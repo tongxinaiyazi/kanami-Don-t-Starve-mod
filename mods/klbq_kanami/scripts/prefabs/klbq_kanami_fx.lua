@@ -5,17 +5,17 @@ local function Make(name,anim,loop,ground,radius)
         inst.entity:AddTransform();inst.entity:AddAnimState();inst.entity:AddNetwork()
         inst:AddTag("FX");inst:AddTag("NOCLICK");inst:AddTag("NOBLOCK")
         if loop or ground then
-            -- Use the game's calibrated world-space ring. A large hand-drawn
-            -- note is not a boundary and cannot establish the real hit radius.
-            inst.AnimState:SetBank("reticuleaoe");inst.AnimState:SetBuild("reticuleaoe")
-            inst.AnimState:PlayAnimation("idle",true)
+            -- The score is drawn on the same 400 px radius as the calibrated reticule.
+            local bank = radius and "reticuleaoe" or "klbq_kanami_fx"
+            inst.AnimState:SetBank(bank);inst.AnimState:SetBuild(bank)
+            inst.AnimState:PlayAnimation(radius and "idle" or anim, radius ~= nil or loop)
             local scale=radius and radius/4 or require("klbq_kanami/rules").DomainScale()
             -- OnGroundFixed applies a uniform Transform scale twice in the
             -- current renderer. Scale the art directly, keeping the entity
             -- transform at one; validated against markers 12 units away.
             inst.AnimState:SetScale(1.5*scale,1.5*scale)
             inst.AnimState:SetLightOverride(1)
-            inst.AnimState:SetMultColour(.86,.4,1,.65)
+            if radius then inst.AnimState:SetMultColour(.86,.4,1,.65) end
             inst.AnimState:SetOrientation(ANIM_ORIENTATION.OnGroundFixed)
             inst.AnimState:SetLayer(LAYER_WORLD_BACKGROUND)
             inst.AnimState:SetSortOrder(3)

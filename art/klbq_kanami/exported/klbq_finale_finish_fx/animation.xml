@@ -1,0 +1,221 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Anims>
+  <anim name="doom_finish" root="klbq_finale_finish_fx" framerate="30">
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="0" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="1" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="2" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="3" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="4" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="5" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="6" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="7" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="8" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="9" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="10" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="11" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="12" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="13" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="14" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="15" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="16" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="17" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="18" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="19" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="20" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="21" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="22" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="23" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="24" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="25" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="26" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="27" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="28" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="29" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="30" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="31" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="32" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="33" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="34" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="35" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="36" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="37" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="38" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="39" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="40" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="41" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="42" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="43" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="44" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="45" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="46" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="47" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="48" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="49" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="50" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="51" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="52" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="53" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="54" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="55" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="56" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="57" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="58" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="59" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="60" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="61" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="62" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="63" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="64" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="65" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="66" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="67" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="68" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="69" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="70" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="0" w="640" h="576">
+      <element name="doom_finish" frame="71" layername="object" z_index="0" m_a="2.857142857142857" m_b="0" m_c="0" m_d="2.88" m_tx="0" m_ty="0" />
+    </frame>
+  </anim>
+</Anims>
