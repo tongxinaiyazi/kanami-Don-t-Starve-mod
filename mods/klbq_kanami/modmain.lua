@@ -11,7 +11,9 @@ PrefabFiles[#PrefabFiles+1]="klbq_defenses"
 PrefabFiles[#PrefabFiles+1]="klbq_string_armor"
 PrefabFiles[#PrefabFiles+1]="klbq_thermal_amulet"
 PrefabFiles[#PrefabFiles+1]="klbq_farm_bed"
+PrefabFiles[#PrefabFiles+1]="klbq_vault"
 Assets={
+    Asset("ATLAS","images/klbq_vault.xml"),Asset("IMAGE","images/klbq_vault.tex"),
     Asset("ATLAS","images/klbq_kanami_items.xml"),Asset("IMAGE","images/klbq_kanami_items.tex"),
     Asset("ATLAS","images/turf_klbq_imprint.xml"),Asset("IMAGE","images/turf_klbq_imprint.tex"),
     Asset("ATLAS","images/klbq_defense_items.xml"),Asset("IMAGE","images/klbq_defense_items.tex"),
@@ -57,7 +59,11 @@ S.CHARACTER_QUOTES.klbq_kanami="让这首曲子，响到最后吧。"
 S.CHARACTER_SURVIVABILITY.klbq_kanami="纤细却不屈"
 S.NAMES.KLBQ_KANAMI="香奈美"
 S.SKIN_NAMES.klbq_kanami_none="香奈美"
+RegisterInventoryItemAtlas("images/klbq_vault.xml","klbq_vault.tex")
+RegisterInventoryItemAtlas("images/klbq_vault.xml","klbq_vault_gold.tex")
 local descriptions={
+    KLBQ_VAULT={"超弦奇点","左键打开或存入，手持龙蝇掉落的「弦海信标·余烬核心」右键升级。锤拆后可携带。"},
+    KLBQ_VAULT_PACK={"超弦奇点·收束态","放置后恢复原有的物品与升级状态。"},
     KLBQ_FINALE={"谢幕曲","灯火渐暗，属于你的最后一拍才刚刚响起。"},
     KLBQ_AMMO_HEART={"心之语","把未说出口的心意，唱进下一声回响。"},
     KLBQ_AMMO_FATE={"支配命运之轮","舞台尚未落幕，命运的节拍由我改写。"},
@@ -96,12 +102,15 @@ local midgame=require("klbq_kanami/midgame")
 local bablo=require("klbq_kanami/bablo")
 local string_armor=require("klbq_kanami/string_armor")
 local bag=require("klbq_kanami/bag")
+local vault=require("klbq_kanami/vault")
 require("klbq_kanami/imprint").Install(env,function(...)
+    vault.CollectUseItem(...)
     bag.CollectUpgradeAction(...)
     string_armor.CollectChargeAction(...)
     string_armor.CollectUpgradeAction(...)
 end)
 region_actions.Install(env)
+require("klbq_kanami/happy").Install(env)
 midgame.Install(env)
 bablo.Install(env)
 require("klbq_kanami/defenses").Install(env)
@@ -282,6 +291,7 @@ AddModRPCHandler("KLBQ_KANAMI","skill",function(player,key)
 end)
 
 require("klbq_kanami/item_menu").Install(env)
+vault.Install(env)
 
 -- Capture a delayed attack at projectile creation, before a player swaps hands.
 -- Hooks preserve existing functions/return counts; no target-global changes.
@@ -324,4 +334,4 @@ AddComponentPostInit("complexprojectile",function(c)
     end
 end)
 if not G.TheNet:IsDedicated() then require("klbq_kanami/client").Install(env) end
-print("[KLBQ_KANAMI] 3.3.3 registered (server-authoritative skills)")
+print("[KLBQ_KANAMI] 3.3.5 registered (server-authoritative skills)")

@@ -1,0 +1,487 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Anims>
+  <anim name="idle" root="klbq_vault" framerate="30">
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0.0" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0.5226423163382673" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="1.0395584540887965" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="1.545084971874737" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.0336832153790008" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.4999999999999996" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.938926261462366" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="3.345653031794291" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="3.7157241273869706" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.045084971874737" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.330127018922193" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.567727288213004" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.755282581475767" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.8907380036690284" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.972609476841367" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="5.0" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.972609476841367" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.8907380036690284" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.755282581475768" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.567727288213005" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.330127018922194" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.045084971874737" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="3.7157241273869723" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="3.3456530317942916" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.9389262614623664" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.4999999999999996" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.0336832153790003" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="1.5450849718747375" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="1.0395584540887965" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0.5226423163382664" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.8327694488239896e-15" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-0.5226423163382653" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-1.0395584540887954" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-1.5450849718747364" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.033683215379001" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.4999999999999987" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.938926261462365" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-3.345653031794291" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-3.71572412738697" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.045084971874736" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.330127018922193" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.5677272882130024" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.755282581475767" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.890738003669028" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.972609476841367" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-5.0" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.972609476841367" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.890738003669028" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.755282581475768" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.567727288213005" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.330127018922193" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.045084971874738" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-3.71572412738697" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-3.3456530317942907" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.938926261462367" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.4999999999999982" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.0336832153790008" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-1.5450849718747384" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-1.039558454088795" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="idlegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-0.5226423163382671" />
+      <element name="idlebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+  </anim>
+  <anim name="resonance" root="klbq_vault" framerate="30">
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0.0" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0.5226423163382673" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="1.0395584540887965" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="1.545084971874737" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.0336832153790008" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.4999999999999996" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.938926261462366" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="3.345653031794291" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="3.7157241273869706" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.045084971874737" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.330127018922193" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.567727288213004" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.755282581475767" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.8907380036690284" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.972609476841367" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="5.0" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.972609476841367" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.8907380036690284" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.755282581475768" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.567727288213005" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.330127018922194" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="4.045084971874737" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="3.7157241273869723" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="3.3456530317942916" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.9389262614623664" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.4999999999999996" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.0336832153790003" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="1.5450849718747375" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="1.0395584540887965" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0.5226423163382664" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="2.8327694488239896e-15" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-0.5226423163382653" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-1.0395584540887954" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-1.5450849718747364" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.033683215379001" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.4999999999999987" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.938926261462365" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-3.345653031794291" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-3.71572412738697" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.045084971874736" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.330127018922193" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.5677272882130024" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.755282581475767" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.890738003669028" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.972609476841367" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-5.0" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.972609476841367" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.890738003669028" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.755282581475768" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.567727288213005" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.330127018922193" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-4.045084971874738" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-3.71572412738697" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-3.3456530317942907" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.938926261462367" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.4999999999999982" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-2.0336832153790008" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-1.5450849718747384" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-1.039558454088795" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+    <frame x="0" y="-112" w="260" h="280">
+      <element name="resonancegem" frame="0" layername="object" z_index="0" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="-0.5226423163382671" />
+      <element name="resonancebase" frame="0" layername="base" z_index="1" m_a="1" m_b="0" m_c="0" m_d="1" m_tx="0" m_ty="0" />
+    </frame>
+  </anim>
+</Anims>

@@ -3,7 +3,8 @@ local Widget = require("widgets/widget")
 local Image = require("widgets/image")
 local Templates = require("widgets/redux/templates")
 local P = require("widgets/klbq_panel")
-local categories = {"全部", "香奈美", "食物", "武器", "防具服饰", "工具", "材料地皮", "其他"}
+local Search = require("klbq_kanami/search")
+local categories = {"全部", "香奈美", "食物", "武器", "防具服饰", "工具", "材料地皮", "其他", "其他模组"}
 local amounts = {1, 10, 0}
 local columns, perpage = 8, 40
 
@@ -18,8 +19,8 @@ local Menu = Class(Screen, function(self, owner, catalog, request, onclosed)
     for id, data in pairs(catalog) do
         if Prefabs[id] then
             local name = Name(id)
-            self.items[#self.items+1] = {id=id, name=name, key=string.lower(name.." "..id),
-                group=data.group, tex=data.tex}
+            self.items[#self.items+1] = {id=id, name=name, key=Search.Key(id,name),
+                group=data.group, tex=data.tex, atlas=data.atlas}
         end
     end
     table.sort(self.items, function(a,b)
@@ -34,7 +35,7 @@ local Menu = Class(Screen, function(self, owner, catalog, request, onclosed)
     P.Rect(panel, 1000, 608, 0, 0, P.GOLD)
     P.Rect(panel, 996, 604, 0, 0, P.PAPER)
     P.Label(panel, 32, -414, 262, "物品生成", P.GOLD)
-    self.search = P.SearchBox(panel, 362, -149, 262, "输入物品名称或代码")
+    self.search = P.SearchBox(panel, 362, -149, 262, "名称、拼音或代码")
     self.search.OnTextEntered = function() self:Filter(self.group) end
     P.Button(panel, 76, 42, 78, 262, "清空", function()
         self.search:SetString("")
@@ -49,7 +50,7 @@ local Menu = Class(Screen, function(self, owner, catalog, request, onclosed)
     P.Button(panel, 82, 42, 438, 262, "关闭", function() self:Close() end)
     P.Rect(panel, 954, 1, 0, 228, P.GOLD)
     for i, label in ipairs(categories) do
-        self.tabs[i] = P.Button(panel, 130, 46, -414, 190-(i-1)*53, label, function()
+        self.tabs[i] = P.Button(panel, 130, 46, -414, 195-(i-1)*47, label, function()
             self:Filter(i)
         end)
     end
@@ -93,7 +94,7 @@ end
 function Menu:Filter(group)
     self.group = group
     self.query = self.search:GetLineEditString() or ""
-    local key = string.lower(self.query):match("^%s*(.-)%s*$")
+    local key = Search.Query(self.query)
     for i, button in ipairs(self.tabs) do
         if i == group then button:Select() else button:Unselect() end
     end
@@ -119,7 +120,7 @@ function Menu:Page(page)
         local item = self.matches[(self.page-1)*perpage+i]
         cell.entry = item
         if item then
-            local atlas = GetInventoryItemAtlas(item.tex, true) or GetScrapbookIconAtlas(item.tex)
+            local atlas = item.atlas or GetInventoryItemAtlas(item.tex, true) or GetScrapbookIconAtlas(item.tex)
             if atlas then
                 cell.icon:SetTexture(atlas, item.tex)
                 cell.icon:SetSize(50, 50)

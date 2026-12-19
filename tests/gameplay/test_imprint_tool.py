@@ -193,17 +193,29 @@ class ImprintTool(unittest.TestCase):
             success,spare=Give('greengem',6)
         """)
         self.assertTrue(lua.eval("success"))
-        self.assertEqual(lua.eval("spare.components.stackable:StackSize()"), 3)
+        self.assertEqual(lua.eval("spare.components.stackable:StackSize()"), 2)
         for action in ("CHOP", "MINE", "DIG"):
-            self.assertEqual(lua.eval("Work(...)", action), 5)
+            self.assertEqual(lua.eval("Work(...)", action), 6)
         self.assertTrue(lua.eval("tool.components.tool:CanDoToughWork()"))
         self.assertFalse(lua.eval("(Give('greengem',1))"))
         lua.execute("""
             saved=tool.components.klbq_imprint:OnSave()
             tool=toolprefab.fn();tool.components.klbq_imprint:OnLoad(saved)
         """)
-        self.assertIn("500%", lua.eval("tool:GetDisplayName()"))
-        self.assertEqual(lua.eval("tool.components.tool:GetEffectiveness(ACTIONS.DIG)"), 5)
+        self.assertIn("600%", lua.eval("tool:GetDisplayName()"))
+        self.assertEqual(lua.eval("tool.components.tool:GetEffectiveness(ACTIONS.DIG)"), 6)
+
+    def test_previous_maximum_accepts_one_more_green_gem(self):
+        self.lua.execute("""
+            tool.components.klbq_imprint:OnLoad({greengems=4})
+            assert(Imprint.GetEfficiency(tool)==5)
+            sample=Sample('greengem',100,3);sample.components.finiteuses=nil
+            assert(tool.components.trader:AcceptGift(giver,sample))
+            assert(sample.components.stackable:StackSize()==2)
+            assert(Imprint.GetEfficiency(tool)==6)
+            assert(not tool.components.trader:AcceptGift(giver,sample))
+            assert(sample.components.stackable:StackSize()==2)
+        """)
 
     def test_walrus_tusk_consumes_one_for_permanent_handheld_cane_speed(self):
         self.lua.execute("sample=Sample('walrus_tusk',100,2);sample.components.finiteuses=nil")

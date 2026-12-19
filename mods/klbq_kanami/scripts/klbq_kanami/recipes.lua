@@ -40,6 +40,8 @@ function M.Install(env)
         Ingredient("klbq_terminal_right",1,half_atlas)},TECH.NONE,1,{"CHARACTER","REFINE"},
         {atlas=resource_atlas,no_deconstruction=true})
     Recipe("klbq_crystal",{Resource("terminal_kanami",1),Resource("topology_ring",2),Ingredient("moonrocknugget",12),Ingredient("gears",2)},TECH.SCIENCE_TWO,1,{"CHARACTER","PROTOTYPERS"})
+    Recipe("klbq_vault",{Ingredient("boards",50),Resource("base_string",50)},TECH.SCIENCE_TWO,1,
+        {"CHARACTER","CONTAINERS","STRUCTURES"},{atlas="images/klbq_vault.xml",placer="klbq_vault_placer",no_deconstruction=true})
     Recipe("klbq_singularity",{Ingredient("silk",6),Ingredient("goldnugget",2),Ingredient("rope",2),Resource("base_string",4)},TECH.SCIENCE_ONE,1,{"CHARACTER","CONTAINERS"})
     Recipe("klbq_blade",{Ingredient("flint",6),Ingredient("twigs",2),Ingredient("rope",2)},TECH.SCIENCE_ONE,1,{"CHARACTER","WEAPONS"})
     Recipe("klbq_crossbow",{Ingredient("boards",2),Ingredient("silk",4),Ingredient("goldnugget",2),Resource("base_string",4)},TECH.SCIENCE_TWO,1,{"CHARACTER","WEAPONS"})

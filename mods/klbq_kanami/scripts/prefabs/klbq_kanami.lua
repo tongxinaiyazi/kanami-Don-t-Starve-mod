@@ -96,6 +96,9 @@ local function common(inst)
 end
 local function master(inst)
     inst.starting_inventory={"klbq_singularity"}
+    if require("klbq_kanami/happy").Active() then
+        inst.starting_inventory[2]="klbq_resource_memory_sequence"
+    end
     inst.soundsname="willow"
     inst.components.health:SetMaxHealth(75)
     inst.components.hunger:SetMax(75)

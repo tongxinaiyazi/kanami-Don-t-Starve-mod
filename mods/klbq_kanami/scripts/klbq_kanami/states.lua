@@ -7,6 +7,38 @@ local function OrdinaryBody(inst)
     local rider=inst.replica and inst.replica.rider or inst.components and inst.components.rider
     return not (rider and rider:IsRiding()) and not (inst.HasTag and inst:HasTag("wereplayer"))
 end
+-- Quick Work's gathering and crafting routes, scoped to Kanami. The
+-- native states own the animation, preview, action frame and recovery.
+local function QuickAction(inst,act,kind)
+    local target=act.target
+    if kind=="PICK" then
+        if target and target:HasTag("noquickpick") then return "dolongaction" end
+        if inst:HasTag("farmplantfastpicker") and target and target:HasTag("farm_plant") then
+            return "doshortaction"
+        end
+        local rider=inst.replica.rider
+        if rider and rider:IsRiding() then
+            return inst:HasTag("woodiequickpicker") and "dowoodiefastpick" or "doshortaction"
+        end
+        if target and target:HasTag("jostlepick") then return "dojostleaction" end
+        if inst:HasTag("woodiequickpicker") and not inst:HasTag("fastpicker")
+            and not (target and target:HasTag("quickpick")) then return "dowoodiefastpick" end
+    elseif kind=="PICKUP" and target and target:HasTag("heavy") then
+        local rider=inst.replica.rider
+        if rider and rider:IsRiding() then return "dodismountaction" end
+    end
+    return "doshortaction"
+end
+
+local function BindQuickAction(handler,kind)
+    if not handler then return end
+    local previous=handler.deststate
+    handler.deststate=function(inst,act,...)
+        if inst.prefab=="klbq_kanami" then return QuickAction(inst,act,kind) end
+        return previous(inst,act,...)
+    end
+end
+
 function M.Install(env)
     local G=env.GLOBAL
     for _,graph in ipairs({"wilson","wilson_client"}) do
@@ -35,6 +67,11 @@ function M.Install(env)
             })
         end
         env.AddStategraphPostInit(graph,function(sg)
+            if sg.actionhandlers and G.ACTIONS then
+                for _,kind in ipairs({"PICK","TAKEITEM","HARVEST","PICKUP","BUILD"}) do
+                    BindQuickAction(sg.actionhandlers[G.ACTIONS[kind]],kind)
+                end
+            end
             local craft=sg.states.dolongaction
             if craft then
                 for _,callback in ipairs({"onenter","ontimeout"}) do

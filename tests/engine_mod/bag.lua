@@ -17,6 +17,188 @@ function RunKanamiBagChecks(context)
         return inst
     end
     local inv=p.components.inventory
+    check("U menu discovers current mod items without spawning them",function()
+        local items=G.require("klbq_kanami/item_menu").Catalog(G)
+        assert(items.goldnugget and items.greengem and items.klbq_finale,"missing ordinary item")
+        assert(items.klbq_vault_pack and items.klbq_resource_memory_sequence,"missing unlisted item")
+        assert(not items.deerclops and not items.klbq_kanami and not items.klbq_vault and not items.klbq_vault_page)
+        local n=0
+        for _ in G.pairs(items) do n=n+1 end
+        G.print("[KLBQ_CATALOG]",n)
+        assert(n>1200)
+    end)
+    check("vault general merging, excess, custom stack restrictions and cross-page saves",function()
+        local box=Spawn("klbq_vault")
+        local v=box.components.klbq_vault
+        local first=v:AddPage()
+        local function give(c,id,n,slot,variant)
+            local obj=Spawn(id)
+            obj.components.stackable:SetStackSize(n)
+            if variant then
+                obj.test_variant=variant
+                obj.stackable_CanStackWithFn=function(a,b) return a.test_variant==b.test_variant end
+            end
+            assert(c:GiveItem(obj,slot))
+            return obj
+        end
+        local logs=give(first,"log",2,1)
+        local max=logs.components.stackable.maxsize
+        give(first,"log",max-1,2)
+        eq(logs.components.stackable:StackSize(),max)
+        eq(first.slots[2].components.stackable:StackSize(),1)
+        give(first,"klbq_resource_base_string",4,3)
+        give(first,"klbq_resource_base_string",7,4)
+        eq(first.slots[3].components.stackable:StackSize(),11)
+        assert(not first.slots[4])
+        give(first,"berries",3,5)
+        give(first,"berries",4,6)
+        eq(first.slots[5].components.stackable:StackSize(),7)
+        assert(not first.slots[6])
+        v:Upgrade()
+        local second=v:AddPage()
+        give(second,"log",3,1)
+        eq(first.slots[2].components.stackable:StackSize(),4)
+        assert(not second.slots[1])
+        give(first,"flint",1,7,"a")
+        give(second,"flint",2,2,"b")
+        give(second,"flint",3,3,"a")
+        local view=v:View({group=1,query="flint",row=0})
+        eq(view.total,2)
+        eq(first.slots[7].components.stackable:StackSize(),4)
+        eq(second.slots[2].components.stackable:StackSize(),2)
+        local raw=box:GetSaveRecord()
+        raw.data.klbq_vault.pages[2].items[8]=Spawn("log"):GetSaveRecord()
+        local copy=assert(G.SpawnSaveRecord(raw,{}))
+        owned[#owned+1]=copy
+        local newv=copy.components.klbq_vault
+        eq(newv:View({group=1,query="log",row=0}).items[1][3],max+5)
+        assert(not newv.pages[2].components.container.slots[8])
+        copy:Remove()
+        box:Remove()
+    end)
+    check("vault merges perish replacements and legacy rot on reload",function()
+        local box=Spawn("klbq_vault")
+        local page=box.components.klbq_vault:AddPage()
+        local a,b=Spawn("berries"),Spawn("carrot")
+        a.components.stackable:SetStackSize(3)
+        b.components.stackable:SetStackSize(5)
+        assert(page:GiveItem(a,1) and page:GiveItem(b,2))
+        a.components.perishable:Perish()
+        b.components.perishable:Perish()
+        assert(page.slots[1].prefab=="spoiled_food")
+        eq(page.slots[1].components.stackable:StackSize(),8)
+        assert(not page.slots[2])
+        local raw=box:GetSaveRecord()
+        local contents=raw.data.klbq_vault.pages[1].items
+        local extra=Spawn("spoiled_food")
+        contents[4]=extra:GetSaveRecord()
+        local copy=assert(G.SpawnSaveRecord(raw,{}))
+        owned[#owned+1]=copy
+        local slots=copy.components.klbq_vault.pages[1].components.container.slots
+        eq(slots[1].components.stackable:StackSize(),9)
+        assert(not slots[2] and not slots[4])
+        copy:Remove()
+        box:Remove()
+    end)
+    for _,id in ipairs({"klbq_resource_stringsea_beacon","klbq_ember_core"}) do
+    check("vault mouse action picker "..id,function()
+        local target=Spawn("klbq_vault")
+        local signal=Spawn(id)
+        inv:GiveActiveItem(signal)
+        local left,right=p.components.playeractionpicker:DoGetMouseActions(target:GetPosition(),target)
+        assert(left and left.action.id=="KLBQ_VAULT_STORE","single left")
+        if id~="klbq_ember_core" then
+            assert(not right or right.action.id~="KLBQ_VAULT_UPGRADE")
+            assert(not G.ACTIONS.KLBQ_VAULT_UPGRADE.fn(left))
+            assert(signal:IsValid() and not target.components.klbq_vault.upgraded)
+            assert(left:Do() and not inv:GetActiveItem(),"resource deposit")
+            target:Remove()
+            return
+        end
+        assert(right and right.action.id=="KLBQ_VAULT_UPGRADE","single right")
+        assert(right:Do() and target.components.klbq_vault.upgraded,"single upgrade")
+        assert(not signal:IsValid() and not inv:GetActiveItem(),"single not consumed")
+        target:Remove()
+    end)
+    end
+    check("vault transfer, right-click upgrade, hammer pack and native save record",function()
+        local box=Spawn("klbq_vault")
+        local v=box.components.klbq_vault
+        local gem=Spawn("greengem")
+        gem.components.stackable:SetStackSize(3)
+        assert(inv:GiveItem(gem))
+        assert(v:Mutate(p,"put",gem.GUID,false,{}),"put one")
+        eq(gem.components.stackable:StackSize(),2)
+        assert(v:Mutate(p,"put",gem.GUID,true,{}),"put stack")
+        local s={group=1,query="lbs",page=1}
+        local rows=v:View(s).items
+        eq(#rows,1)
+        eq(rows[1][3],3)
+        local beacon=Spawn("klbq_ember_core")
+        beacon.components.stackable:SetStackSize(3)
+        inv:GiveActiveItem(beacon)
+        local picker=p.components.playeractionpicker
+        local left,right=picker:DoGetMouseActions(box:GetPosition(),box)
+        assert(left and left.action.id=="KLBQ_VAULT_STORE","beacon left is not store")
+        assert(right and right.action.id=="KLBQ_VAULT_UPGRADE","beacon right is not upgrade")
+        assert(not box.components.trader and not box:HasTag("alltrader"))
+        assert(right:Do(),"upgrade")
+        assert(v.upgraded and box:HasTag("klbq_vault_upgraded"))
+        assert(inv:GetActiveItem()==beacon)
+        eq(beacon.components.stackable:StackSize(),2)
+        assert(not right.action.fn(right),"repeat upgrade consumed a beacon")
+        eq(beacon.components.stackable:StackSize(),2)
+        for _,choice in ipairs(picker:GetUseItemActions(box,beacon,true)) do
+            assert(choice.action.id~="KLBQ_VAULT_UPGRADE")
+        end
+        left=picker:DoGetMouseActions(box:GetPosition(),box)
+        assert(left:Do() and not inv:GetActiveItem())
+        assert(v.pages[1].components.container.slots[2]==beacon)
+        beacon:Remove()
+        local food=Spawn("berries")
+        food.components.perishable:SetPercent(.45)
+        inv:GiveActiveItem(food)
+        local put=picker:DoGetMouseActions(box:GetPosition(),box)
+        assert(put and put.action.id=="KLBQ_VAULT_STORE","ordinary item left is not store")
+        assert(put:Do() and not inv:GetActiveItem())
+        local tool=Spawn("axe")
+        tool.components.finiteuses:SetUses(17)
+        assert(inv:GiveItem(tool) and v:Mutate(p,"put",tool.GUID,true,{}))
+        local work=box.components.workable
+        work:Destroy(tool)
+        work:Destroy(p)
+        work:WorkedBy(tool,100)
+        work:WorkedBy_Internal(tool,100)
+        assert(box:IsValid() and work:GetWorkLeft()==3,"non-player work damaged vault")
+        local hammer=Spawn("hammer")
+        for i=1,3 do
+            if box:IsValid() then assert(G.ACTIONS.HAMMER.fn({doer=p,target=box,invobject=hammer})) end
+        end
+        local pack=assert(G.c_find("klbq_vault_pack"),"no pack")
+        assert(not box:IsValid() and pack.components.klbq_vault.upgraded)
+        assert(pack.components.inventoryitem.canbepickedup and inv:CanTakeItemInSlot(pack,1))
+        assert(G.ACTIONS.PICKUP.fn({doer=p,target=pack}) and pack.components.inventoryitem.owner==p,"pack pickup")
+        assert(not pack.components.klbq_vault.pages[1].components.container:CanTakeItemInSlot(pack))
+        assert(inv:RemoveItem(pack,true)==pack)
+        local saved=pack:GetSaveRecord()
+        pack:Remove()
+        assert(not food:IsValid() and not tool:IsValid(),"packed items escaped during despawn")
+        local copy=assert(G.SpawnSaveRecord(saved,{}))
+        copy.components.deployable.ondeploy(copy,p:GetPosition())
+        local placed=assert(G.c_find("klbq_vault"),"no redeployed vault")
+        owned[#owned+1]=placed
+        local loaded=placed.components.klbq_vault
+        assert(loaded.upgraded and placed:HasTag("klbq_vault_upgraded"))
+        local page=loaded.pages[1].components.container
+        assert(G.math.abs(page.slots[2].components.perishable:GetPercent()-.45)<.01)
+        eq(page.slots[3].components.finiteuses:GetUses(),17)
+        local id=loaded:View(s).items[1][1]
+        assert(loaded:Mutate(p,"take",id,true,s.visible))
+        assert(not loaded:Mutate(p,"take",id,true,s.visible))
+        local returned=inv:FindItem(function(i) return i.prefab=="greengem" end)
+        eq(returned.components.stackable:StackSize(),3)
+        returned:Remove()
+    end)
     local bag,restored
     check("bag actual native Builder consumes materials and auto equips fourteen slots",function()
         local recipe=assert(G.GetValidRecipe("klbq_singularity"))

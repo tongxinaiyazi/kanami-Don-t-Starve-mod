@@ -282,21 +282,20 @@ class StringArmor(unittest.TestCase):
         self.assertEqual(lua.eval('own_damage'), 6)
         self.assertEqual(lua.eval('other_damage'), 6)
 
-    def test_environmental_damage_and_hunger_delay_charge_and_small_gap_refuses(self):
+    def test_small_gap_immediately_refills_after_damage(self):
         lua = self.lua
         lua.execute('for i=1,5 do Charge() end')
         self.assertEqual(lua.eval('health:DoDelta(-4,true,"cold")'), 0)
         self.assertEqual(lua.eval('armor._klbq_armor_shield:value()'), 46)
         self.assertEqual(lua.eval('health:DoDelta(-4,true,"hunger")'), -4)
         self.assertEqual(lua.eval('armor._klbq_armor_shield:value()'), 46)
-        lua.execute('now=30')
-        self.assertFalse(lua.eval('Charge()'))
-        lua.execute('health:DoDelta(-7,false,"fire"); now=32.9')
-        self.assertFalse(lua.eval('Charge()'))
-        lua.execute('now=33')
         self.assertTrue(lua.eval('Charge()'))
-        self.assertEqual(lua.eval('armor._klbq_armor_shield:value()'), 49)
-        self.assertEqual(lua.eval('inv.strings'), 56)
+        self.assertEqual(lua.eval('armor._klbq_armor_shield:value()'), 50)
+        self.assertFalse(lua.eval('Charge()'))
+        lua.execute('health:DoDelta(-7,false,"fire")')
+        self.assertTrue(lua.eval('Charge()'))
+        self.assertEqual(lua.eval('armor._klbq_armor_shield:value()'), 50)
+        self.assertEqual(lua.eval('inv.strings'), 52)
 
     def test_temporary_health_modifier_and_invincibility_keep_native_precedence(self):
         lua = self.lua
@@ -330,7 +329,7 @@ class StringArmor(unittest.TestCase):
         self.assertEqual(lua.eval('health.currenthealth'), 0)
         self.assertEqual(lua.eval('armor._klbq_armor_shield:value()'), 0)
 
-    def test_equipped_load_keeps_item_shield_and_restores_same_wearer_cooldown(self):
+    def test_equipped_load_keeps_item_shield_and_ignores_legacy_cooldown(self):
         lua = self.lua
         lua.execute('''
             Charge(); Charge(); health:DoDelta(-3,false,'acidrain')
@@ -347,8 +346,6 @@ class StringArmor(unittest.TestCase):
             defender.userid='KU_defender'; defender:PushEvent('setowner')
         ''')
         self.assertEqual(lua.eval('armor._klbq_armor_shield:value()'), 17)
-        self.assertFalse(lua.eval('Charge()'))
-        lua.execute('now=203')
         self.assertTrue(lua.eval('Charge()'))
         self.assertEqual(lua.eval('armor._klbq_armor_shield:value()'), 27)
         lua.execute('inv:Unequip(armor); defender.userid="KU_other"; inv:OnLoad(saved)')

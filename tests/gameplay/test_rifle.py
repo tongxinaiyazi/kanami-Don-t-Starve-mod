@@ -76,6 +76,96 @@ class Rifle(unittest.TestCase):
           TheNet.GetPVPEnabled=function()return false end
         ''')
 
+    def use_standard_health(self):
+        # Give native methods the same source metadata and class layout as DST.
+        for name in ('SetVal', 'GetMaxWithPenalty', 'CanFadeOut'):
+            source = vanilla('components/health.lua', 'function Health:'+name+'(')
+            self.lua.execute('assert(loadstring(...))()', source, '@scripts/components/health.lua')
+        self.lua.execute("""
+          hp=target.components.health; Health.__index=Health;setmetatable(hp,Health)
+          inst.prefab='klbq_kanami';inst.components.klbq_kanami=component
+          inst._klbq_string={set=function()end,value=function()return false end}
+          component.state.deadlines.passive=999
+          function block() blocked=(blocked or 0)+1 end
+          hp.SetVal=block
+          pre=0;minimum=0;deaths=0;credits=0
+          target.events.pre_health_setval=function()pre=pre+1 end
+          target.events.minhealth=function()minimum=minimum+1 end
+          target.events.death=function(_,d)deaths=deaths+1;credit=d.afflicter end
+          inst.events.killed=function()credits=credits+1 end
+          math.random=function()return .5 end
+        """)
+
+    def test_bullet_uses_native_class_under_unknown_instance_gate(self):
+        self.use_standard_health()
+        self.lua.execute("""
+          assert(shoot() and hp.currenthealth==950 and pre==1)
+          assert(not blocked and hp.SetVal==block)
+          hp:SetVal(0); assert(blocked==1 and hp.currenthealth==950)
+          ammo.prefab='klbq_ammo_fate';now=3
+          assert(shoot() and hp.currenthealth==650 and pre==2)
+          ammo.prefab='klbq_ammo_doom';now=6
+          assert(shoot() and hp.currenthealth==0 and pre==3)
+          assert(credit==inst and deaths==1 and credits==1 and worlddeath==1)
+        """)
+
+    def test_class_gate_independent_write_preserves_phases_and_death(self):
+        self.use_standard_health()
+        self.lua.execute("""
+          Health.SetVal=block;hp.SetVal=nil
+          assert(shoot() and hp.currenthealth==950 and pre==1)
+          ammo.prefab='klbq_ammo_fate';now=3
+          assert(shoot() and hp.currenthealth==650 and pre==2)
+          hp.minhealth=120;ammo.prefab='klbq_ammo_doom';now=6
+          assert(shoot() and hp.currenthealth==120 and minimum==1)
+          assert(deaths==0 and credits==0 and pre==3)
+          hp.minhealth=0;now=9
+          assert(shoot() and hp:IsDead() and minimum==2 and pre==4)
+          assert(not blocked and hp.SetVal==block and hp.causeofdeath==inst)
+          assert(credit==inst and deaths==1 and credits==1 and worlddeath==1)
+        """)
+
+    def test_callback_heal_never_causes_a_second_write(self):
+        self.use_standard_health()
+        self.lua.execute("""
+          Health.SetVal=block
+          target.events.healthdelta=function()hp.currenthealth=hp.currenthealth+25 end
+          assert(shoot() and hp.currenthealth==975 and pre==1 and not blocked)
+        """)
+
+    def test_class_gate_preserves_corpse_and_fade_behaviors(self):
+        self.use_standard_health()
+        self.lua.execute("""
+          Health.SetVal=block; ammo.prefab='klbq_ammo_doom'
+          hp.nofadeout=false;hp.destroytime=3
+          ErodeAway=function()end
+          target.DoTaskInTime=function(_,delay,fn)
+            assert(delay==3 and fn==ErodeAway);return 'erode'
+          end
+          assert(shoot() and target.erode_task=='erode' and not target.persists)
+          assert(target:HasTag('NOCLICK') and deaths==1)
+        """)
+        self.setUp()
+        self.use_standard_health()
+        self.lua.execute("""
+          Health.SetVal=block;ammo.prefab='klbq_ammo_doom'
+          CanEntityBecomeCorpse=function()return true end
+          target.IsAsleep=function()return false end
+          target.ListenForEvent=function(_,event,fn)assert(event=='entitysleep');sleep=fn end
+          target.sg={GoToState=function(_,state)assert(state=='corpse')end}
+          target.PushEventImmediate=function(_,event)corpse_event=event end
+          assert(shoot() and hp.is_corpsing and deaths==1)
+          sleep(target);assert(corpse_event=='forcecorpsereplace')
+        """)
+
+    def test_player_health_keeps_instance_defense(self):
+        self.use_standard_health()
+        self.lua.execute("""
+          target.tags.player=true;target.isplayer=true
+          require('klbq_kanami/compat').BulletSetVal(hp,800,'shot',inst)
+          assert(blocked==1 and hp.currenthealth==1000)
+        """)
+
     def test_finale_fx_for_all_rounds_host_client_and_dedicated(self):
         self.lua.execute("""
           created={}

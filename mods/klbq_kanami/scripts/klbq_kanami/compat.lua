@@ -17,6 +17,74 @@ local function FromMod(source,id,path)
     return source:sub(-#localpath)==localpath or source:sub(-#workshop)==workshop
 end
 
+-- DST 768513. Only used for a standard non-player Health whose class
+-- setter has been replaced. Property assignment still updates the replica.
+local function FinishCorpse(inst)
+    inst.sg:GoToState("corpse")
+    inst:PushEventImmediate("forcecorpsereplace")
+end
+
+local function IndependentSetVal(h,value,cause,attacker)
+    local inst,old=h.inst,h.currenthealth
+    local ceiling=h:GetMaxWithPenalty()
+    local floor=math.min(h.minhealth or 0,ceiling)
+    inst:PushEvent("pre_health_setval",{old_health=old,val=value})
+    -- Never overwrite a transition completed by a synchronous listener.
+    if not inst:IsValid() or inst.components.health~=h or h.currenthealth~=old then return end
+    h.currenthealth=math.max(floor,math.min(value,ceiling))
+    if value<=floor then
+        inst:PushEvent("minhealth",{cause=cause,afflicter=attacker})
+    end
+    if old<=0 or h.currenthealth>0 then return end
+
+    h.causeofdeath=attacker
+    local corpse=CanEntityBecomeCorpse(inst)
+    TheWorld:PushEvent("entity_death",{inst=inst,afflicter=attacker,cause=cause,corpsing=corpse})
+    inst:PushEvent("death",{afflicter=attacker,cause=cause,corpsing=corpse})
+    h.is_corpsing=corpse
+    NotifyPlayerProgress("TotalEnemiesKilled",1,attacker)
+    if h:CanFadeOut() then
+        inst.persists=false
+        inst:AddTag("NOCLICK")
+        inst.erode_task=inst:DoTaskInTime(h.destroytime or 2,ErodeAway)
+    elseif corpse then
+        if inst:IsAsleep() then FinishCorpse(inst)
+        else inst:ListenForEvent("entitysleep",FinishCorpse) end
+    end
+end
+
+local function NativeHealthMethod(fn)
+    if type(fn)~="function" then return false end
+    local path=Source(fn):gsub("^@","")
+    return path=="scripts/components/health.lua" or path=="components/health.lua"
+        or path:match("/scripts/components/health%.lua$")~=nil
+end
+
+local function StandardWriter(h)
+    local inst=h.inst
+    if not inst or inst.isplayer or not inst.HasTag or inst:HasTag("player") or not debug or not debug.getinfo then return end
+    local class=getmetatable(h)
+    if type(class)~="table" or not NativeHealthMethod(class.GetMaxWithPenalty)
+        or not NativeHealthMethod(class.CanFadeOut) then return end
+    if NativeHealthMethod(class.SetVal) then return class.SetVal end
+    return IndependentSetVal
+end
+
+-- Keep form transitions, boss counters and cause normalization. Ordinary
+-- instance overrides on standard NPCs need not be identified by mod ID.
+local function PreserveSetter(fn)
+    if type(fn)~="function" then return false end
+    local src=Source(fn)
+    return FromMod(src,"2886753796","shadowworld.lua")
+        or FromMod(src,"2886753796","epic/epic_ruin.lua")
+        or FromMod(src,"2886753796","common/bugfix.lua")
+        or FromMod(src,"3442966746","systems/shadowworld/lifecycle.lua")
+        or FromMod(src,"3442966746","systems/epic_cross/epic_ruin.lua")
+        or FromMod(src,"3442966746","core/compat/vanilla_fixes.lua")
+        or FromMod(src,"3442966746","gameplay/hard/bosses/beequeen.lua")
+        or FromMod(src,"3442966746","gameplay/hard/bosses/toadstool.lua")
+end
+
 -- Only identify installed limiters with both a matching source and closure.
 -- Collect inner hooks first so two adjacent gates work in either load order.
 local function FindGates(health)
@@ -68,8 +136,10 @@ local function InvokeBullet(scope,val,cause,afflicter)
     return unpack(result,2,result.n)
 end
 
-local function WrapGate(scope,gate)
+local function WrapGate(scope,gate,writer)
     local _,base=debug.getupvalue(gate.fn,gate.base)
+    -- Keep the known adapter chain, including its shadow HP bookkeeping.
+    if writer and not PreserveSetter(base) then base=writer end
     return function(self,value,why,who,...)
         local token=scope.tokens[#scope.tokens]
         if not token or token.used[gate] or scope.depth~=token.depth or self~=scope.health
@@ -92,12 +162,23 @@ function M.BulletSetVal(health,val,cause,afflicter)
     local running=bulletscopes[health]
     if running then return InvokeBullet(running,val,cause,afflicter) end
     local gates=FindGates(health)
-    if not gates then return health:SetVal(val,cause,afflicter) end
+    -- Pick a single writer before applying damage. Never retry after an
+    -- event, an exception, a phase transition or a smaller-than-expected hit.
+    local writer=val<health.currenthealth and StandardWriter(health) or nil
+    if not gates then
+        local setter=health.SetVal
+        if writer and health.I40Newhealth==nil and not PreserveSetter(setter) then
+            setter=writer
+        end
+        return setter(health,val,cause,afflicter)
+    end
     local scope={health=health,depth=0,tokens={}}
     local oldslot=rawget(health,"SetVal")
     local root=health.SetVal
-    for _,gate in ipairs(gates) do
-        gate.wrapper=WrapGate(scope,gate)
+    -- Only replace the innermost delegate. An intermediate wrapper may
+    -- forward to another gate which still needs to synchronize shadow HP.
+    for i,gate in ipairs(gates) do
+        gate.wrapper=WrapGate(scope,gate,i==1 and writer or nil)
         if gate.parent then debug.setupvalue(gate.parent,gate.index,gate.wrapper)
         else root=gate.wrapper end
     end

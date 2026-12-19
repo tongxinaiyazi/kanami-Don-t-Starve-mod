@@ -5,7 +5,7 @@ M.KEYS = {"chop", "mine", "dig", "tough"}
 M.SAMPLES = {goldenaxe = "chop", goldenpickaxe = "mine",
     goldenshovel = "dig", multitool_axe_pickaxe = "tough", walrus_tusk = "speed", greengem = "efficiency"}
 M.SPEED_MULT = 1.25
-M.MAX_EFFICIENCY_GEMS = 4
+M.MAX_EFFICIENCY_GEMS = 5
 M.DIRTY = "klbq_imprintdirty"
 local LABELS = {chop = "砍伐", mine = "采矿", dig = "挖掘", tough = "坚硬作业"}
 -- Verified against SGwilson in the installed scripts.zip. The preparation

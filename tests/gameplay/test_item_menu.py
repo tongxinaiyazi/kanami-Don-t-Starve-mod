@@ -16,7 +16,7 @@ class ItemMenu(unittest.TestCase):
             lua.execute(archive.read("scripts/class.lua").decode())
             lua.execute("package.preload['screens/redux/scrapbookdata']=function()\n" +
                         archive.read("scripts/screens/redux/scrapbookdata.lua").decode() + "\nend")
-        for module in ("klbq_kanami/item_menu","klbq_resources/catalog","widgets/klbq_item_menu","widgets/klbq_panel"):
+        for module in ("klbq_kanami/search","klbq_kanami/search_data","klbq_kanami/item_menu","klbq_resources/catalog","widgets/klbq_item_menu","widgets/klbq_panel"):
             path = ROOT/"mods/klbq_kanami/scripts"/(module+".lua")
             lua.execute("package.preload[...]=function()\n"+path.read_text(encoding="utf8")+"\nend",module)
         lua.execute("""
@@ -42,7 +42,21 @@ class ItemMenu(unittest.TestCase):
           ThePlayer=p;active=p.HUD
           TheFrontEnd={GetActiveScreen=function()return active end,PushScreen=function(_,s)active=s end,
               PopScreen=function(_,s) s:OnDestroy();active=p.HUD end}
-          Prefabs=setmetatable({},{__index=function()return true end})
+          STRINGS={NAMES={}}
+          Prefabs={}
+          for _,record in pairs(require('screens/redux/scrapbookdata')) do
+            if record.prefab then Prefabs[record.prefab]={fn=function() end} end
+          end
+          local mod={Prefabs={}}
+          ModManager={GetEnabledModNames=function()return {"test"} end,GetMod=function() return mod end}
+          function register(id,name)
+            Prefabs[id]={name=id,fn=function() end}
+            mod.Prefabs[id]=Prefabs[id]
+            STRINGS.NAMES[id:upper()]=name
+          end
+          function GetInventoryItemAtlas(tex) if tex:find("^klbq_") then return "items" end end
+          register("klbq_finale","谢幕曲")
+          for i=1,20 do register("klbq_resource_"..i,"材料") end
           spawned=0
           function SpawnPrefab(id)
             spawned=spawned+1
@@ -89,6 +103,35 @@ class ItemMenu(unittest.TestCase):
           enabled=false;M.Install(env);try();assert(spawned==3)
         """)
 
+    def test_auto_catalog_mod_drops_recipes_and_exclusions(self):
+        self.lua.execute("""
+          register("mystery_tonic","神秘药水")
+          register("mystery_fx","光")
+          register("mystery_house","房子")
+          register("mystery_character","角色")
+          register("mystery_placer","预览")
+          register("mystery_skin","皮肤")
+          MODCHARACTERLIST={"mystery_character"}
+          PREFAB_SKINS={hat={"mystery_skin"}}
+          Prefabs.recipe_item={fn=function()end}
+          AllRecipes={test={product="recipe_item",image="other.tex",atlas="items.xml"},
+                      house={product="mystery_house",placer="mystery_placer"}}
+          M.Install(env)
+          register("klbq_ember_core","弦海信标·余烬核心")
+          register("klbq_resource_stringsea_beacon","弦海信标")
+          local list=M.Catalog(_G)
+          assert(list.klbq_ember_core and not list.klbq_resource_stringsea_beacon)
+          assert(spawned==0 and list.mystery_tonic.group==9)
+          assert(list.recipe_item.tex=="other.tex" and list.recipe_item.atlas=="items.xml")
+          assert(not list.mystery_fx and not list.mystery_house and not list.mystery_character)
+          assert(not list.mystery_placer and not list.mystery_skin)
+          give(p,"mystery_tonic",1)
+          assert(given.prefab=="mystery_tonic" and spawned==1)
+          TheWorld={ismastersim=true}
+          Prefabs.mystery_tonic=nil
+          assert(not M.Catalog(_G).mystery_tonic)
+        """)
+
     def test_focus_search_paging_and_click(self):
         self.lua.execute("""
           local noop=function()end
@@ -115,10 +158,17 @@ class ItemMenu(unittest.TestCase):
           active.tabs[2].click();assert(active.page==1 and #active.matches>18)
           active.tabs[1].click();active.search:SetEditing(true)
           active.search:SetString('金块');active:OnUpdate();press()
-          assert(#active.matches==1 and active.cells[1].entry.id=='goldnugget')
+          assert(#active.matches==2 and active.cells[1].entry.id=='goldnugget')
+          assert(active.cells[2].entry.id=='lucky_goldnugget')
           active.amounts[2].click();active.cells[1].click();assert(count==10)
           active.search:SetString('GOLDNUGGET');active.search.OnTextEntered()
           assert(#active.matches==2 and active.cells[3].entry==nil)
+          for _,s in ipairs({'绿宝石','lvbaoshi','lbs','greengem','green gem'}) do
+            active.search:SetString(s);active.search.OnTextEntered()
+            local found=false
+            for _,item in ipairs(active.matches) do if item.id=='greengem' then found=true end end
+            assert(found,s)
+          end
           press();assert(active==p.HUD)
           press();ghost=true;active:OnUpdate();assert(active==p.HUD)
         """)

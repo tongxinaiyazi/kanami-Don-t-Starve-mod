@@ -37,7 +37,7 @@ own_tools={'build_kanami_assets.py','kanami_score_fx.py','kanami_shot_fx.py','de
            'paint_kanami_turnaround.py',
            'test_build_kanami_template.py',
            'build_kanami_region_score.py','build_kanami_imprint_turf.py',
-           'build_kanami_farm_bed.py',
+           'build_kanami_farm_bed.py','build_kanami_search.py','build_kanami_vault.py',
            'build_kanami_defenses.py','build_kanami_defense_catalog.py','build_kanami_terminal_halves.py',
            'compare_kanami_native_body.py','register_kanami_legs_v2.py','assemble_kanami_body_v2.py',
            'render_kanami_body_v2.py','preview_body_contract.py','preview_body_joints.py',

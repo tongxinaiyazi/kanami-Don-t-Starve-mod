@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Build name="klbq_vault">
+  <Symbol name="idlebase">
+    <Frame framenum="0" duration="1" x="0" y="-112" w="256" h="256" image="idlebase_0" />
+  </Symbol>
+  <Symbol name="idlegem">
+    <Frame framenum="0" duration="1" x="0" y="-112" w="256" h="256" image="idlegem_0" />
+  </Symbol>
+  <Symbol name="resonancebase">
+    <Frame framenum="0" duration="1" x="0" y="-112" w="256" h="256" image="resonancebase_0" />
+  </Symbol>
+  <Symbol name="resonancegem">
+    <Frame framenum="0" duration="1" x="0" y="-112" w="256" h="256" image="resonancegem_0" />
+  </Symbol>
+</Build>

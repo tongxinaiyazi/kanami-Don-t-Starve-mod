@@ -11,31 +11,74 @@ local groups = {
     tool=6, tackle=6, seafaring=6, trap=6, riding=6,
     element=7, turf=7,
 }
-local catalog
-local function Catalog()
-    if catalog then return catalog end
-    catalog = {}
-    local function Add(id, group, tex)
-        if id and not catalog[id] then
-            catalog[id] = {id=id, group=group, tex=tex or id..".tex"}
-        end
-    end
-    for _, id in ipairs({"klbq_finale","klbq_ammo_heart","klbq_ammo_fate","klbq_ammo_doom",
-        "klbq_singularity","klbq_omurice","klbq_crystal","klbq_blade","klbq_crossbow",
-        "klbq_requiem","klbq_imprint_tool","klbq_region_score","klbq_string_armor",
-        "klbq_thermal_amulet","klbq_terminal_left","klbq_terminal_right","turf_klbq_imprint"}) do
-        Add(id, 2)
-    end
-    Add("klbq_ember_core", 2, "klbq_resource_stringsea_beacon.tex")
-    for _, item in ipairs(require("klbq_resources/catalog").items) do Add(item.prefab, 2) end
-    -- Only inventory categories. Never accept an arbitrary prefab from the client.
-    for _, data in pairs(require("screens/redux/scrapbookdata")) do
-        if data.type == "food" or data.type == "item" then
-            Add(data.prefab, data.type == "food" and 3 or groups[data.subcat] or 8, data.tex)
-        end
-    end
-    return catalog
+-- Build once per world, on demand, after the mods have registered their
+-- prefabs. Never instantiate arbitrary prefabs to discover their components.
+local catalog,world
+local icons={
+    klbq_ember_core="klbq_resource_stringsea_beacon.tex",
+    klbq_vault_pack="klbq_vault.tex",
+}
+local function Internal(id)
+    return id:find("_placer$") or id:find("_classified$") or id:find("_builder$")
+        or id:find("_fx%d*$") or id:find("^fx_") or id:find("^buff_") or id:find("_buff$")
+        or id:find("^debuff_") or id:find("_projectile$") or id:find("_spawner$")
+        or id:find("_controller$") or id:find("_worldgen$") or id:find("_blueprint_")
 end
+
+local function Catalog(G)
+    if catalog and world==G.TheWorld then return catalog end
+    local list,blocked,mods,recipes={},{},{},{}
+    for _,id in ipairs(G.MODCHARACTERLIST or {}) do blocked[id]=true end
+    for _,id in ipairs(G.DST_CHARACTERLIST or {}) do blocked[id]=true end
+    for _,skins in pairs(G.PREFAB_SKINS or {}) do
+        if type(skins)=="table" then
+            for _,skin in pairs(skins) do blocked[skin]=true end
+        end
+    end
+    for _,record in pairs(require("screens/redux/scrapbookdata")) do
+        local id=record.prefab
+        if id and (record.type=="food" or record.type=="item") then
+            list[id]={id=id,group=record.type=="food" and 3 or groups[record.subcat] or 8,
+                tex=record.tex or id..".tex"}
+        elseif id then
+            blocked[id]=true
+        end
+    end
+    for _,recipe in pairs(G.AllRecipes or {}) do
+        local id=recipe.product
+        if type(id)=="string" then
+            if recipe.placer then blocked[id]=true
+            else recipes[id]=recipe end
+        end
+    end
+    local manager=G.ModManager
+    if manager then
+        for _,key in ipairs(manager:GetEnabledModNames()) do
+            local mod=manager:GetMod(key)
+            for _,entry in pairs(mod and mod.Prefabs or {}) do
+                if entry.name then mods[entry.name]=true end
+            end
+        end
+    end
+    for id,prefab in pairs(G.Prefabs) do
+        if type(id)=="string" and not list[id] and not blocked[id] and not Internal(id)
+            and not prefab.is_skin and prefab.fn then
+            local recipe=recipes[id]
+            local tex=icons[id] or (recipe and type(recipe.image)=="string" and recipe.image) or id..".tex"
+            local atlas=recipe and recipe.atlas or G.GetInventoryItemAtlas(tex,true)
+            local named=G.STRINGS.NAMES[id:upper()]
+            if recipe or atlas or (mods[id] and named) then
+                local own=id:find("^klbq_") or id=="turf_klbq_imprint"
+                list[id]={id=id,group=own and 2 or mods[id] and 9 or 8,tex=tex,atlas=atlas}
+            end
+        end
+    end
+    -- The embedded resource pack registers a separate item with the same icon.
+    if list.klbq_ember_core then list.klbq_resource_stringsea_beacon=nil end
+    catalog,world=list,G.TheWorld
+    return list
+end
+M.Catalog=Catalog
 
 function M.Install(env)
     local G = env.GLOBAL
@@ -52,10 +95,10 @@ function M.Install(env)
         local now = G.GetTime()
         if now < (c.next_item_request or 0) then return end
         c.next_item_request = now + .12
-        if not Catalog()[id] or not G.Prefabs[id] then return end
-        local item = G.SpawnPrefab(id)
+        if not Catalog(G)[id] or not G.Prefabs[id] then return end
+        local ok,item = pcall(G.SpawnPrefab,id)
         local count = 0
-        if item and item:IsValid() then
+        if ok and item and item:IsValid() then
             if item.components.inventoryitem then
                 count = 1
                 local stack = item.components.stackable
@@ -90,7 +133,7 @@ function M.Install(env)
             if not menu.search.editing then closing = menu end
         elseif not menu and screen == p.HUD and not p.HUD:IsChatInputScreenOpen() then
             local Menu = require("widgets/klbq_item_menu")
-            menu = Menu(p, Catalog(), Request, function() menu = nil end)
+            menu = Menu(p, Catalog(G), Request, function() menu = nil end)
             G.TheFrontEnd:PushScreen(menu)
         end
     end)

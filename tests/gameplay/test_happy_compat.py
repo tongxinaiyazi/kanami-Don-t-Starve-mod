@@ -195,7 +195,7 @@ class HappyCompat(HappyFixture):
 
 
 class ToadstoolCompat(HappyFixture):
-    def install(self, armor_first=False, with_armor=True):
+    def install(self, armor_first=False, with_armor=True, intermediate=False):
         self.lua.execute("""
           inst.prefab='klbq_kanami';inst.components.klbq_kanami=component
           inst._klbq_string={set=function()end,value=function()return false end}
@@ -229,7 +229,13 @@ class ToadstoolCompat(HappyFixture):
         if armor_first:
             shield();limiter()
         else:
-            limiter();shield()
+            limiter()
+            if intermediate:
+                self.lua.execute("""
+                  local oldSetVal=hp.SetVal
+                  hp.SetVal=function(...) forwarded=true;return oldSetVal(...) end
+                """)
+            shield()
         load('3442966746','gameplay/hard/bosses/toadstool.lua',
              'local function doDamageDeltaList','local function SetupMushroomSproutWorkable',
              'InitDamageAccumulate(target)')
@@ -287,6 +293,25 @@ class ToadstoolCompat(HappyFixture):
           assert(hp.currenthealth==199000 and hp.I40Newhealth==199000)
           assert(target.epicarmor2hm.totalDelta==1000 and hp.I40HurtNum==1)
         """)
+
+    def test_class_gate_with_real_super_limit_shield_and_toadstool_callbacks(self):
+        for first in (True,False):
+            with self.subTest(armor_first=first):
+                self.setUp()
+                test_rifle.Rifle.use_standard_health(self)
+                self.lua.execute("hp.SetVal=nil;Health.SetVal=block")
+                self.install(first,intermediate=not first)
+                self.lua.execute("""
+                  hp.I40HurtNum=1;target.epicarmor2hm.timer={}
+                  ammo.prefab='klbq_ammo_fate';assert(shoot())
+                  assert(hp.currenthealth==194000 and hp.I40Newhealth==194000)
+                  assert(target.damage_accumulate_2hm.totalDelta==6000)
+                  now=3;ammo.prefab='klbq_ammo_doom';assert(shoot())
+                  assert(hp:IsDead() and hp.I40Newhealth==0 and not blocked)
+                  assert(deaths==1 and pre==2 and hp.SetVal==root)
+                """)
+                if not first:
+                    self.assertTrue(self.lua.eval('forwarded'))
 
     def test_super_limit_alone_keeps_ordinary_hit_counter_and_health_in_sync(self):
         self.install(with_armor=False)

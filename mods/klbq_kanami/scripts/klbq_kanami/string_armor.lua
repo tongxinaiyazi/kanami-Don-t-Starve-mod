@@ -1,4 +1,4 @@
-local M = {CHARGE_COOLDOWN = 3, BASE_CAPACITY = 50}
+local M = {BASE_CAPACITY = 50}
 local NAME = "klbq_string_armor"
 local AMULET = "klbq_thermal_amulet"
 local MATERIAL = "klbq_resource_base_string"
@@ -51,10 +51,6 @@ local function Flash(owner)
     end
 end
 
-local function RecordHarm(inst)
-    inst._klbq_armor_readytime = GetTime() + M.CHARGE_COOLDOWN
-end
-
 local function CanAbsorb(health, cause)
     return not health._ignore_maxdamagetakenperhit and cause ~= "hunger"
         and cause ~= "builder" and cause ~= "statue_attune"
@@ -68,7 +64,6 @@ local function Absorb(health, amount, overtime, cause, afflicter, weapon)
 
     local rest = amount + armor.shield
     armor:SetShield(math.max(0, rest))
-    RecordHarm(owner)
     Flash(owner)
     health._klbq_armor_absorptions = (health._klbq_armor_absorptions or 0) + 1
 
@@ -264,10 +259,9 @@ function M.Charge(doer, item, fuel)
     local armor = GetWornArmor(doer)
     local health = doer.components.health
     if armor == nil or armor.spending or item ~= armor.inst or health == nil or health:IsDead() or doer:HasTag("playerghost") then return false end
-    local remaining = (doer._klbq_armor_readytime or 0) - GetTime()
-    if remaining > 0 then return false, string.format("还需等待 %d 秒才能充能。", math.ceil(remaining)) end
-    local space = math.floor((armor.max_shield - armor.shield + EPSILON) / CHARGE)
-    if space <= 0 then return false, "护盾缺口不足 10 点。" end
+    local missing = armor.max_shield - armor.shield
+    if missing <= 0 then return false, "护盾已满。" end
+    local space = math.max(1, math.ceil((missing - EPSILON) / CHARGE))
     local stack = fuel.components.stackable
     local count = stack and stack:StackSize() or 1
     local charges = math.min(space, math.floor(count / COST))
@@ -326,12 +320,6 @@ function M.Install(env, capacity)
     M.Configure(capacity)
     env.AddComponentPostInit("health", InstallHealth)
     env.AddComponentPostInit("combat", InstallCombat)
-    env.AddPlayerPostInit(function(inst)
-        if not G.TheWorld.ismastersim then return end
-        inst:ListenForEvent("healthdelta", function(owner, data)
-            if data and data.newpercent < data.oldpercent then RecordHarm(owner) end
-        end)
-    end)
     env.AddClassPostConstruct("widgets/itemtile", InstallItemTooltip)
 
     charge_action = G.Action({priority = 3, rmb = true, do_not_locomote = true, mount_valid = true})

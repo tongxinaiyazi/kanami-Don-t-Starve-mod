@@ -89,9 +89,8 @@ end
 -- damage intentionally keeps Normal/Planar/TrueDamage and their normal limits.
 -- Mirrored from this installation's Health:DoDelta, with per-hit caps and
 -- deltamodifierfn omitted: either may implement private damage/time gates.
--- Explicit phase invulnerability, native HP redirects, SetVal/minhealth and
--- normal absorption still belong to the target. A mod that combines a private
--- HP system or rate gate with redirect/SetVal needs a tested Compat adapter.
+-- Keep redirects, absorption and phase invulnerability here. Compat selects
+-- the health writer and preserves minhealth and death callbacks.
 local function HealthPercent(health)
     return health.GetPercent and health:GetPercent()
         or (health.maxhealth and health.currenthealth/health.maxhealth or 0)
@@ -445,9 +444,7 @@ function M.Execute(attacker, target)
         combat.lastattacker=attacker;combat.lastwasattackedtime=GetTime()
         combat.lastattacktype="projectile";combat.laststimuli="klbq_doom"
     end
-    -- SetVal is the canonical health transition (minhealth/death/world event/
-    -- loot/phase callbacks). Do not Remove, kill subsequent forms, or disable
-    -- a third party's defenses. Bypasses DoDelta's invulnerability and cap.
+    -- Select the writer once, preserving the target's minimum and death events.
     local before=health.currenthealth
     local oldpercent=HealthPercent(health)
     local cause=attacker.nameoverride or attacker.prefab or "klbq_doom"
