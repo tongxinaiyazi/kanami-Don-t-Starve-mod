@@ -1,8 +1,8 @@
 # 香奈美 · 谢幕曲
 
-《饥荒联机版》角色模组，当前工程版本为 **3.5.1**，房主与加入者均需安装。
+《饥荒联机版》角色模组，当前工程版本为 **3.5.2**，房主与加入者均需安装。
 
-3.5.1 超弦奇点使用原版耐久、堆叠数量与新鲜度显示。[3.5.1 更新清单](发布资料/klbq_kanami_v3_5_1/更新清单.md)
+3.5.2 修复与 Gem Core 同时启用时超弦奇点制作不扣料的问题。[3.5.2 更新清单](发布资料/klbq_kanami_v3_5_2/更新清单.md)
 
 3.3.0 新增香奈美的吊坠，重绘演出领域并更新谢幕曲三种弹药特效。[3.3.0 更新清单](发布资料/klbq_kanami_v3_3_0/更新清单.md)
 
@@ -49,4 +49,4 @@ git commit -m "Release X.Y.Z"
 git push origin main
 ```
 
-运行包与工程 ZIP 位于项目 `dist`。工坊上传器使用约定目录 `D:\SOFTWARE\DSTWorkshop\klbq_kanami`，发布文案同步到其上级目录。每次用户要求准备发布包，都应完成对应 Git 提交、推送并核对远端提交。具体约定见 [AGENTS.md](AGENTS.md)，当前版本验证见 [3.5.1 发布记录](docs/reports/release-3.5.1.md)。
+运行包与工程 ZIP 位于项目 `dist`。工坊上传器使用约定目录 `D:\SOFTWARE\DSTWorkshop\klbq_kanami`，发布文案同步到其上级目录。每次用户要求准备发布包，都应完成对应 Git 提交、推送并核对远端提交。具体约定见 [AGENTS.md](AGENTS.md)，当前版本验证见 [3.5.2 发布记录](docs/reports/release-3.5.2.md)。

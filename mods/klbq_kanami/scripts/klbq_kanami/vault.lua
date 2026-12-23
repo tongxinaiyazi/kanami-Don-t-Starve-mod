@@ -61,6 +61,28 @@ local function installInventory(inv)
         end
         return plan
     end
+    -- Gem Core builds its removal plan from FindCraftingItems instead of
+    -- GetCraftingIngredient. Supply actual stack entities to its allocator.
+    local find=inv.FindCraftingItems
+    if find then
+        function inv:FindCraftingItems(predicate,...)
+            local items=find(self,predicate,...)
+            local v=craftingVault(self.inst)
+            if not v then return items end
+            local function eligible(item)
+                return not item:HasTag("nocrafting") and predicate(item)
+            end
+            for _,page in ipairs(v.pages) do
+                local c=page.components.container
+                if c.FindCraftingItems then
+                    for _,item in ipairs(c:FindCraftingItems(eligible,true)) do
+                        items[#items+1]=item
+                    end
+                end
+            end
+            return items
+        end
+    end
     function inv:RemoveItem(item,whole,all,keep,...)
         local owner=all and item and item.components.inventoryitem and item.components.inventoryitem.owner
         if owner and owner.prefab=="klbq_vault_page" and owner.vault and owner.vault==craftingVault(self.inst) then
