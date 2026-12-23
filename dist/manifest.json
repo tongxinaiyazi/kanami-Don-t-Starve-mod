@@ -1,12 +1,12 @@
 {
-  "version": "3.5.0",
+  "version": "3.5.1",
   "runtime_files": {
     "modicon.tex": "ed771e3037884b1a90beaeca97ce166131c52a724213e9e3a193c880964d63ea",
     "modicon.xml": "9630d9e5c523d1be10f6996f7be351e87c8828389edf4e4744a17c11f84adcaa",
-    "modinfo.lua": "89f536d8d51f8e5014cf49b4dfd6b2eea6e4ce3c3a545c09ee58f6a1cc87f8a7",
-    "modmain.lua": "ee4165707e2559122496c28776d2d21164071b5f9fa6de6bf7d20ab4b0492856",
+    "modinfo.lua": "c12c16e7151d3cae24111b6c26d64d9d282490ee2a851875382a28e7d0081a34",
+    "modmain.lua": "67517b02c8fcf77082dc3ef78a9c8376c143be21ccfefd33f0d4f7d8ee6698f3",
     "modworldgenmain.lua": "0d6a25ef2b4b21be3f07ecf0bd3bb5e3ddc9cfbf8d6820832cf9ff2177cdcb8e",
-    "README.md": "b8ead3548300eb9a2725e21897d16b255c9c2d063becc85f29ea117fcd325d3b",
+    "README.md": "d3c67a049b408394f03c698955aada86067fbbb273d9ff3d5b5c47d185bc1334",
     "anim/ghost_klbq_kanami_build.zip": "3ecf71926ff6eff3ca9a5f60ab52115fc7786d5d42a4308914c4d6cfd190cd1b",
     "anim/klbq_ammo_doom.zip": "3ee8968e15e321987956d1f4d0c4045ef9ad915c4e7084b8644a2631cbd24df0",
     "anim/klbq_ammo_fate.zip": "6ddc0cfc91b1a993430952767791e415b6c050327307bedc9ae6d4e34d7fc337",
@@ -85,7 +85,7 @@
     "scripts/components/klbq_kanami.lua": "60a6d22a2b514396a9d2dd2c75130822af30eb5ea54c35e4d81b33a30d4cc461",
     "scripts/components/klbq_regiontiles.lua": "164429f0c6aa7f719da7a31fd46b55bd4e8be9bda544c16be970cc65fa9e0faf",
     "scripts/components/klbq_string_armor.lua": "97cda53115cfc3c9339278627c181716805142522d463641ede6a2b2e6ce4a7b",
-    "scripts/components/klbq_vault.lua": "bd2f2b91e0c5e5fa3f95a6da83ec929be9182e63879568b3835f63419f0a4484",
+    "scripts/components/klbq_vault.lua": "495c39e117822cbf7d4127fec54490ea8eec593013eae91b0084f1e137b9032c",
     "scripts/klbq_kanami/agriculture.lua": "77af6ab8786c165e287060cf5950e0723f0fca3d99bfbeae27b7dd4f9fb9eb9d",
     "scripts/klbq_kanami/bablo.lua": "89af64a8973cd78ff8a38bf02141efca0b9d2bc9e9440b47076eb5ab3d80d47d",
     "scripts/klbq_kanami/bag.lua": "3bc613c231c984248cc6da528cbadfd622433e3fd993d47dd40ba9a12970e189",
@@ -158,19 +158,19 @@
     "scripts/widgets/klbq_kanami_shotbar.lua": "2070f3329f86e75a0489e464b39e7547a7f95485c24da4dfda6b325f635692ef",
     "scripts/widgets/klbq_panel.lua": "b33b8caca8e1763f96271270f44ff24278ebca74a65294b84293bdcd73f860ba",
     "scripts/widgets/klbq_regionscreen.lua": "35563547ba497f8bb7f9579dd04b7c3668e99a2f39e2837ef474dff224750676",
-    "scripts/widgets/klbq_vault.lua": "4d0195ce13fd3ece5faf6e0057499876e2a867e1f04c551a4b3316318afe5d55"
+    "scripts/widgets/klbq_vault.lua": "633f138913e6547793e088920c5db60d0ecfcabf4029844fe34b31c14ae0f15b"
   },
   "packages": [
     {
-      "file": "klbq_kanami-3.5.0-dst.zip",
-      "bytes": 7382418,
-      "sha256": "8d30f4e4e8a9fb0c8017022f35a2e742ec2f03e14b0a899699c64261eaa80f11",
+      "file": "klbq_kanami-3.5.1-dst.zip",
+      "bytes": 7382823,
+      "sha256": "c206c53e48f4826e7c31d166add8791063116d3a53eaaf830006191287cc0bdc",
       "entries": 158
     },
     {
-      "file": "klbq_kanami-3.5.0-source-art.zip",
-      "bytes": 172186307,
-      "sha256": "667e266c7b039066931b5a0683f892a543f014d9bd6253ed21d204364551dbcc",
+      "file": "klbq_kanami-3.5.1-source-art.zip",
+      "bytes": 172186666,
+      "sha256": "f8cf7674af7d2c94c9dee156f01d8d2626aa13ce8af6a1893876471b75724ccf",
       "entries": 2149
     }
   ],

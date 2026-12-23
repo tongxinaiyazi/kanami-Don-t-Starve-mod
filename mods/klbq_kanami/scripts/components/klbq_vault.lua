@@ -247,7 +247,12 @@ local function condition(item)
     local c=item.components
     local source=c.armor or c.perishable or c.finiteuses or c.fueled
     if source then
-        return math.ceil(math.max(0,math.min(1,source:GetPercent()))*100),source==c.perishable
+        local value=math.max(0,math.min(1,source:GetPercent()))
+        local stage=false
+        if source==c.perishable and (c.edible or item:HasTag("show_spoilage")) then
+            stage=item:HasTag("fresh") and "fresh" or item:HasTag("stale") and "stale" or "spoiled"
+        end
+        return math.ceil(value*100),stage,value
     end
     return false,false
 end
@@ -315,10 +320,11 @@ function Vault:View(session)
         local entry=found[i]
         local item=entry.item
         local ii=item.components.inventoryitem
-        local percent,perish=condition(item)
+        local percent,stage,value=condition(item)
         if percent then session.dynamic[item]=percent end
         rows[#rows+1]={item.GUID,item.prefab,entry.n,(ii.imagename or item.prefab)..".tex",
-            ii.atlasname or "",session.favorites and session.favorites[item.prefab] or false,percent,perish}
+            ii.atlasname or "",session.favorites and session.favorites[item.prefab] or false,percent,stage,
+            item.components.stackable~=nil,value or false,item:HasTag("hide_percentage")}
         session.visible[item.GUID]=entry.page
     end
     return {upgraded=self.upgraded,materials=materials,items=rows,start=start,used=used,total=#found}

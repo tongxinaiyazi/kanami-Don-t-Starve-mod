@@ -1,4 +1,6 @@
 local Widget=require("widgets/widget")
+local ItemTile=require("widgets/itemtile")
+local UIAnim=require("widgets/uianim")
 local Image=require("widgets/image")
 local Button=require("widgets/imagebutton")
 local Text=require("widgets/text")
@@ -11,17 +13,18 @@ local filters={
 local function slot(panel)
     local b=Button("images/hud.xml","inv_slot.tex")
     b:ForceImageSize(64,64)
-    b.fresh=b:AddChild(Image("images/global.xml","square.tex"))
-    b.fresh:SetClickable(false)
-    b.fresh:SetSize(54,54)
-    b.icon=b:AddChild(Image("images/global.xml","square.tex"))
+    -- Private pages send rows, not network entities. Use the native display
+    -- methods without attaching ItemTile inventory listeners to a fake entity.
+    local tile=b:AddChild(Widget("VaultItemTile"))
+    b.tile=tile
+    tile.item={HasTag=function(_,tag)
+        return tag==tile.stage or (tag=="hide_percentage" and tile.hidepercent)
+    end}
+    tile.meter=tile:AddChild(Widget("SpoilageLayer"))
+    b.icon=tile:AddChild(Image("images/global.xml","square.tex"))
     b.icon:SetClickable(false)
-    b.count=b:AddChild(Text(NUMBERFONT,28,""))
-    b.count:SetClickable(false)
-    b.count:SetPosition(0,20)
-    b.percent=b:AddChild(Text(NUMBERFONT,22,""))
-    b.percent:SetClickable(false)
-    b.percent:SetPosition(4,-19)
+    tile.fallback=tile:AddChild(Text(NUMBERFONT,28,""))
+    tile.fallback:SetClickable(false)
     b.star=b:AddChild(Image(CRAFTING_ICONS_ATLAS,"filter_favorites.tex"))
     b.star:SetClickable(false)
     b.star:SetSize(20,20)
@@ -57,11 +60,13 @@ end
 
 local function paint(b,item)
     b.entry=item
-    b.fresh:Hide()
-    b.percent:SetString("")
+    local tile=b.tile
+    tile.meter:Hide()
+    if tile.percent then tile.percent:SetString("") end
+    if tile.quantity then tile.quantity:SetString("") end
+    tile.fallback:SetString("")
     b.icon:Hide()
     b.star:Hide()
-    b.count:SetString("")
     b:SetTooltip(nil)
     if not item then return end
     local name=STRINGS.NAMES[item[2]:upper()] or item[2]
@@ -69,23 +74,36 @@ local function paint(b,item)
     if atlas=="" then atlas=GetInventoryItemAtlas(tex,true) or GetScrapbookIconAtlas(tex) end
     if atlas then
         b.icon:SetTexture(atlas,tex)
-        b.icon:SetSize(60,60)
+        b.icon:SetSize(64,64)
         b.icon:Show()
-        if item[3]>1 then b.count:SetString(tostring(item[3])) end
     else
-        b.count:SetTruncatedString(name,62,nil,true)
+        tile.fallback:SetTruncatedString(name,62,nil,true)
     end
     if item[6] then b.star:Show() end
+    if item[9] or item[3]>1 then
+        ItemTile.SetQuantity(tile,item[3])
+        tile.quantity:SetClickable(false)
+    end
     local tip=name.." × "..item[3]
+    tile.stage,tile.hidepercent=item[8],item[11]
     if item[7] then
-        local value=item[7].."%"
-        b.percent:SetString(value)
-        tip=tip.."  "..(item[8] and "新鲜度 " or "耐久 ")..value
-        if item[8] then
-            if item[7]>50 then b.fresh:SetTint(.25,.65,.12,.8)
-            elseif item[7]>20 then b.fresh:SetTint(.95,.66,.06,.8)
-            else b.fresh:SetTint(.85,.12,.06,.8) end
-            b.fresh:Show()
+        local fraction=item[10] or item[7]/100
+        if tile.stage then
+            if not tile.spoilage then
+                tile.meter:AddChild(Image(HUD_ATLAS,"inv_slot_spoiled.tex")):SetClickable(false)
+                tile.spoilage=tile.meter:AddChild(UIAnim())
+                local state=tile.spoilage:GetAnimState()
+                state:SetBank("spoiled_meter")
+                state:SetBuild("spoiled_meter")
+                state:AnimateWhilePaused(false)
+                tile.spoilage:SetClickable(false)
+            end
+            ItemTile.SetPerishPercent(tile,fraction)
+            tile.meter:Show()
+            tip=tip.."  新鲜度 "..item[7].."%"
+        elseif not tile.hidepercent then
+            ItemTile.SetPercent(tile,fraction)
+            tile.percent:SetClickable(false)
         end
     end
     b:SetTooltip(tip)

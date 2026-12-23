@@ -159,6 +159,10 @@ class Vault(unittest.TestCase):
         from zipfile import ZipFile
         with ZipFile(test_bag.GAME/"data/databundles/scripts.zip") as z:
             self.lua.execute(z.read("scripts/json.lua").decode("utf8"))
+        from test_review_regressions import vanilla
+        self.lua.execute("ItemTile={} package.loaded['widgets/itemtile']=ItemTile")
+        for method in ("SetPercent", "SetPerishPercent", "SetQuantity"):
+            self.lua.execute(vanilla("widgets/itemtile.lua", "function ItemTile:"+method+"("))
         for name in ("widgets/klbq_vault","widgets/klbq_panel"):
             path=test_bag.ROOT/"mods/klbq_kanami/scripts"/(name+".lua")
             self.lua.execute("package.preload[...]=function() "+path.read_text(encoding="utf8")+" end",name)
@@ -166,6 +170,16 @@ class Vault(unittest.TestCase):
         local noop=function() end
         local W=Class(function(self) self.prompt={SetClickable=noop} end)
         for name in string.gmatch('SetScale StartUpdating MoveToBack SetBackgroundTint SetTooltip SetTextures ScaleToSize SetClickable SetScaleMode SetVAnchor SetHAnchor SetSize SetTint SetPosition SetText SetFont SetTextSize SetTextColour SetTextFocusColour SetTextDisabledColour SetTextSelectedColour SetImageNormalColour SetImageFocusColour SetImageDisabledColour SetImageSelectedColour ForceImageSize SetRegionSize SetHAlign SetTextLengthLimit EnableScrollEditWindow SetForceEdit SetIdleTextColour SetEditTextColour SetEditCursorColour SetTextPrompt SetFocusedImage SetTexture Select Unselect Enable Disable Show Hide OnDestroy SetTruncatedString','%S+') do W[name]=noop end
+        Text=W math.clamp=function(n,a,b) return math.max(a,math.min(n,b)) end
+        package.loaded["widgets/uianim"]=W
+        JapaneseOnPS4=function() return false end
+        function W:GetAnimState() return self end
+        W.AnimateWhilePaused=noop W.ClearAllOverrideSymbols=noop W.OverrideSymbol=noop
+        function W:SetBank(id) self.bank=id end
+        function W:SetBuild(id) self.build=id end
+        function W:SetPercent(_,n) self.frame=n end
+        function W:Show() self.hidden=false end
+        function W:Hide() self.hidden=true end
         function W:AddChild(o) return o end
         function W:SetOnClick(fn) self.click=fn end
         function W:SetEditing(b) self.editing=b end
@@ -239,17 +253,33 @@ class Vault(unittest.TestCase):
         local axe=item("axe")
         axe.components.finiteuses={GetPercent=function() return .5 end}
         assert(store(axe))
+        local food=item("berries")
+        food.components.edible={}
+        food.components.perishable={GetPercent=function() return .75 end}
+        food:AddTag("fresh")
+        assert(store(food))
         assert(store(item("greengem")))
         tick()
         assert(#active.grid.buttons==90 and #active.grid.items==120)
-        assert(active.grid.buttons[1].percent.value=="50%")
+        assert(active.grid.buttons[1].tile.percent.value=="50%")
+        local tile=active.grid.buttons[2].tile
+        assert(not tile.percent and not tile.meter.hidden)
+        assert(tile.spoilage.bank=="spoiled_meter" and tile.spoilage.build=="spoiled_meter")
+        assert(tile.spoilage.frame==.25)
+        local row=active.items[2]
+        row[9]=true
+        active.grid:RefreshView()
+        assert(tile.quantity.value=="1")
+        row[3]=22
+        active.grid:RefreshView()
+        assert(tile.quantity.value=="22")
         active.grid.current_scroll_pos=3 active:OnUpdate() tick()
         assert(active.start==30 and active.grid.buttons[76].entry)
         active.search:SetString("lbs")
         active:Filter(1) tick()
         local cell=active.grid.buttons[1]
         assert(cell.entry[2]=="greengem")
-        assert(cell.percent.value=="")
+        assert(cell.tile.percent.value=="" and tile.meter.hidden)
         assert(remoteCount("tool105",true)==1 and remoteCount("tool105",false)==0)
         assert(remoteCount("greengem",true)==1)
         cell.click() tick()
