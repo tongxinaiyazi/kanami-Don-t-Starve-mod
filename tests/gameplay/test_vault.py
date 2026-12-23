@@ -205,7 +205,9 @@ class Vault(unittest.TestCase):
         p.components.inventory.GiveActiveItem=function(_,item) held=item item.components.inventoryitem.owner=p end
         TheInput={IsControlPressed=function(_,key) return key==CONTROL_FORCE_TRADE and quick end}
         CONTROL_ACCEPT=1 CONTROL_FORCE_TRADE=2 CONTROL_FORCE_STACK=3
-        function AddClassPostConstruct(name,fn) hook=fn end
+        function AddClassPostConstruct(name,fn)
+            if name=="components/inventory_replica" then replicaHook=fn else hook=fn end
+        end
         AddComponentPostInit=noop
         GLOBAL=_G
         function Action(t) return t end
@@ -216,6 +218,15 @@ class Vault(unittest.TestCase):
         function SendModRPCToServer(_,...) request(p,...) end
         local now=0 function GetTime() now=now+1 return now end
         require('klbq_kanami/vault').Install(_G)
+        local replica={inst=p,Has=function() return false,0 end}
+        replicaHook(replica)
+        local function remoteCount(id,all)
+            local inv=p.components.inventory
+            p.components.inventory=nil
+            local ok,n=replica:Has(id,1,all)
+            p.components.inventory=inv
+            return n
+        end
         local actions={}
         collect(v.inst,p,actions,true)
         assert(#actions==0)
@@ -225,16 +236,24 @@ class Vault(unittest.TestCase):
         assert(#active.grid.buttons==75)
         v:Upgrade()
         for i=1,105 do assert(store(item("tool"..i))) end
+        local axe=item("axe")
+        axe.components.finiteuses={GetPercent=function() return .5 end}
+        assert(store(axe))
         assert(store(item("greengem")))
         tick()
         assert(#active.grid.buttons==90 and #active.grid.items==120)
+        assert(active.grid.buttons[1].percent.value=="50%")
         active.grid.current_scroll_pos=3 active:OnUpdate() tick()
         assert(active.start==30 and active.grid.buttons[76].entry)
         active.search:SetString("lbs")
         active:Filter(1) tick()
         local cell=active.grid.buttons[1]
         assert(cell.entry[2]=="greengem")
+        assert(cell.percent.value=="")
+        assert(remoteCount("tool105",true)==1 and remoteCount("tool105",false)==0)
+        assert(remoteCount("greengem",true)==1)
         cell.click() tick()
+        assert(remoteCount("greengem",true)==0)
         assert(not cell.entry and held.prefab=="greengem")
         held=nil
         active:Sort() tick()
@@ -253,6 +272,7 @@ class Vault(unittest.TestCase):
         distance=26
         tick()
         assert(not active and not next(v.viewers))
+        assert(remoteCount("tool105",true)==0)
         """)
 
     def test_lookup(self):

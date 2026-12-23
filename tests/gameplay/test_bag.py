@@ -265,6 +265,7 @@ class SingularityBag(unittest.TestCase):
             GLOBAL=_G
             EQUIPSLOTS.BACK='extra_slots_back'
             AddPrefabPostInit=function() end
+            AddComponentPostInit=function() end
             AddPrefabPostInitAny=function(fn) assign=fn end
             package.preload.symbol_back=function() return {} end
             package.preload.yongbutuoxie=function() return {} end

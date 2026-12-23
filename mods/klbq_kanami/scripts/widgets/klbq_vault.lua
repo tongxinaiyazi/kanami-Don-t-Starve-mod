@@ -11,11 +11,17 @@ local filters={
 local function slot(panel)
     local b=Button("images/hud.xml","inv_slot.tex")
     b:ForceImageSize(64,64)
+    b.fresh=b:AddChild(Image("images/global.xml","square.tex"))
+    b.fresh:SetClickable(false)
+    b.fresh:SetSize(54,54)
     b.icon=b:AddChild(Image("images/global.xml","square.tex"))
     b.icon:SetClickable(false)
     b.count=b:AddChild(Text(NUMBERFONT,28,""))
     b.count:SetClickable(false)
     b.count:SetPosition(0,20)
+    b.percent=b:AddChild(Text(NUMBERFONT,22,""))
+    b.percent:SetClickable(false)
+    b.percent:SetPosition(4,-19)
     b.star=b:AddChild(Image(CRAFTING_ICONS_ATLAS,"filter_favorites.tex"))
     b.star:SetClickable(false)
     b.star:SetSize(20,20)
@@ -51,6 +57,8 @@ end
 
 local function paint(b,item)
     b.entry=item
+    b.fresh:Hide()
+    b.percent:SetString("")
     b.icon:Hide()
     b.star:Hide()
     b.count:SetString("")
@@ -68,7 +76,19 @@ local function paint(b,item)
         b.count:SetTruncatedString(name,62,nil,true)
     end
     if item[6] then b.star:Show() end
-    b:SetTooltip(name.." × "..item[3])
+    local tip=name.." × "..item[3]
+    if item[7] then
+        local value=item[7].."%"
+        b.percent:SetString(value)
+        tip=tip.."  "..(item[8] and "新鲜度 " or "耐久 ")..value
+        if item[8] then
+            if item[7]>50 then b.fresh:SetTint(.25,.65,.12,.8)
+            elseif item[7]>20 then b.fresh:SetTint(.95,.66,.06,.8)
+            else b.fresh:SetTint(.85,.12,.06,.8) end
+            b.fresh:Show()
+        end
+    end
+    b:SetTooltip(tip)
 end
 
 local Vault=Class(Widget,function(self,send,done)

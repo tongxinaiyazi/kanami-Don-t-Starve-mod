@@ -28,9 +28,66 @@ local function near(p,v)
         and p:GetDistanceSqToPoint(v:GetPosition())<=25
 end
 
+-- Pages stay private. Only the player's current session grants crafting access.
+local function craftingVault(p)
+    local s=sessions[p]
+    if s and not s.vault.busy and near(p,s.vault.inst) then return s.vault end
+end
+
+local function installInventory(inv)
+    local has,ingredients,remove=inv.Has,inv.GetCraftingIngredient,inv.RemoveItem
+    function inv:Has(id,amount,all,...)
+        local ok,n=has(self,id,amount,all,...)
+        local v=all and craftingVault(self.inst)
+        if not v then return ok,n end
+        for _,page in ipairs(v.pages) do
+            local _,extra=page.components.container:Has(id,amount,true)
+            n=n+extra
+        end
+        return n>=amount,n
+    end
+    function inv:GetCraftingIngredient(id,amount,...)
+        local plan=ingredients(self,id,amount,...)
+        local v=craftingVault(self.inst)
+        if v then
+            for _,n in pairs(plan) do amount=amount-n end
+            for _,page in ipairs(v.pages) do
+                if amount<=0 then break end
+                for item,n in pairs(page.components.container:GetCraftingIngredient(id,amount,true)) do
+                    plan[item]=n
+                    amount=amount-n
+                end
+            end
+        end
+        return plan
+    end
+    function inv:RemoveItem(item,whole,all,keep,...)
+        local owner=all and item and item.components.inventoryitem and item.components.inventoryitem.owner
+        if owner and owner.prefab=="klbq_vault_page" and owner.vault and owner.vault==craftingVault(self.inst) then
+            owner.vault.dirty=true
+            return owner.components.container:RemoveItem(item,whole,nil,keep)
+        end
+        return remove(self,item,whole,all,keep,...)
+    end
+end
+
 function M.Install(env)
     local G=env.GLOBAL
-    local menu,token,parts
+    local menu,token,parts,materials
+    env.AddComponentPostInit("inventory",installInventory)
+    env.AddClassPostConstruct("components/inventory_replica",function(inv)
+        local has=inv.Has
+        function inv:Has(id,amount,all,...)
+            local ok,n=has(self,id,amount,all,...)
+            local extra=all and materials and self.inst==G.ThePlayer and not self.inst.components.inventory and materials[id]
+            if not extra then return ok,n end
+            return n+extra>=amount,n+extra
+        end
+    end)
+    local function updateMaterials(data)
+        materials=data
+        if G.ThePlayer then G.ThePlayer:PushEvent("refreshcrafting") end
+    end
     local function receive(id,index,last,part)
         if index==0 then
             if token==id and menu then menu:Close() end
@@ -51,10 +108,10 @@ function M.Install(env)
             menu=hud.controls.containerroot:AddChild(Panel(function(...)
                 env.SendModRPCToServer(env.GetModRPC(RPC,"request"),id,...)
             end,function()
-                if token==id then menu,token=nil,nil end
+                if token==id then menu,token=nil,nil updateMaterials(nil) end
             end))
         end
-        if menu and token==id then menu:Display(data) end
+        if menu and token==id then menu:Display(data) updateMaterials(data.materials) end
     end
     env.AddClientModRPCHandler(RPC,"view",receive)
     local function send(s,index,last,part)
@@ -78,8 +135,10 @@ function M.Install(env)
         local dirty=v.dirty
         v.dirty=false
         for player,s in pairs(v.viewers) do
+            s.ticks=(s.ticks or 0)+1
             if not near(player,v.inst) then s.close()
-            elseif dirty or s.changed then
+            elseif dirty or s.changed or (s.ticks%25==0 and v:ConditionsChanged(s)) then
+                s.ticks=0
                 s.changed=false
                 refresh(s)
             end

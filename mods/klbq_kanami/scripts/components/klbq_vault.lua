@@ -243,9 +243,25 @@ local function matches(item,group,favorites)
     if group==8 then return favorites and favorites[item.prefab] end
 end
 
+local function condition(item)
+    local c=item.components
+    local source=c.armor or c.perishable or c.finiteuses or c.fueled
+    if source then
+        return math.ceil(math.max(0,math.min(1,source:GetPercent()))*100),source==c.perishable
+    end
+    return false,false
+end
+
+function Vault:ConditionsChanged(session)
+    for item,old in pairs(session.dynamic) do
+        if not item:IsValid() or condition(item)~=old then return true end
+    end
+    return false
+end
+
 function Vault:View(session)
     local search=require("klbq_kanami/search")
-    local found,groups,used={},{},0
+    local found,groups,used,materials={},{},0,{}
     for _,page in ipairs(self.pages) do
         local slots=page.components.container.slots
         for i=1,PAGE do
@@ -254,6 +270,9 @@ function Vault:View(session)
                 used=used+1
                 local id=item.prefab
                 local name=STRINGS.NAMES[id:upper()] or id
+                if not item:HasTag("nocrafting") then
+                    materials[id]=(materials[id] or 0)+count(item)
+                end
                 if matches(item,session.group,session.favorites)
                     and (session.query=="" or search.Key(id,name):find(session.query,1,true)) then
                     local ii=item.components.inventoryitem
@@ -262,7 +281,7 @@ function Vault:View(session)
                     local entry
                     if bucket and item.components.stackable then
                         for _,candidate in ipairs(bucket) do
-                            if compatible(candidate.item,item) then entry=candidate break end
+                            if compatible(candidate.item,item) and condition(candidate.item)==condition(item) then entry=candidate break end
                         end
                     end
                     if entry then
@@ -291,14 +310,17 @@ function Vault:View(session)
     local start=15*math.min(session.row or 0,math.max(0,math.ceil(#found/15)-height))
     local rows={}
     session.visible={}
+    session.dynamic={}
     for i=start+1,math.min(#found,start+15*(height+1)) do
         local entry=found[i]
         local item=entry.item
         local ii=item.components.inventoryitem
+        local percent,perish=condition(item)
+        if percent then session.dynamic[item]=percent end
         rows[#rows+1]={item.GUID,item.prefab,entry.n,(ii.imagename or item.prefab)..".tex",
-            ii.atlasname or "",session.favorites and session.favorites[item.prefab] or false}
+            ii.atlasname or "",session.favorites and session.favorites[item.prefab] or false,percent,perish}
         session.visible[item.GUID]=entry.page
     end
-    return {upgraded=self.upgraded,items=rows,start=start,used=used,total=#found}
+    return {upgraded=self.upgraded,materials=materials,items=rows,start=start,used=used,total=#found}
 end
 return Vault
