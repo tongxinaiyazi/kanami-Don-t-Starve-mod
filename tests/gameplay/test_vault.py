@@ -52,54 +52,49 @@ class Vault(unittest.TestCase):
         v=vault()
         p=player()
         q=player()
-        function store(i)
-            assert(p.components.inventory:GiveItem(i))
-            return v:Mutate(p,"put",i.GUID,true,{})
+        function GetTableSize(t) local n=0 for k in pairs(t) do n=n+1 end return n end
+        function attach(v)
+            v.inst:AddComponent("container")
+            local c=v.inst.components.container
+            c:SetNumSlots(75)
+            v:AttachChest()
+            return c
         end
-        function view(n,query) return {group=1,query=query or "",row=(n-1)*5} end
         """)
 
-    def test_capacity_nesting_pack_reload(self):
+    def test_capacity_pack_reload(self):
         self.lua.execute("""
-        for i=1,75 do assert(store(item("tool"..i))) end
+        local c=attach(v)
+        for i=1,75 do assert(c:GiveItem(item("tool"..i))) end
         local extra=item("greengem")
         extra.skin,extra.uses="special",17
-        assert(not store(extra))
+        assert(not c:GiveItem(extra,nil,nil,false))
         v:Upgrade()
-        assert(v:Mutate(p,"put",extra.GUID,true,{}))
-        local s=view(2)
-        assert(v:View(s).items[76][1]==extra.GUID)
+        assert(c:GiveItem(extra,nil,nil,false))
+        assert(v.pages[2].components.container.slots[1]==extra)
         local pack=vault()
-        local closed=0
-        for _,user in ipairs({p,q}) do
-            v.viewers[user]={close=function() closed=closed+1 v.viewers[user]=nil end}
-        end
-        assert(v:MoveTo(pack) and #v.pages==0 and closed==2)
-        assert(not v:Mutate(p,"take",extra.GUID,true,s.visible))
+        assert(v:MoveTo(pack) and #v.pages==0)
         local reloaded=vault()
         local saved=pack:OnSave()
         pack:Dispose()
         assert(not extra:IsValid() and #pack.pages==0)
         reloaded:OnLoad(saved)
         v=vault()
+        local dst=attach(v)
         assert(reloaded:MoveTo(v))
-        assert(v.upgraded and v:View(view(1)).used==76)
+        assert(v.upgraded and dst:NumItems()==75)
         local gem=v.pages[2].components.container.slots[1]
         assert(gem.skin=="special" and gem.uses==17)
-        local nested=item("klbq_vault_pack")
-        nested.components.klbq_vault=pack
-        assert(not store(nested))
         """)
 
     def test_concurrent_stale_withdrawal(self):
         self.lua.execute("""
+        local c=attach(v)
         local i=item("greengem")
-        assert(store(i))
-        local s,t=view(1),view(1)
-        v:View(s) v:View(t)
-        assert(not vault():Mutate(q,"take",i.GUID,true,t.visible))
-        assert(v:Mutate(p,"take",i.GUID,true,s.visible))
-        assert(not v:Mutate(q,"take",i.GUID,true,t.visible))
+        assert(c:GiveItem(i,2))
+        assert(c:RemoveItemBySlot(2)==i)
+        assert(not c:RemoveItemBySlot(2))
+        assert(p.components.inventory:GiveItem(i))
         assert(p.components.inventory.slots[1]==i and not next(q.components.inventory.slots))
         """)
 
@@ -112,7 +107,7 @@ class Vault(unittest.TestCase):
         TheWorld.ismastersim=false
         GLOBAL=_G
         local noop=function() end
-        AddAction=noop AddClientModRPCHandler=noop AddModRPCHandler=noop AddComponentAction=noop
+        AddPrefabPostInit=noop AddAction=noop AddClientModRPCHandler=noop AddModRPCHandler=noop AddComponentAction=noop
         AddStategraphActionHandler=noop AddClassPostConstruct=noop ActionHandler=noop
         Action=function(t) return t end
         AddComponentPostInit=function(name,fn) if name=="playeractionpicker" then configure=fn end end
@@ -142,7 +137,7 @@ class Vault(unittest.TestCase):
             for _,disabled in ipairs({false,true}) do
                 skip=disabled
                 local l,r=picker:DoGetMouseActions({},box)
-                if not disabled then assert(l and l.action.id=="KLBQ_VAULT_STORE") end
+                assert(not l, "the mod must not inject its own left-click action")
                 if id~="klbq_ember_core" then assert(not r)
                 else
                     assert(r and r.invobject==active and r.action.id=="KLBQ_VAULT_UPGRADE")
@@ -155,14 +150,38 @@ class Vault(unittest.TestCase):
         end
         """)
 
-    def test_client_grid_and_rpc(self):
-        from zipfile import ZipFile
-        with ZipFile(test_bag.GAME/"data/databundles/scripts.zip") as z:
-            self.lua.execute(z.read("scripts/json.lua").decode("utf8"))
+    def test_client_native_container_widget(self):
+        from test_bag_client import BagClient
+        client = BagClient()
+        client.setUp()
+        lua = client.lua
+        path = test_bag.ROOT/"mods/klbq_kanami/scripts/prefabs/klbq_vault.lua"
+        lua.execute("""
+            MakePlacer=function() end
+            MakeObstaclePhysics=function() end
+            screen.bgimage.SetTexture=function(s,a,t) s.texture=t end
+            screen.bgimage.Show=function() end
+        """)
+        lua.execute("vaultPrefab,packPrefab,pagePrefab=(function() "+path.read_text(encoding="utf8")+" end)()")
+        lua.execute("""
+            assert(require("containers").MAXITEMSLOTS>=75)
+            for _,prefab in ipairs({vaultPrefab,pagePrefab}) do
+                local box=prefab.fn()
+                box.prefab=prefab.name
+                assert(not box.components.container)
+                box.replica.container=require("components/container_replica")(box)
+                assert(box.replica.container:GetNumSlots()==75)
+                if prefab==vaultPrefab then assert(box:HasTag("chest") and box.replica.container.type=="chest") end
+                ContainerWidget.Open(screen,box,owner)
+                assert(screen.container==box and #screen.inv==75)
+                assert(screen.inv[75].container==box.replica.container and screen.inv[75].index==75)
+            end
+        """)
+
+    def test_native_grid_reuses_real_slots(self):
         from test_review_regressions import vanilla
-        self.lua.execute("ItemTile={} package.loaded['widgets/itemtile']=ItemTile")
-        for method in ("SetPercent", "SetPerishPercent", "SetQuantity"):
-            self.lua.execute(vanilla("widgets/itemtile.lua", "function ItemTile:"+method+"("))
+        self.lua.execute("InvSlot={_base={OnControl=function() return false end}}")
+        self.lua.execute(vanilla("widgets/invslot.lua","function InvSlot:OnControl("))
         for name in ("widgets/klbq_vault","widgets/klbq_panel"):
             path=test_bag.ROOT/"mods/klbq_kanami/scripts"/(name+".lua")
             self.lua.execute("package.preload[...]=function() "+path.read_text(encoding="utf8")+" end",name)
@@ -170,17 +189,10 @@ class Vault(unittest.TestCase):
         local noop=function() end
         local W=Class(function(self) self.prompt={SetClickable=noop} end)
         for name in string.gmatch('SetScale StartUpdating MoveToBack SetBackgroundTint SetTooltip SetTextures ScaleToSize SetClickable SetScaleMode SetVAnchor SetHAnchor SetSize SetTint SetPosition SetText SetFont SetTextSize SetTextColour SetTextFocusColour SetTextDisabledColour SetTextSelectedColour SetImageNormalColour SetImageFocusColour SetImageDisabledColour SetImageSelectedColour ForceImageSize SetRegionSize SetHAlign SetTextLengthLimit EnableScrollEditWindow SetForceEdit SetIdleTextColour SetEditTextColour SetEditCursorColour SetTextPrompt SetFocusedImage SetTexture Select Unselect Enable Disable Show Hide OnDestroy SetTruncatedString','%S+') do W[name]=noop end
-        Text=W math.clamp=function(n,a,b) return math.max(a,math.min(n,b)) end
-        package.loaded["widgets/uianim"]=W
-        JapaneseOnPS4=function() return false end
-        function W:GetAnimState() return self end
-        W.AnimateWhilePaused=noop W.ClearAllOverrideSymbols=noop W.OverrideSymbol=noop
-        function W:SetBank(id) self.bank=id end
-        function W:SetBuild(id) self.build=id end
-        function W:SetPercent(_,n) self.frame=n end
+        W.MoveToFront=noop
         function W:Show() self.hidden=false end
         function W:Hide() self.hidden=true end
-        function W:AddChild(o) return o end
+        function W:AddChild(o) o.parent=self return o end
         function W:SetOnClick(fn) self.click=fn end
         function W:SetEditing(b) self.editing=b end
         function W:SetString(s) self.value=s end
@@ -202,107 +214,77 @@ class Vault(unittest.TestCase):
                 function g:SetItemsData(data) self.items=data self:RefreshView() end
                 function g:ResetScroll() self.current_scroll_pos=1 self:RefreshView() end
                 function g:RefreshView()
-                    for j,b in ipairs(self.buttons) do opts.apply_fn(nil,b,nil,j+(self.current_scroll_pos-1)*15) end
+                    for j,b in ipairs(self.buttons) do local i=j+(self.current_scroll_pos-1)*15 opts.apply_fn(nil,b,self.items[i],i) end
                 end
                 return g
             end}
-        EntityScript={is_instance=function() return true end}
-        function GetInventoryItemAtlas() return 'items' end
         ThePlayer=p
-        p.userid="public"
-        p.replica.inventory={GetItems=function()return {} end,GetOverflowContainer=noop}
-        p.GetDistanceSqToPoint=function()return distance or 0 end
-        v.inst.DoPeriodicTask=function(self,dt,fn) tick=fn return {Cancel=noop} end
-        p.HUD={controls={containerroot={AddChild=function(_,s) active=s return s end}}}
-        p.replica.inventory.GetActiveItem=function() return held end
-        p.components.inventory.GetActiveItem=p.replica.inventory.GetActiveItem
-        p.components.inventory.GiveActiveItem=function(_,item) held=item item.components.inventoryitem.owner=p end
-        TheInput={IsControlPressed=function(_,key) return key==CONTROL_FORCE_TRADE and quick end}
-        CONTROL_ACCEPT=1 CONTROL_FORCE_TRADE=2 CONTROL_FORCE_STACK=3
-        function AddClassPostConstruct(name,fn)
-            if name=="components/inventory_replica" then replicaHook=fn else hook=fn end
+        FOODTYPE={VEGGIE="VEGGIE"}
+        CONTROL_ACCEPT,CONTROL_SECONDARY,CONTROL_FORCE_STACK,CONTROL_FORCE_TRADE,CONTROL_FORCE_INSPECT=1,2,3,4,5
+        TheInput={IsControlPressed=function(_,key) return pressed==key end}
+        local Panel=require("widgets/klbq_vault")
+        local function window(box)
+            local w=W()
+            w.container=box
+            w.bgimage=W()
+            w.inv={}
+            local c=box.components.container
+            box.replica.container=c
+            c.GetItems=function() return c.slots end
+            for i=1,75 do
+                local slot=W()
+                slot.owner=p
+                slot.inst=MakeEntity()
+                slot.num=i slot.container=c
+                slot.SetTile=function(self,tile) self.tile=tile end
+                slot.OnControl=InvSlot.OnControl
+                slot.Click=function(self,mod) clicked=self.num modified=mod end
+                slot.UseItem=function(self) used=self.num end
+                slot.CanTradeItem=function() return true end
+                slot.TradeItem=function(self,mod) traded=self.num end
+                if c.slots[i] then slot.tile={item=c.slots[i]} end
+                w.inv[i]=w:AddChild(slot)
+            end
+            Panel.Attach(w,box,function() closed=true end)
+            return w
         end
-        AddComponentPostInit=noop
-        GLOBAL=_G
-        function Action(t) return t end
-        function AddAction(a) action=a end
-        function AddModRPCHandler(ns,id,fn) request=fn end
-        function AddComponentAction(_,_,fn) collect=fn end AddStategraphActionHandler=noop ActionHandler=noop
-        AddClientModRPCHandler=noop GetModRPC=noop
-        function SendModRPCToServer(_,...) request(p,...) end
-        local now=0 function GetTime() now=now+1 return now end
-        require('klbq_kanami/vault').Install(_G)
-        local replica={inst=p,Has=function() return false,0 end}
-        replicaHook(replica)
-        local function remoteCount(id,all)
-            local inv=p.components.inventory
-            p.components.inventory=nil
-            local ok,n=replica:Has(id,1,all)
-            p.components.inventory=inv
-            return n
-        end
-        local actions={}
-        collect(v.inst,p,actions,true)
-        assert(#actions==0)
-        collect(v.inst,p,actions,false)
-        assert(actions[1]==action and not action.rmb)
-        assert(action.fn({doer=p,target=v.inst}))
-        assert(#active.grid.buttons==75)
-        v:Upgrade()
-        for i=1,105 do assert(store(item("tool"..i))) end
-        local axe=item("axe")
-        axe.components.finiteuses={GetPercent=function() return .5 end}
-        assert(store(axe))
-        local food=item("berries")
-        food.components.edible={}
-        food.components.perishable={GetPercent=function() return .75 end}
-        food:AddTag("fresh")
-        assert(store(food))
-        assert(store(item("greengem")))
-        tick()
-        assert(#active.grid.buttons==90 and #active.grid.items==120)
-        assert(active.grid.buttons[1].tile.percent.value=="50%")
-        local tile=active.grid.buttons[2].tile
-        assert(not tile.percent and not tile.meter.hidden)
-        assert(tile.spoilage.bank=="spoiled_meter" and tile.spoilage.build=="spoiled_meter")
-        assert(tile.spoilage.frame==.25)
-        local row=active.items[2]
-        row[9]=true
-        active.grid:RefreshView()
-        assert(tile.quantity.value=="1")
-        row[3]=22
-        active.grid:RefreshView()
-        assert(tile.quantity.value=="22")
-        active.grid.current_scroll_pos=3 active:OnUpdate() tick()
-        assert(active.start==30 and active.grid.buttons[76].entry)
-        active.search:SetString("lbs")
-        active:Filter(1) tick()
-        local cell=active.grid.buttons[1]
-        assert(cell.entry[2]=="greengem")
-        assert(cell.tile.percent.value=="" and tile.meter.hidden)
-        assert(remoteCount("tool105",true)==1 and remoteCount("tool105",false)==0)
-        assert(remoteCount("greengem",true)==1)
-        cell.click() tick()
-        assert(remoteCount("greengem",true)==0)
-        assert(not cell.entry and held.prefab=="greengem")
-        held=nil
-        active:Sort() tick()
-        assert(active.sort=="name")
-        quick=true
+        local root=v.inst
+        root:AddComponent("container")
+        root.components.container:SetNumSlots(75)
+        local first=root.components.container
+        for i=1,75 do assert(first:GiveItem(item("tool"..i),i)) end
+        local page=v:AddPage()
+        page.inst.prefab="klbq_vault_page"
+        page.inst.entity.GetParent=function()return root end
+        for i=1,25 do assert(page:GiveItem(item("more"..i),i)) end
         local gem=item("greengem")
-        assert(p.components.inventory:GiveItem(gem))
-        p.replica.inventory.GetItemInSlot=function() return gem end
-        local slot={container=p.replica.inventory,num=1}
-        hook(slot)
-        assert(slot:OnControl(CONTROL_ACCEPT,true))
-        tick()
-        assert(cell.entry[2]=="greengem")
-        cell.click() tick()
-        assert(p.components.inventory.slots[1]==gem)
-        distance=26
-        tick()
-        assert(not active and not next(v.viewers))
-        assert(remoteCount("tool105",true)==0)
+        assert(page:GiveItem(gem,45))
+        root:AddTag("klbq_vault_upgraded")
+        local w2=window(page.inst)
+        local w1=window(root)
+        local panel=root._klbq_panel
+        panel:OnUpdate(0)
+        assert(#panel.grid.buttons==90 and #panel.grid.items==105)
+        panel.grid.current_scroll_pos=2 panel.grid:RefreshView()
+        for _,b in ipairs(panel.grid.buttons) do assert(b.slot and b.slot.parent==b) end
+        panel.search:SetString("lbs") panel:Filter(1) panel:OnUpdate(0)
+        local target=panel.grid.buttons[1].slot
+        assert(target==w2.inv[45] and target.tile.item==gem and target.container==page)
+        assert(target.OnControl==InvSlot.OnControl)
+        pressed=CONTROL_FORCE_STACK
+        assert(target:OnControl(CONTROL_ACCEPT,true) and clicked==45 and modified)
+        pressed=CONTROL_FORCE_TRADE
+        assert(target:OnControl(CONTROL_ACCEPT,true) and traded==45)
+        pressed=nil
+        assert(target:OnControl(CONTROL_SECONDARY,true) and used==45)
+        panel:Sort() panel:OnUpdate(0)
+        assert(panel.grid.buttons[1].slot==target)
+        panel:Close()
+        assert(closed)
+        w1.klbq_detach()
+        assert(not root._klbq_panel and target.parent==w2)
+        w2.klbq_detach()
+        assert(not next(root._klbq_windows))
         """)
 
     def test_lookup(self):
@@ -313,15 +295,11 @@ class Vault(unittest.TestCase):
             assert(key:find(search.Query(query),1,true),query)
         end
         assert(search.Key("mod_a","弦海信标"):find("xhxb",1,true))
-        for i=1,3000 do
-            local page=v.pages[#v.pages]
-            local c=(i%75==1) and v:AddPage() or page.components.container
-            assert(c:GiveItem(item("entry"..i)))
-        end
+        local c=attach(v)
         v:Upgrade()
-        assert(store(item("greengem")))
-        assert(v:View(view(1,"lbs")).total==1)
-        assert(v:View(view(41)).items[76][2]=="greengem")
+        for i=1,3000 do assert(c:GiveItem(item("entry"..i))) end
+        assert(c:GiveItem(item("greengem")))
+        assert(#v.pages==41 and v.pages[41].components.container.slots[1].prefab=="greengem")
         """)
 
     def test_original_and_rework_hooks(self):
