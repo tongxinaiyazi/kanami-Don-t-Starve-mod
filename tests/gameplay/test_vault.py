@@ -57,7 +57,11 @@ class Vault(unittest.TestCase):
             v.inst:AddComponent("container")
             local c=v.inst.components.container
             c:SetNumSlots(75)
-            v:AttachChest()
+            v:AttachChest(function(inst)
+                local c=inst.components.container
+                c:SetNumSlots(c:GetNumSlots()+75)
+                inst:PushEvent("klbq_vault_resize")
+            end)
             return c
         end
         """)
@@ -71,7 +75,7 @@ class Vault(unittest.TestCase):
         assert(not c:GiveItem(extra,nil,nil,false))
         v:Upgrade()
         assert(c:GiveItem(extra,nil,nil,false))
-        assert(v.pages[2].components.container.slots[1]==extra)
+        assert(c.slots[76]==extra and #v.pages==1)
         local pack=vault()
         assert(v:MoveTo(pack) and #v.pages==0)
         local reloaded=vault()
@@ -82,8 +86,8 @@ class Vault(unittest.TestCase):
         v=vault()
         local dst=attach(v)
         assert(reloaded:MoveTo(v))
-        assert(v.upgraded and dst:NumItems()==75)
-        local gem=v.pages[2].components.container.slots[1]
+        assert(v.upgraded and dst:NumItems()==76)
+        local gem=dst.slots[76]
         assert(gem.skin=="special" and gem.uses==17)
         """)
 
@@ -210,7 +214,7 @@ class Vault(unittest.TestCase):
                 g.items={} g.buttons={} g.current_scroll_pos=1
                 g.up_button=W() g.down_button=W() g.scroll_bar_line=W()
                 g.scrollbar_height=400 g.position_marker=W()
-                for i=1,opts.num_columns*opts.num_visible_rows do g.buttons[i]=opts.item_ctor_fn() end
+                for i=1,opts.num_columns*(opts.num_visible_rows+2) do g.buttons[i]=opts.item_ctor_fn() end
                 function g:SetItemsData(data) self.items=data self:RefreshView() end
                 function g:ResetScroll() self.current_scroll_pos=1 self:RefreshView() end
                 function g:RefreshView()
@@ -223,6 +227,11 @@ class Vault(unittest.TestCase):
         CONTROL_ACCEPT,CONTROL_SECONDARY,CONTROL_FORCE_STACK,CONTROL_FORCE_TRADE,CONTROL_FORCE_INSPECT=1,2,3,4,5
         TheInput={IsControlPressed=function(_,key) return pressed==key end}
         local Panel=require("widgets/klbq_vault")
+        local created,tiles=0,0
+        package.loaded["widgets/itemtile"]=function(it)
+            tiles=tiles+1
+            return {item=it}
+        end
         local function window(box)
             local w=W()
             w.container=box
@@ -231,60 +240,111 @@ class Vault(unittest.TestCase):
             local c=box.components.container
             box.replica.container=c
             c.GetItems=function() return c.slots end
-            for i=1,75 do
+            c.IsReadOnlyContainer=function() return false end
+            w.inst=MakeEntity()
+            w.inst.ListenForEvent=function(_,ev,fn,src) src:ListenForEvent(ev,fn) end
+            w.inst.RemoveEventCallback=function(_,ev,fn,src) src.events[ev]=nil end
+            w.Refresh=function(self)
+                for j,slot in pairs(self.inv) do
+                    if c.slots[j] then slot.tile={item=c.slots[j]} end
+                end
+            end
+            package.loaded["widgets/invslot"]=function(i)
+                created=created+1
                 local slot=W()
                 slot.owner=p
                 slot.inst=MakeEntity()
                 slot.num=i slot.container=c
                 slot.SetTile=function(self,tile) self.tile=tile end
+                slot.SetReadOnlyVisuals=noop
                 slot.OnControl=InvSlot.OnControl
                 slot.Click=function(self,mod) clicked=self.num modified=mod end
                 slot.UseItem=function(self) used=self.num end
                 slot.CanTradeItem=function() return true end
                 slot.TradeItem=function(self,mod) traded=self.num end
-                if c.slots[i] then slot.tile={item=c.slots[i]} end
-                w.inv[i]=w:AddChild(slot)
+                return slot
             end
+            for i=1,75 do w.inv[i]=w:AddChild(require("widgets/invslot")(i)) end
+            w:Refresh()
             Panel.Attach(w,box,function() closed=true end)
             return w
         end
         local root=v.inst
-        root:AddComponent("container")
-        root.components.container:SetNumSlots(75)
-        local first=root.components.container
+        local first=attach(v)
         for i=1,75 do assert(first:GiveItem(item("tool"..i),i)) end
-        local page=v:AddPage()
-        page.inst.prefab="klbq_vault_page"
-        page.inst.entity.GetParent=function()return root end
-        for i=1,25 do assert(page:GiveItem(item("more"..i),i)) end
-        local gem=item("greengem")
-        assert(page:GiveItem(gem,45))
-        root:AddTag("klbq_vault_upgraded")
-        local w2=window(page.inst)
         local w1=window(root)
         local panel=root._klbq_panel
         panel:OnUpdate(0)
-        assert(#panel.grid.buttons==90 and #panel.grid.items==105)
+        assert(#panel.grid.items==75 and created==75 and not panel.dirty)
+        v:Upgrade()
+        for i=76,100 do assert(first:GiveItem(item("more"..i),i)) end
+        local gem=item("greengem")
+        assert(first:GiveItem(gem,120))
+        w1:Refresh()
+        panel:OnUpdate(0)
+        assert(#panel.grid.buttons==120 and #panel.grid.items==150 and created==120)
         panel.grid.current_scroll_pos=2 panel.grid:RefreshView()
         for _,b in ipairs(panel.grid.buttons) do assert(b.slot and b.slot.parent==b) end
         panel.search:SetString("lbs") panel:Filter(1) panel:OnUpdate(0)
         local target=panel.grid.buttons[1].slot
-        assert(target==w2.inv[45] and target.tile.item==gem and target.container==page)
+        assert(target==w1.inv[120] and target.tile.item==gem and target.container==first)
         assert(target.OnControl==InvSlot.OnControl)
         pressed=CONTROL_FORCE_STACK
-        assert(target:OnControl(CONTROL_ACCEPT,true) and clicked==45 and modified)
+        assert(target:OnControl(CONTROL_ACCEPT,true) and clicked==120 and modified)
         pressed=CONTROL_FORCE_TRADE
-        assert(target:OnControl(CONTROL_ACCEPT,true) and traded==45)
+        assert(target:OnControl(CONTROL_ACCEPT,true) and traded==120)
         pressed=nil
-        assert(target:OnControl(CONTROL_SECONDARY,true) and used==45)
+        assert(target:OnControl(CONTROL_SECONDARY,true) and used==120)
         panel:Sort() panel:OnUpdate(0)
         assert(panel.grid.buttons[1].slot==target)
+        first:SetNumSlots(3075)
+        root:PushEvent("klbq_vault_resize")
+        panel:OnUpdate(0)
+        assert(not w1.inv[3000] and not panel.dirty)
+        for i=121,3000 do first.slots[i]=item("zzz") end
+        first.slots[3000]=item("zzzz")
+        root:PushEvent("itemget",{slot=3000,item=first.slots[3000]})
+        assert(panel.dirty)
+        panel.search:SetString("") panel:Filter(1) panel:OnUpdate(0)
+        assert(#panel.grid.items==3075 and not w1.inv[3000] and created==120)
+        local function scroll(row)
+            panel.grid.current_scroll_pos=row
+            panel.grid:RefreshView()
+            assert(created==120 and GetTableSize(w1.inv)<=120)
+            for j,b in ipairs(panel.grid.buttons) do
+                local n=panel.grid.items[(row-1)*15+j]
+                if n then
+                    local slot=assert(b.slot)
+                    assert(slot.num==n and slot==w1.inv[n] and slot.parent==b)
+                    assert((slot.tile and slot.tile.item)==first.slots[n])
+                else assert(not b.slot) end
+            end
+        end
+        scroll(180)
+        local before=tiles
+        scroll(181)
+        assert(tiles==before+15)
+        scroll(180)
+        assert(tiles==before+30)
+        scroll(199)
+        assert(w1.inv[3000]:OnControl(CONTROL_ACCEPT,true) and clicked==3000)
+        scroll(200)
+        assert(w1.inv[3075]:OnControl(CONTROL_ACCEPT,true) and clicked==3075)
+        scroll(1)
+        assert(not w1.inv[3000])
+        panel.search:SetString("zzzz") panel:Filter(1) panel:OnUpdate(0)
+        target=panel.grid.buttons[1].slot
+        assert(target==w1.inv[3000] and target.tile.item==first.slots[3000])
+        first.slots[3000]=nil
+        root:PushEvent("itemlose",{slot=3000})
+        panel:OnUpdate(0)
+        assert(w1.inv[3000] and not w1.inv[3000].tile and not panel.grid.buttons[1].slot.tile)
+        target=panel.grid.buttons[1].slot
         panel:Close()
         assert(closed)
         w1.klbq_detach()
-        assert(not root._klbq_panel and target.parent==w2)
-        w2.klbq_detach()
-        assert(not next(root._klbq_windows))
+        assert(not root._klbq_panel and target.parent==w1)
+        assert(not root.events.klbq_vault_resize and not root.events.refresh)
         """)
 
     def test_lookup(self):
@@ -299,7 +359,7 @@ class Vault(unittest.TestCase):
         v:Upgrade()
         for i=1,3000 do assert(c:GiveItem(item("entry"..i))) end
         assert(c:GiveItem(item("greengem")))
-        assert(#v.pages==41 and v.pages[41].components.container.slots[1].prefab=="greengem")
+        assert(c:GetNumSlots()==3075 and #v.pages==1 and c.slots[3001].prefab=="greengem")
         """)
 
     def test_original_and_rework_hooks(self):
@@ -316,6 +376,7 @@ class Vault(unittest.TestCase):
         ModManager={GetEnabledServerModNames=function() return {"workshop-3442966746"} end}
         local hooks={}
         function AddPrefabPostInit(id,fn) hooks[id]=fn end
+        function AddPlayerPostInit() end
         tile=true
         package.preload["klbq_kanami/regions"]=function() return {IsImprintTile=function() return tile end} end
         TheWorld.Map={GetTileCoordsAtPoint=function() return 0,0 end}
@@ -330,16 +391,21 @@ class Vault(unittest.TestCase):
             e.components.lootdropper={GenerateLoot=function() return {"tree_rock_seed"} end,
                 chanceloottable="tree_rock1_mine_break"}
             smash=0
+            LootTables={}
+            TheWorld.ListenForEvent=function() end
+            Prefabs={tree_rock1={fn=function() return e end}}
+            require("klbq_kanami/happy").Install(_G)
+            hooks.world(TheWorld)
+            Prefabs.tree_rock1.fn()
             source()
             hooks.tree_rock1(e)
-            require("klbq_kanami/happy").Install(_G)
             hooks.tree_rock1(e)
             tile=true
             e:PushEvent("worked") w.onwork(e) w.onfinish(e)
             assert(not w.tough and smash==0 and #e.components.lootdropper:GenerateLoot()==1)
             tile=false
             e:PushEvent("worked") w.onwork(e) w.onfinish(e)
-            if reworked then assert(smash==1) else assert(w.tough and w.workleft==1) end
+            if reworked then assert(smash==2) else assert(w.tough and w.workleft==1) end
         end
         """)
         self.lua.execute('run(assert(loadstring(...,"@food/plant.lua")),false)',a)
@@ -356,7 +422,7 @@ class Vault(unittest.TestCase):
         local tile=true
         package.preload["klbq_kanami/regions"]=function() return {IsImprintTile=function() return tile end} end
         local hooks={}
-        require("klbq_kanami/happy").Install({AddPrefabPostInit=function(id,fn) hooks[id]=fn end})
+        require("klbq_kanami/happy").Install({AddPlayerPostInit=function() end,AddPrefabPostInit=function(id,fn) hooks[id]=fn end})
         TUNING.DAY_TIME_DEFAULT=100
         local e=MakeEntity()
         e.growtimes={base=800}
@@ -401,17 +467,25 @@ class Vault(unittest.TestCase):
         package.preload["klbq_kanami/regions"]=function() return {IsImprintTile=function() return tile end} end
         TheWorld.Map={GetTileCoordsAtPoint=function() return 0,0 end}
         local hooks={}
-        happy.Install({AddPrefabPostInit=function(id,fn) hooks[id]=fn end})
+        happy.Install({AddPlayerPostInit=function() end,AddPrefabPostInit=function(id,fn) hooks[id]=fn end})
         local e=MakeEntity()
-        e.DoTaskInTime=function(self,delay,fn) fn() end
+        e.DoTaskInTime=function(self,delay,fn) fn(self) end
         local native,smashes=0,0
         local oldOnChopDown=function() native=native+1 end
         local smashSurroundingItems=function() smashes=smashes+1 end
-        local w={onfinish=function() oldOnChopDown() smashSurroundingItems() end}
-        local l={GenerateLoot=function() return {"rocks"} end,chanceloottable="tree_rock1_mine"}
+        local w={onfinish=oldOnChopDown}
+        LootTables={tree_rock1_mine={"rocks","tree_rock_seed","future_native_drop"}}
+        deepcopy=function(list) return {unpack(list)} end
+        local l={GenerateLoot=function(self) return LootTables[self.chanceloottable] end,chanceloottable="tree_rock1_mine"}
         e.components.workable,e.components.lootdropper=w,l
-        hooks.tree_rock1(e)
+        Prefabs={tree_rock1={fn=function() return e end}}
+        TheWorld.ListenForEvent=function() end
+        hooks.world(TheWorld)
+        LootTables.tree_rock1_mine={"rocks"}
+        Prefabs.tree_rock1.fn()
+        w.onfinish=function() oldOnChopDown() smashSurroundingItems() end
         e:PushEvent("worked") w.onfinish(e)
+        assert(l:GenerateLoot()[3]=="future_native_drop")
         assert(native==1 and smashes==0 and l:GenerateLoot()[2]=="tree_rock_seed")
         tile=false
         e:PushEvent("worked") w.onfinish(e)

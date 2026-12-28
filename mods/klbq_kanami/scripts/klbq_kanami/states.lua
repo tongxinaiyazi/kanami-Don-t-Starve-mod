@@ -4,6 +4,7 @@ local function Stringed(inst)
     return inst.prefab=="klbq_kanami" and inst._klbq_string and inst._klbq_string:value()
 end
 local function OrdinaryBody(inst)
+    if inst.HasTag and inst:HasTag("playerghost") then return false end
     local rider=inst.replica and inst.replica.rider or inst.components and inst.components.rider
     return not (rider and rider:IsRiding()) and not (inst.HasTag and inst:HasTag("wereplayer"))
 end

@@ -40,6 +40,44 @@ class CharacterBalance(unittest.TestCase):
         self.lua.execute(native('components/locomotor.lua', 'function LocoMotor:AdjustPathCaps('))
         self.lua.execute('inst.components.locomotor.AdjustPathCaps=LocoMotor.AdjustPathCaps')
 
+    def test_string_only_stops_own_active_ocean_fishing_once(self):
+        self.lua.execute('OceanFishingRod={};TrackFishingDone=function() end')
+        self.lua.execute(native('components/oceanfishingrod.lua', 'function OceanFishingRod:StopFishing('))
+        self.lua.execute('''
+          local states = {}
+          local rod = OceanFishingRod
+          rod.inst = {StopUpdatingComponent=function() end}
+          rod.SetTarget = function(self, target) self.target=target end
+          rod.ondonefishing = function(_, _, _, fisher)
+            states[fisher] = nil -- Insight indexes its per-player state here.
+            calls=calls+1
+          end
+          calls=0
+          equips.hands={components={oceanfishingrod=rod}}
+          assert(component:ToggleString() and calls==0)
+          assert(component:ToggleString())
+          rod.fisher=inst
+          assert(component:ToggleString() and calls==1 and rod.fisher==nil)
+          assert(component:ToggleString() and component:ToggleString() and calls==1)
+          assert(component:ToggleString())
+          rod.fisher={}
+          assert(component:ToggleString() and calls==1)
+        ''')
+
+    def test_string_only_cancels_own_pond_cast(self):
+        self.lua.execute('''
+          local pond={StopFishing=function(self) calls=calls+1;self.fisherman=nil end}
+          equips.hands={components={fishingrod=pond}}
+          calls=0
+          assert(component:ToggleString() and calls==0)
+          assert(component:ToggleString())
+          pond.fisherman=inst
+          assert(component:ToggleString() and calls==1)
+          assert(component:ToggleString())
+          pond.fisherman={}
+          assert(component:ToggleString() and calls==1)
+        ''')
+
     def native_speed(self):
         self.lua.execute(native('components/locomotor.lua', 'local function ServerGetSpeedMultiplier(') + '\nNativeSpeed=ServerGetSpeedMultiplier')
         self.lua.execute('''
@@ -258,8 +296,13 @@ class PredictionBalance(unittest.TestCase):
         self.lua.execute('''
           TheWorld.ismastersim=false;Asset=function() return {} end
           package.preload['prefabs/player_common']=function() return function(n,p,a,common) return common end end
+          function CreatePrefabSkin(id,data)
+              assert(id=="klbq_kanami_none" and data.base_prefab=="klbq_kanami" and data.type=="base")
+              assert(data.skins.normal_skin=="klbq_kanami" and data.skins.ghost_skin=="ghost_klbq_kanami_build")
+              return data
+          end
           net_bool=function() return {v=false,value=function(s) return s.v end,set=function(s,v) s.v=v end} end
-          net_ushortint=net_bool;net_float=net_bool;net_entity=net_bool;net_byte=net_bool;net_tinybyte=net_bool
+          net_string=net_bool;net_ushortint=net_bool;net_float=net_bool;net_entity=net_bool;net_byte=net_bool;net_tinybyte=net_bool
           inst.MiniMapEntity={SetIcon=function() end};inst.Physics.GetCollisionMask=function() return 31 end
           tasks={};inst.DoTaskInTime=function(s,t,f) tasks[#tasks+1]=f;return {Cancel=function() end} end
           function drain() local q=tasks;tasks={};for _,f in ipairs(q) do f(inst) end end

@@ -9,11 +9,24 @@ local filters={
     {"none","全部"},{"tool","工具"},{"weapon","武器"},{"warable","装备和衣服"},
     {"refine","精炼"},{"skull","魔法"},{"gardening","食物和耕种"},{"favorites","收藏（F）"},
 }
--- Each cell hosts the actual ContainerWidget.inv[slot]. No inventory actions
--- are translated here: InvSlot and ItemTile keep their original owner and slot.
+-- Only visible slots and the two ScrollingGrid buffer rows need widgets.
+-- Keep ContainerWidget.inv keyed by real slot number for native item events.
+local function prepare(widget,slot)
+    slot.klbq_home=widget
+    local star=slot:AddChild(Image(CRAFTING_ICONS_ATLAS,"filter_favorites.tex"))
+    star:SetClickable(false)
+    star:SetSize(16,16)
+    star:SetPosition(-23,22)
+    star:Hide()
+    slot.klbq_star=star
+    slot:Hide()
+    return slot
+end
+
 local function release(slot)
     local cell=slot.klbq_cell
     if cell then
+        if slot.focus then slot:ClearFocus() end
         cell.slot=nil
         cell.focus_forward=nil
         slot.klbq_cell=nil
@@ -70,9 +83,10 @@ local function matches(item,group,favorites)
     return favorites[item.prefab]
 end
 
-local Vault=Class(Widget,function(self,root,close)
+local Vault=Class(Widget,function(self,widget,root,close)
     Widget._ctor(self,"KanamiVault")
     self.root,self.requestclose=root,close
+    self.widget,self.free=widget,{}
     self.dirty=true
     ThePlayer._klbq_vault_favorites=ThePlayer._klbq_vault_favorites or {}
     self.favorites=ThePlayer._klbq_vault_favorites
@@ -128,11 +142,21 @@ function Vault:BuildGrid(height)
         self.grid:Kill()
     end
     self.height=height
+    local firstcell
     local grid=self:AddChild(T.ScrollingGrid({},{
         widget_width=80,widget_height=80,num_visible_rows=height,num_columns=15,
         peek_height=0,end_offset=1,scrollbar_offset=8,scrollbar_height_offset=-50,
-        item_ctor_fn=function() return cell(self) end,
-        apply_fn=function(_,w,entry) bind(w,entry and entry.slot) end,
+        item_ctor_fn=function()
+            local w=cell(self)
+            firstcell=firstcell or w
+            return w
+        end,
+        apply_fn=function(_,w,num,index)
+            if w==firstcell and self.entries and self.first~=index then
+                self:PrepareWindow(index)
+            end
+            bind(w,num and self.widget.inv[num])
+        end,
     }))
     self.grid=grid
     grid:SetScale(.6)
@@ -152,8 +176,56 @@ function Vault:BuildGrid(height)
 end
 
 function Vault:ReleaseSlots()
-    for widget in pairs(self.root._klbq_windows) do
-        for _,slot in pairs(widget.inv) do release(slot) end
+    for _,slot in pairs(self.widget.inv) do release(slot) end
+end
+
+function Vault:PrepareWindow(first)
+    self.first=first
+    local widget=self.widget
+    local replica=self.root.replica.container
+    local last=math.min(#self.entries,first+(self.height+2)*15-1)
+    -- Retain overlapping rows, even when scrolling backwards or re-sorting.
+    local needed={}
+    for i=first,last do needed[self.entries[i]]=true end
+    for num,slot in pairs(widget.inv) do
+        if not needed[num] then
+            widget.inv[num]=nil
+            release(slot)
+            slot:SetTile(nil)
+            self.free[#self.free+1]=slot
+        end
+    end
+    local readonly=replica:IsReadOnlyContainer()
+    for i=first,last do
+        local num=self.entries[i]
+        local slot=widget.inv[num]
+        if not slot then
+            slot=table.remove(self.free)
+            if not slot then
+                local InvSlot=require("widgets/invslot")
+                slot=prepare(widget,widget:AddChild(InvSlot(num,"images/hud.xml","inv_slot.tex",widget.owner,replica)))
+            end
+            slot.num=num
+            widget.inv[num]=slot
+        end
+        local item=replica:GetItemInSlot(num)
+        if item and not item:IsValid() then item=nil end
+        if not slot.tile or slot.tile.item~=item then
+            if item then
+                local tile=require("widgets/itemtile")(item)
+                tile.readonlycontainer=readonly
+                slot:SetTile(tile)
+            elseif slot.tile then
+                slot:SetTile(nil)
+            end
+        end
+        slot:SetReadOnlyVisuals(readonly)
+        if item and self.favorites[item.prefab] then
+            slot.klbq_star:MoveToFront()
+            slot.klbq_star:Show()
+        else
+            slot.klbq_star:Hide()
+        end
     end
 end
 
@@ -162,42 +234,36 @@ function Vault:Refresh()
     local used,entries,empty=0,{},{}
     local query=Search.Query(self.query)
     local upgraded=self.root:HasTag("klbq_vault_upgraded")
-    for widget in pairs(self.root._klbq_windows) do
-        local box=widget.container
-        local items=box.replica.container:GetItems()
-        for i,slot in ipairs(widget.inv) do
-            local item=items[i]
-            if item and item:IsValid() then
-                used=used+1
-                local name=STRINGS.NAMES[item.prefab:upper()] or item.prefab
-                if matches(item,self.group,self.favorites)
-                    and (query=="" or Search.Key(item.prefab,name):find(query,1,true)) then
-                    local stack=item.replica.stackable
-                    entries[#entries+1]={slot=slot,id=item.prefab,n=stack and stack:StackSize() or 1,
-                        page=box==self.root and 0 or box.GUID}
-                    if self.favorites[item.prefab] then slot.klbq_star:MoveToFront() slot.klbq_star:Show()
-                    else slot.klbq_star:Hide() end
-                end
-            else
-                slot.klbq_star:Hide()
-                empty[#empty+1]={slot=slot,page=box==self.root and 0 or box.GUID}
+    local replica=self.root.replica.container
+    local items=replica:GetItems()
+    for num=1,replica:GetNumSlots() do
+        local item=items[num]
+        if item and item:IsValid() then
+            used=used+1
+            local id=item.prefab
+            if matches(item,self.group,self.favorites)
+                and (query=="" or Search.Key(id,STRINGS.NAMES[id:upper()] or id):find(query,1,true)) then
+                local stack=item.replica.stackable
+                entries[#entries+1]={num=num,id=id,n=stack and stack:StackSize() or 1}
             end
+        else
+            empty[#empty+1]=num
         end
     end
-    local function physical(a,b)
-        if a.page~=b.page then return a.page<b.page end
-        return a.slot.num<b.slot.num
-    end
+    local bycount=self.sort=="count"
     table.sort(entries,function(a,b)
-        if self.sort=="count" and a.n~=b.n then return a.n>b.n end
+        if bycount and a.n~=b.n then return a.n>b.n end
         if a.id~=b.id then return a.id<b.id end
-        return physical(a,b)
+        return a.num<b.num
     end)
-    table.sort(empty,physical)
+    for i,entry in ipairs(entries) do entries[i]=entry.num end
     local height=upgraded and 6 or 5
-    local size=math.max(height*15,math.ceil((#entries+1)/15)*15)
+    local all=upgraded and self.group==1 and query==""
+    local size=all and (used+#empty) or math.max(height*15,math.ceil((#entries+1)/15)*15)
     for i=1,math.min(#empty,size-#entries) do entries[#entries+1]=empty[i] end
+    self.entries,self.first=nil,nil
     if height~=self.height then self:BuildGrid(height) end
+    self.entries=entries
     self.grid:SetItemsData(entries)
     self.capacity:SetString(used..(upgraded and "/∞" or "/75"))
 end
@@ -229,53 +295,25 @@ function Vault:Close()
 end
 
 function Vault.Attach(widget,box,close)
-    local root=box.prefab=="klbq_vault" and box or box.entity:GetParent()
-    if not root then return end
     widget.bgimage:Hide()
-    root._klbq_windows=root._klbq_windows or {}
-    root._klbq_windows[widget]=true
-    local function changed()
-        if root._klbq_panel then root._klbq_panel.dirty=true end
-    end
-    for _,slot in ipairs(widget.inv) do
-        slot.klbq_home=widget
-        slot.klbq_star=slot:AddChild(Image(CRAFTING_ICONS_ATLAS,"filter_favorites.tex"))
-        slot.klbq_star:SetClickable(false)
-        slot.klbq_star:SetSize(16,16)
-        slot.klbq_star:SetPosition(-23,22)
-        slot.klbq_star:Hide()
-        slot:Hide()
-        local set=slot.SetTile
-        function slot:SetTile(tile,...)
-            if self.tile and self.tile.item then
-                self.inst:RemoveEventCallback("stacksizechange",changed,self.tile.item)
-            end
-            local result=set(self,tile,...)
-            if tile then self.inst:ListenForEvent("stacksizechange",changed,tile.item) end
-            changed()
-            return result
-        end
-        if slot.tile then slot.inst:ListenForEvent("stacksizechange",changed,slot.tile.item) end
-    end
-    if box==root then
-        local panel=widget:AddChild(Vault(root,close))
-        panel:SetScale(1/.6)
-        root._klbq_panel=panel
-    end
-    changed()
+    for _,slot in pairs(widget.inv) do prepare(widget,slot) end
+    local panel=widget:AddChild(Vault(widget,box,close))
+    panel:SetScale(1/.6)
+    box._klbq_panel=panel
+    -- Off-screen changes have no ItemTile. Listen on the chest itself:
+    -- host inventoryitems forward stacksizechange, clients receive refresh.
+    local events={"klbq_vault_resize","itemget","itemlose","stacksizechange","refresh"}
+    local function changed() panel.dirty=true end
+    for _,event in ipairs(events) do widget.inst:ListenForEvent(event,changed,box) end
     widget.klbq_detach=function()
         widget.klbq_detach=nil
-        if box==root and root._klbq_panel then
-            local panel=root._klbq_panel
-            panel:ReleaseSlots()
-            panel.search:SetEditing(false)
-            panel:Kill()
-            root._klbq_panel=nil
-        else
-            for _,slot in ipairs(widget.inv) do release(slot) end
-        end
-        root._klbq_windows[widget]=nil
-        changed()
+        for _,event in ipairs(events) do widget.inst:RemoveEventCallback(event,changed,box) end
+        panel:ReleaseSlots()
+        -- ContainerWidget.Close owns the active slots. Dispose of idle ones here.
+        for _,slot in ipairs(panel.free) do slot:Kill() end
+        panel.search:SetEditing(false)
+        panel:Kill()
+        if box._klbq_panel==panel then box._klbq_panel=nil end
     end
 end
 return Vault

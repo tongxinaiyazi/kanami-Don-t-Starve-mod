@@ -20,6 +20,11 @@ class MidgameMemory(unittest.TestCase):
             self.dispenser = z.read('scripts/prefabs/archive_lockbox.lua').decode()
             self.actions = z.read('scripts/actions.lua').decode()
             self.native_recipes = z.read('scripts/recipes.lua').decode().splitlines()
+            self.modutil = z.read('scripts/modutil.lua').decode()
+            self.metaclass = z.read('scripts/metaclass.lua').decode()
+            self.sorting = z.read('scripts/crafting_sorting.lua').decode()
+            self.util = z.read('scripts/util.lua').decode()
+            self.native_filters = z.read('scripts/recipes_filter.lua').decode()
             widgetutil = z.read('scripts/widgets/widgetutil.lua').decode()
             self.crafting_widget = z.read('scripts/widgets/redux/craftingmenu_widget.lua').decode()
         self.lua.execute('''
@@ -216,7 +221,7 @@ class MidgameMemory(unittest.TestCase):
                 local recipe={name=name, level={ORPHANAGE=0},
                     product=name, ingredients=ingredients, filters=filters, numtogive=1}
                 for key,value in pairs(tech) do recipe.level[key]=value end
-                for key,value in pairs(config) do recipe[key]=value end
+                for key,value in pairs(config or {}) do recipe[key]=value end
                 recipes[name]=recipe
             end
             local wilson=Recipe('transmute_opalpreciousgem',0);wilson.builder_skill='wilson_alchemy_6'
@@ -316,24 +321,41 @@ class MidgameMemory(unittest.TestCase):
                                   native.index('function CraftingMenuWidget:UpdateEventButtonLayout')])
         self.lua.execute('''
             function FunctionOrValue(value) return type(value)=='function' and value() or value end
-            metaipairs=ipairs
-            CRAFTING_FILTERS={
-                CHARACTER={name='CHARACTER',default_sort_values={personal_item=1}},
-                ARMOUR={name='ARMOUR',default_sort_values={armorwood=1}},
-                CRAFTING_STATION={name='CRAFTING_STATION',default_sort_values={ruinshat=1,station_test=2}},
-                EVERYTHING={name='EVERYTHING'},
-            }
+            function table.invert(values)
+                local out={}
+                for i,v in ipairs(values) do out[v]=i end
+                return out
+            end
+            TheCraftingMenuProfile={GetFavorites=function()return {} end,GetFavoritesOrder=function()return {} end}
+            STRINGS.UI={CRAFTING_FILTERS={}}
+        ''')
+        self.lua.execute('package.preload["klbq_resources/catalog"]=function() '
+                         + (SCRIPTS / 'klbq_resources/catalog.lua').read_text(encoding='utf-8-sig') + ' end')
+        self.lua.execute(self.native_filters)
+        self.lua.execute('local env=api;local initprint=noop\n' +
+                         self.modutil[self.modutil.index('env.AddRecipeFilter ='):self.modutil.index('env.AddRecipeToFilter =')])
+        self.lua.execute(self.util[self.util.index('function shallowcopy('):self.util.index('function cleartable(')]
+                         + self.util[self.util.index('function metaipairs('):self.util.index('function metarawset(')])
+        self.lua.execute('package.preload.metaclass=function()\n' + self.metaclass + '\nend')
+        self.lua.globals().SortTypes = self.lua.execute(self.sorting)
+        self.lua.execute('''
+            table.insert(CRAFTING_FILTERS.CHARACTER.recipes,'personal_item')
+            CRAFTING_FILTERS.CHARACTER.default_sort_values=table.invert(CRAFTING_FILTERS.CHARACTER.recipes)
             function CraftingMenu(owner)
-                local menu=setmetatable({owner=owner,current_filter_name='CHARACTER',recipe_grid={},
-                    sort_class={'personal_item','armorwood','ruinshat','station_test','machine_test'},
+                ThePlayer=owner
+                local hud={SetMainCharacter=function(self,who) self.owner=who end}
+                postconstruct['screens/playerhud'](hud)
+                hud:SetMainCharacter(owner)
+                local menu=setmetatable({owner=hud.owner,current_filter_name='KLBQ_MEMORY',recipe_grid={},
                     UpdateFilterButtons=function()return false end,
                     crafting_hud={IsCraftingOpen=function()return false end,valid_recipes={}}},
                     {__index=NativeCrafting})
-                for _, name in ipairs(menu.sort_class) do
-                    menu.crafting_hud.valid_recipes[name]={recipe=recipes[name],meta={build_state='no_ingredients'}}
+                menu.sort_class=SortTypes.DefaultSort(menu)
+                menu.sort_modes={{class=menu.sort_class}}
+                for name, recipe in pairs(recipes) do
+                    menu.crafting_hud.valid_recipes[name]={recipe=recipe,meta={build_state='no_ingredients'}}
                 end
-                local install=postconstruct['widgets/redux/craftingmenu_widget']
-                if install then install(menu) end
+                postconstruct['widgets/redux/craftingmenu_widget'](menu)
                 return menu
             end
             function HasTile(menu,name)
@@ -344,26 +366,99 @@ class MidgameMemory(unittest.TestCase):
             TECH.NONE={SCIENCE=0,MAGIC=0}
             ruin=Recipe('ruinshat',0,4);ruin.nounlock=true
             sample=Recipe('station_test',0,4);sample.nounlock=true
-            machine=Recipe('machine_test',0,4);machine.manufactured=true
+            machine=Recipe('machine_test',0,4);machine.manufactured=true;machine.nounlock=true
             Recipe('personal_item',0);Recipe('armorwood',0)
         ''')
 
-    def test_remembered_recipes_with_no_regular_filter_appear_in_personal_items(self):
+    def test_special_recipes_use_the_memory_item_icon_and_a_separate_kanami_filter(self):
         self.install_native_recipe_filter()
         self.lua.execute('''
+            local count=#CRAFTING_FILTER_DEFS
+            CraftingMenu(Player('wilson'))
+            assert(#CRAFTING_FILTER_DEFS==count)
             p:OnLoad({klbq_memory_sequence=true,klbq_remembered_recipes={ruinshat=true,station_test=true,machine_test=true}})
             local menu=CraftingMenu(p)
-            assert(HasTile(menu,'personal_item') and HasTile(menu,'ruinshat'))
+            local filter=CRAFTING_FILTERS.KLBQ_MEMORY
+            assert(not filter.custom_pos and #CRAFTING_FILTER_DEFS==count+1)
+            for i,def in ipairs(CRAFTING_FILTER_DEFS) do
+                if def==filter then assert(CRAFTING_FILTER_DEFS[i-1]==CRAFTING_FILTERS.CHARACTER) end
+            end
+            assert(STRINGS.UI.CRAFTING_FILTERS.KLBQ_MEMORY=='记忆序列')
+            assert(filter.atlas=='images/klbq_resources_items.xml' and filter.image==item.prefab..'.tex')
+            assert(filter.image_size>0 and filter.image_size<=54)
+            assert(not HasTile(menu,'personal_item') and HasTile(menu,'ruinshat'))
             assert(HasTile(menu,'station_test') and not HasTile(menu,'machine_test'))
-            assert(CRAFTING_FILTERS.CHARACTER.default_sort_values.ruinshat==nil)
+            assert(#filter.recipes==2 and CRAFTING_FILTERS.CHARACTER.default_sort_values.ruinshat==nil)
             local restricted=menu.crafting_hud.valid_recipes.ruinshat.meta
             restricted.hide_due_to_missing_skin=true
             assert(not HasTile(menu,'ruinshat'))
             local other=CraftingMenu(Player('wilson'))
-            assert(not HasTile(other,'ruinshat'))
+            assert(filter.custom_pos and not HasTile(other,'ruinshat'))
+            assert(HasTile(CraftingMenu(p),'ruinshat') and #CRAFTING_FILTER_DEFS==count+1)
+            assert(not HasTile(CraftingMenu(Player('klbq_kanami')),'ruinshat'))
         ''')
 
-    def test_remote_personal_items_sync_only_the_current_players_remembered_recipes(self):
+    def test_filter_updates_on_use_and_only_includes_mastered_crystals(self):
+        self.install_crystal_recipes()
+        self.install_native_recipe_filter()
+        self.lua.execute('''
+            p:OnLoad({klbq_ancient_recipes='ruinshat',klbq_crystal_built=2})
+            local menu=CraftingMenu(p)
+            assert(not HasTile(menu,'ruinshat') and not HasTile(menu,opal.name))
+            assert(Use(p) and menu:UpdateFilterButtons())
+            assert(HasTile(menu,'ruinshat') and HasTile(menu,opal.name) and not HasTile(menu,doom.name))
+            p._klbq_crystal_built:set(3)
+            assert(menu:UpdateFilterButtons() and HasTile(menu,doom.name))
+            assert(not HasTile(menu,bablo.name) and not menu:UpdateFilterButtons())
+        ''')
+
+    def test_memory_filter_excludes_ordinary_recipes_on_load_and_sync(self):
+        self.install_crystal_recipes()
+        self.install_native_recipe_filter()
+        self.lua.execute('''
+            TECH.ANCIENT_TWO={ANCIENT=2}
+            TECH.ANCIENT_FOUR={ANCIENT=4}
+            TECH.LUNARFORGING_TWO={LUNARFORGING=2}
+            Recipe2=AddRecipe2
+        ''')
+        for name in ('axe', 'pickaxe', 'goldenaxe', 'armorwood', 'boards', 'thulecite', 'ruinshat', 'armor_lunarplant'):
+            self.lua.execute(next(line for line in self.native_recipes if line.startswith(f'Recipe2("{name}",')))
+        self.lua.execute('''
+            local history={axe=true,pickaxe=true,goldenaxe=true,armorwood=true,boards=true,
+                thulecite=true,ruinshat=true,armor_lunarplant=true,mod_station=true,mod_plain=true}
+            Recipe('mod_station',0).nounlock=true
+            Recipe('mod_plain',0)
+            CRAFTING_FILTERS.MOD_TOOLS={name='MOD_TOOLS',default_sort_values={mod_station=1}}
+            CRAFTING_FILTERS.FAVORITES.default_sort_values=function() return {thulecite=1} end
+            p:OnLoad({klbq_memory_sequence=true,klbq_remembered_recipes=history})
+            local function check()
+                local m=CraftingMenu(p)
+                for _,name in ipairs({'axe','pickaxe','goldenaxe','boards','armorwood','personal_item','mod_plain'}) do
+                    assert(not HasTile(m,name),name..' duplicated in KLBQ_MEMORY')
+                end
+                for _,name in ipairs({'thulecite','ruinshat','armor_lunarplant','mod_station'}) do
+                    assert(HasTile(m,name),name..' missing from KLBQ_MEMORY')
+                end
+                m.current_filter_name='CHARACTER'
+                assert(HasTile(m,'personal_item'))
+                for name in pairs(history) do assert(not HasTile(m,name),name..' duplicated in CHARACTER') end
+                m.current_filter_name='TOOLS'
+                assert(HasTile(m,'axe') and HasTile(m,'pickaxe') and HasTile(m,'goldenaxe'))
+                m.current_filter_name='REFINE'
+                assert(HasTile(m,'boards'))
+            end
+            check()
+            local saved={};p:OnSave(saved)
+            assert(saved.klbq_remembered_recipes.axe and saved.klbq_remembered_recipes.thulecite)
+            TheWorld.ismastersim=false;ThePlayer=p
+            p.components.builder=nil;p._klbq_remembered_recipes=nil
+            local payload={}
+            for name in pairs(history) do table.insert(payload,name) end
+            clientrpc.recipes(p,table.concat(payload,string.char(10)))
+            check()
+        ''')
+
+    def test_remote_memory_filter_sync_only_the_current_players_remembered_recipes(self):
         self.install_native_recipe_filter()
         self.lua.execute('''
             p.userid='KU_memory'

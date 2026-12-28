@@ -228,13 +228,26 @@ class NativeAppearance(unittest.TestCase):
             start = external.index(signature)
             end = re.search(r'^end\s*$', external[start:], re.M).end()
             return external[start:start + end]
+        # Recent ExtraEquipSlots versions split the cached symbol replay into
+        # per-symbol drawing and layer selection, keeping the deferred refresh.
+        if 'local function RenderLayers(' in external:
+            replay = '''
+              Anim={Managed=function(owner) return owner==inst end,CharacterHides=function() return false end}
+              SyncFrames=function() end
+              armor._body_visual_ops[1].symbol='swap_body'
+            ''' + '\n'.join(function('local function '+name+'(')
+                            for name in ('Draw','RenderLayers','RenderCurrent'))
+        else:
+            replay = function('local function ApplyCachedVisual(')
         self.lua.execute('''
           GLOBAL=_G;refresh_tasks={};inst:AddTag('player')
           BODY_LAYER_LIST={{def={key='BODY',visual=true}}}
           GetEquippedItemsByPriority=function(inv) return {BODY=armor} end
           armor._body_visual_ops={{method='OverrideSymbol',symbol='swap_body',args={n=2,'armor_wood','swap_body'}}}
-        ''' + function('local function ApplyCachedVisual(') + '\n' + function('local function RefreshBodyVisual(') + '\nexternalrefresh=RefreshBodyVisual')
+        ''' + replay + '\n' + function('local function RefreshBodyVisual(') + '\nexternalrefresh=RefreshBodyVisual')
         self.lua.execute('''
+          externalrefresh(inst);drain()
+          assert(overrides.swap_body=='armor_wood','external replay did not run')
           require('klbq_kanami/visual').Bind(inst);drain();drain()
           -- Native clothing event precedes the extra slot mod's queued replay.
           inst:PushEvent('equipskinneditem','armor_wood_skin')

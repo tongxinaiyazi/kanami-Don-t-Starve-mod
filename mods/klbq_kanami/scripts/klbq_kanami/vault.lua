@@ -25,6 +25,7 @@ end
 
 function M.Install(env)
     local G=env.GLOBAL
+    print("[KLBQ_VAULT] single chest v2 loaded")
     env.AddModRPCHandler(RPC,"close_chest",function(p,box)
         if type(box)~="table" or not G.EntityScript.is_instance(box) or not box:IsValid()
             or box.prefab~="klbq_vault" then return end
@@ -38,7 +39,7 @@ function M.Install(env)
         local open,close=widget.Open,widget.Close
         function widget:Open(box,...)
             local result=open(self,box,...)
-            if box.prefab=="klbq_vault" or box.prefab=="klbq_vault_page" then
+            if box.prefab=="klbq_vault" then
                 local Panel=require("widgets/klbq_vault")
                 Panel.Attach(self,box,function()
                     env.SendModRPCToServer(env.GetModRPC(RPC,"close_chest"),box)

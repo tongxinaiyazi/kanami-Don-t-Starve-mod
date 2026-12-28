@@ -9,6 +9,25 @@ ROOT=args.snapshot.resolve(strict=True) if args.snapshot is not None else PROJEC
 MOD=ROOT/'mods/klbq_kanami'
 SOURCE_MOD=PROJECT/'mods/klbq_kanami'
 OUT=PROJECT/'dist';OUT.mkdir(exist_ok=True)
+runtime=[(p,p.relative_to(MOD).as_posix()) for p in MOD.rglob('*') if p.is_file() and not p.name.startswith('.')]
+assert any(n=='modinfo.lua' for _,n in runtime) and any(n=='modmain.lua' for _,n in runtime)
+
+# A trial ZIP is a separate local build, never a source for the uploader.
+def check_release_runtime(entries):
+ markers=(b'KLBQ_KANAMI_TRIAL_ONLY', b'klbq_trial')
+ bad=[]
+ for path,name in entries:
+  if not name.endswith('.lua'):continue
+  data=path.read_bytes()
+  if (name=='modinfo.lua' and b'-trial' in data) or 'klbq_trial' in name or any(marker in data for marker in markers) or re.search(rb'AddKey(?:Up|Down)Handler\s*\(\s*(?:G\.|GLOBAL\.)?KEY_[KL]\s*,',data):
+   bad.append(name)
+ if bad:
+  raise SystemExit('发布已中止。请先移除香奈美测试版的 K 满条件和 L 免费改线洗点功能。涉及文件 '+', '.join(bad))
+ if any(OUT.glob('klbq_kanami_trial*.zip')):
+  print('发布提醒：测试版有 K 满条件和 L 免费改线洗点功能，请勿上传 trial 包。已检查本次正式运行文件。')
+
+check_release_runtime(runtime)
+
 version_match=re.search(r'^version\s*=\s*"([0-9.]+)"', (MOD/'modinfo.lua').read_text(encoding='utf-8'), re.MULTILINE)
 if version_match is None:raise ValueError('Missing mod version in modinfo.lua')
 VERSION=version_match.group(1)
@@ -24,8 +43,6 @@ def archive(path,entries):
   assert z.testzip() is None
  return {'file':path.name,'bytes':path.stat().st_size,'sha256':digest(path),'entries':len(entries)}
 
-runtime=[(p,p.relative_to(MOD).as_posix()) for p in MOD.rglob('*') if p.is_file() and not p.name.startswith('.')]
-assert any(n=='modinfo.lua' for _,n in runtime) and any(n=='modmain.lua' for _,n in runtime)
 manifest={'version':VERSION,'runtime_files':{n:digest(p) for p,n in runtime},'packages':[]}
 manifest['packages'].append(archive(OUT/f'klbq_kanami-{VERSION}-dst.zip',runtime))
 engineering=[(p,'mods/klbq_kanami/'+n) for p,n in runtime]
@@ -46,11 +63,21 @@ own_tools={'build_kanami_assets.py','kanami_score_fx.py','kanami_shot_fx.py','de
            'test_kanami_arm_proportions.py','test_kanami_face_registration.py','test_kanami_joint_registration.py',
            'test_build_kanami_body_v2.py','test_render_kanami_body_v2.py',
            'test_run_kanami_engine_candidate.py','test_deploy_kanami.py','README-body-v2.md'}
+# Shared art and tests live outside the separately deployable runtime trees.
+include_awakening=(MOD/'scripts/components/klbq_evolution.lua').is_file()
+awakening_files={
+ 'tests/gameplay/test_evolution.py','tests/engine_mod/awakening.lua',
+ 'tests/engine_mod/evolution.lua','tests/engine_mod/evolution_forest.lua',
+ 'art/klbq_kanami/awakening-actions.png','art/klbq_kanami/awakening-book.png',
+ 'art/klbq_kanami/evolution-icons.png','art/klbq_kanami/evolution-thrall.png',
+ 'art/klbq_kanami/evolution-tree-layout.png',
+}
 for folder in ['art/klbq_kanami','tools','tests/gameplay','tests/engine_mod','tests/void_mod','tests/client_mod',
                RELEASE_REL]:
  for p in (ROOT/folder).rglob('*'):
   if not p.is_file():continue
   rel=p.relative_to(ROOT)
+  if not include_awakening and (rel.as_posix() in awakening_files or 'klbq_evo' in rel.parts):continue
   if any(x in rel.parts for x in ['references','python-deps','__pycache__','history']):continue
   if 'drafts' in rel.parts and rel.as_posix()!='art/klbq_kanami/drafts/香奈美-背面-后发覆裙.png':continue
   if p.suffix in ['.log','.pyc','.pyd','.dll','.whl']:continue

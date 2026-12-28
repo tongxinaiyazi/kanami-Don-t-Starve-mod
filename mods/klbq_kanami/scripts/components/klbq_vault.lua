@@ -1,5 +1,5 @@
--- The placed chest owns the first 75 slots. Extensions use native containers
--- and share its open/close lifetime. A packed vault has no accessible chest.
+-- A placed vault has one native container. Only the inaccessible packed
+-- item uses storage pages. Keep the original page format for save compatibility.
 local PAGE=75
 local Vault=Class(function(self,inst)
     self.inst=inst
@@ -23,6 +23,7 @@ function Vault:Upgrade()
     self.upgraded=true
     self:EnsureSpace()
     self:Appearance()
+    self.dirty=true
 end
 
 -- Respect both instances' compatibility rules, including modded variants.
@@ -41,7 +42,7 @@ function Vault:Consolidate()
     local partial={}
     for _,page in ipairs(self.pages) do
         local slots=page.components.container.slots
-        for i=1,PAGE do
+        for i=1,page.components.container:GetNumSlots() do
             local item=slots[i]
             local stack=item and item.components.stackable
             if stack and not item.components.inventoryitem.islockedinslot then
@@ -64,92 +65,132 @@ function Vault:Consolidate()
         end
     end
     self.merging=nil
+    self.dirty=true
 end
 
-function Vault:OpenPages(doer)
-    local root=self.inst.components.container
-    if not root or not root:IsOpenedBy(doer) then return end
-    self.opening=doer
-    for i=2,#self.pages do
-        self.pages[i].components.container:Open(doer)
-    end
-    self.opening=nil
+function Vault:Reserve(last)
+    local c=self.inst.components.container
+    while c:GetNumSlots()<last do self.grow(self.inst) end
 end
 
 function Vault:EnsureSpace()
-    local root=self.inst.components.container
-    if not (root and self.upgraded and root:IsOpen()) or self.loading or self.busy then return end
-    -- Upgraded layout shows 90 slots even with a nearly empty chest.
-    if #self.pages==1 then self:AddPage() return end
-    for _,page in ipairs(self.pages) do
-        if not page.components.container:IsFull() then return end
+    local c=self.inst.components.container
+    if c and self.upgraded and not self.loading then
+        if c:GetNumSlots()==PAGE or c:IsFull() then self.grow(self.inst) end
     end
-    self:AddPage()
 end
 
-function Vault:AttachChest()
+-- EntityScript.OnSave runs after Container.OnSave. Partition those already
+-- serialized records once, retaining all native save references. Older K/L
+-- builds read pages[1] as the first page and have no container on the building.
+local function saveChest(inst,data)
+    local native,state=data.container,data.klbq_vault
+    if not (state and native and native.items) then return end
+    local pages=state.pages
+    for slot,record in pairs(native.items) do
+        local index=math.ceil(slot/PAGE)
+        while #pages<index do pages[#pages+1]={items={}} end
+        pages[index].items[(slot-1)%PAGE+1]=record
+    end
+    native.items=nil
+    if not next(native) then data.container=nil end
+end
+
+function Vault:AttachChest(grow)
+    self.grow=grow
     self:AddPage(self.inst)
-    self.inst:ListenForEvent("onopen",function(_,data)
+    self.inst.OnSave=saveChest
+    self.inst.OnPreLoad=function() self.loading=true end
+    self.inst.OnLoad=function()
+        self.loading=nil
+        self:Consolidate()
         self:EnsureSpace()
-        self:OpenPages(data.doer)
-    end)
-    self.inst:ListenForEvent("onclose",function(_,data)
-        for i=2,#self.pages do self.pages[i].components.container:Close(data.doer) end
-    end)
+    end
+    self.inst:ListenForEvent("onopen",function() self:EnsureSpace() end)
+    self.inst:ListenForEvent("stacksizechange",function() self.sortdirty=true end)
+    self.inst:ListenForEvent("onclose",function() self:SortClosed() end)
+end
+
+-- Mirror the default grid order once, after the final opener has detached.
+-- Reindex in place: no item leaves its owner or fires a pickup/drop action.
+local function before(a,b)
+    if a.count~=b.count then return a.count>b.count end
+    if a.item.prefab~=b.item.prefab then return a.item.prefab<b.item.prefab end
+    return a.slot<b.slot
+end
+
+function Vault:SortClosed()
+    local c=self.inst.components.container
+    if not self.sortdirty or self.busy or self.loading or self.disposing
+        or not c or c:IsOpen() or c.readonlycontainer then return end
+    self.needsmerge=true
+    self:Consolidate()
+    self.sortdirty=nil
+    local entries,locked={},{}
+    for i,item in pairs(c.slots) do
+        if item.components.inventoryitem.islockedinslot then
+            locked[i]=true
+        else
+            local stack=item.components.stackable
+            entries[#entries+1]={item=item,slot=i,count=stack and stack:StackSize() or 1}
+        end
+    end
+    table.sort(entries,before)
+    local dest,nextslot={},1
+    for _,entry in ipairs(entries) do
+        while locked[nextslot] do nextslot=nextslot+1 end
+        if entry.slot~=nextslot and not c:CanTakeItemInSlot(entry.item,nextslot) then return end
+        dest[nextslot]=entry.item
+        nextslot=nextslot+1
+    end
+    local data=self.inst.replica.container.classified
+    for i=1,c:GetNumSlots() do
+        if not locked[i] and c.slots[i]~=dest[i] then
+            c.slots[i]=dest[i]
+            data:SetSlotItem(i,dest[i])
+        end
+    end
+    self.dirty=true
+    self.inst:PushEvent("refresh")
 end
 
 function Vault:AddPage(page)
     if not page then
+        assert(not self.inst.components.container, "placed vault can only grow its root")
         page=SpawnPrefab("klbq_vault_page")
         page.entity:SetParent(self.inst.entity)
     end
     page.vault=self
     self.pages[#self.pages+1]=page
     local c=page.components.container
+    page:ListenForEvent("itemlose",function()
+        if page.vault then page.vault.dirty=true page.vault.sortdirty=true end
+    end)
+    page:ListenForEvent("itemget",function()
+        if page.vault then page.vault.dirty=true page.vault.sortdirty=true end
+    end)
     local give=c.GiveItem
     c.GiveItem=function(container,item,slot,...)
         local vault=page.vault
         local stack=item and item.components.stackable
-        -- GiveItem with an explicit slot skips the normal stack search. Let
-        -- replacements enter their slot, then merge after ownership is set.
-        -- World STORE and other mods address the building, even when its
-        -- first page is full. Explicit slot operations always stay on that page.
-        if vault and vault.upgraded and page==vault.inst and not slot and item
-            and container:IsFull() and container:CanTakeItemInSlot(item) then
-            local n=stack and stack:StackSize() or 1
-            if container:CanAcceptCount(item,n)<n then
-                for i=2,#vault.pages do
-                    local dst=vault.pages[i].components.container
-                    if dst:CanTakeItemInSlot(item) and dst:CanAcceptCount(item,n)>=n then
-                        return dst:GiveItem(item,nil,...)
-                    end
-                end
-                return vault:AddPage():GiveItem(item,nil,...)
-            end
-        end
         local ok=give(container,item,slot,...)
-        if ok and stack and vault and not container.currentuser then
+        if ok and stack and vault and not container.currentuser and not vault.busy then
             vault.needsmerge=true
-            if not vault.loading and not vault.busy then vault:Consolidate() end
+            vault.dirty=true
+            if not vault.loading and not container:IsOpen() then vault:Consolidate() end
         end
         if ok and vault then vault:EnsureSpace() end
         return ok
-    end
-    local root=self.inst.components.container
-    if root and page~=self.inst then
-        for opener in pairs(root.openlist) do self:OpenPages(opener) end
     end
     return c
 end
 
 function Vault:OnSave()
     local data,refs={upgraded=self.upgraded,pages={}},{}
-    -- Native Container.OnSave writes the root independently. Old saves
-    -- without native_root stored that page at pages[1] instead.
-    data.native_root=self.pages[1]==self.inst or nil
-    for i=data.native_root and 2 or 1,#self.pages do
-        local saved,ids=self.pages[i].components.container:OnSave()
-        if next(saved.items) then data.pages[#data.pages+1]=saved end
+    if self.inst.components.container then return data,refs end
+    for i,page in ipairs(self.pages) do
+        local saved,ids=page.components.container:OnSave()
+        data.pages[i]=saved
         for _,id in pairs(ids or {}) do refs[#refs+1]=id end
     end
     return data,refs
@@ -159,13 +200,26 @@ function Vault:OnLoad(data,newents)
     if not data then return end
     self.upgraded=data.upgraded==true
     self.loading=true
+    local root=self.inst.components.container
     for i,saved in ipairs(data.pages or {}) do
-        local root=i==1 and not data.native_root and self.inst.components.container
-        local c=root or self:AddPage()
-        c:OnLoad(saved,newents)
+        if root then
+            -- 3.5.3 saved the first 75 records in the native component.
+            local offset=(i-(data.native_root and 0 or 1))*PAGE
+            local items={}
+            for slot,record in pairs(saved.items or {}) do
+                local index=offset+slot
+                self:Reserve(index)
+                items[index]=record
+            end
+            root:OnLoad({items=items},newents)
+        else
+            self:AddPage():OnLoad(saved,newents)
+        end
     end
-    self.loading=nil
-    self:Consolidate()
+    if not root then
+        self.loading=nil
+        self:Consolidate()
+    end
     self:Appearance()
 end
 
@@ -174,6 +228,7 @@ function Vault:CloseAll()
 end
 
 function Vault:Dispose()
+    self.disposing=true
     self:CloseAll()
     for _,page in ipairs(self.pages) do
         if page:IsValid() then
@@ -189,35 +244,45 @@ end
 function Vault:MoveTo(target)
     if self.busy or not target or #target.pages>0 and
         (#target.pages~=1 or target.pages[1]~=target.inst or not target.inst.components.container:IsEmpty()) then return false end
-    if self.pages[1] and target.inst.components.container then
-        for slot,item in pairs(self.pages[1].components.container.slots) do
-            if not target.inst.components.container:CanTakeItemInSlot(item,slot) then return false end
+    local root=target.inst.components.container
+    local moves={}
+    for i,page in ipairs(self.pages) do
+        local src=page.components.container
+        for slot,item in pairs(src.slots) do
+            local index=(i-1)*PAGE+slot
+            local dst,pos=root,index
+            if root then
+                target:Reserve(index)
+            else
+                local n=math.ceil(index/PAGE)
+                while #target.pages<n do target:AddPage() end
+                dst=target.pages[n].components.container
+                pos=(index-1)%PAGE+1
+            end
+            if not dst:CanTakeItemInSlot(item,pos) then return false end
+            moves[#moves+1]={src=src,slot=slot,dst=dst,pos=pos}
         end
     end
     self.busy=true
     self:CloseAll()
     target.upgraded=self.upgraded
     target.loading=true
-    -- Never reparent the actual building. Move its contents, retaining live
-    -- item entities, skin, charges, perish timers and exact slot numbers.
-    for i,page in ipairs(self.pages) do
-        if i==1 and (page==self.inst or target.pages[1]==target.inst) then
-            local src=page.components.container
-            local dst=target.inst.components.container or target:AddPage()
-            for slot=1,PAGE do
-                local item=src:RemoveItemBySlot(slot)
-                if item then dst:GiveItem(item,slot) end
+    for i,m in ipairs(moves) do
+        local item=m.src:RemoveItemBySlot(m.slot)
+        if not item or not m.dst:GiveItem(item,m.pos,nil,false) then
+            if item then m.src:GiveItem(item,m.slot) end
+            for j=i-1,1,-1 do
+                local prev=moves[j]
+                prev.src:GiveItem(prev.dst:RemoveItemBySlot(prev.pos),prev.slot)
             end
-            if page~=self.inst then page:Remove() end
-        else
-            page.entity:SetParent(target.inst.entity)
-            page.vault=target
-            target.pages[#target.pages+1]=page
+            self.busy,target.loading=false,nil
+            return false
         end
     end
-    self.pages={}
     target.loading=nil
+    target:EnsureSpace()
     target:Appearance()
+    self:Dispose()
     self.inst:Remove()
     return true
 end

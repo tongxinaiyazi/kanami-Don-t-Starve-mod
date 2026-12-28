@@ -40,6 +40,15 @@ function M.HasMasteredRecipe(inst, recipe)
         and inst._klbq_memory_sequence:value() and HasBuilt(inst,mastery.bit)
 end
 
+-- Crystal unlocks are saved separately from the ordinary crafting history.
+function M.AppendMasteredCrystalRecipes(inst, names)
+    for name, mastery in pairs(crystal_recipes) do
+        if HasBuilt(inst, mastery.bit) and GetValidRecipe(name) ~= nil then
+            names[#names+1]=name
+        end
+    end
+end
+
 function M.CanBuild(recipe, inst)
     -- Native Builder:DoBuild calls this before clearing buffered builds or consuming ingredients.
     return M.HasMasteredRecipe(inst,recipe) or (IsLivingKanami(inst) and HasWorkingCrystal(inst))

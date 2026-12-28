@@ -101,7 +101,15 @@ function RunKanamiImprintChecks(context)
             return t
         end
         assert(G.ACTIONS.MINE.fn(G.BufferedAction(p,rock,G.ACTIONS.MINE,item)));eq(drops,0)
-        assert(G.ACTIONS.MINE.fn(G.BufferedAction(p,rock,G.ACTIONS.MINE,item)));eq(drops,1)
+        -- Ordinary rocks must retain the world's mining speed modifier.
+        local mult=p.components.workmultiplier:GetMultiplier(G.ACTIONS.MINE)
+        eq(rock.components.workable.workleft,2-mult)
+        for i=1,10 do
+            if not rock:IsValid() then break end
+            eq(drops,0)
+            assert(G.ACTIONS.MINE.fn(G.BufferedAction(p,rock,G.ACTIONS.MINE,item)))
+        end
+        eq(drops,1)
         assert(item:IsValid())
     end)
     check("native tough-work recoil respects imprint qualification",function()
@@ -191,12 +199,14 @@ function RunKanamiImprintChecks(context)
         assert(sapling._klbq_planted_region=="EMPTY_AREA")
         regions.SetTile(world,map,tx,ty,"FOREST_AREA")
         sapling.components.timer:StopTimer("grow")
+        local existing={}
+        for _,v in ipairs(map:GetEntitiesOnTileAtPoint(cx,cy,cz)) do existing[v]=true end
         sapling:PushEvent("timerdone",{name="grow"})
         local tree
         for _,plant in pairs(G.Ents) do
             if (plant.prefab=="tree_rock1" or plant.prefab=="tree_rock2"
                 or plant.prefab=="tree_rock1_short" or plant.prefab=="tree_rock2_short")
-                and plant:GetDistanceSqToPoint(pos)<.01 then tree=plant; break end
+                and not existing[plant] and plant:GetDistanceSqToPoint(pos)<.01 then tree=plant; break end
         end
         assert(tree,"sapling did not spawn its tree")
         assert(tree.vine_loot,"new tree should have the planted region loot")
@@ -209,8 +219,73 @@ function RunKanamiImprintChecks(context)
         map:SetTile(tx,ty,previous)
         assert(regions.GetTile(world,map,tx,ty)==nil)
     end)
-    for _,t in ipairs(owned) do if t:IsValid() then t:Remove() end end
-    p.components.health:SetInvincible(false);p:RemoveTag("notarget")
-    print("[KANAMI_TEST] COMPLETE")
-    G.TheWorld:DoTaskInTime(1,function()G.c_shutdown(false)end)
+    local map=G.TheWorld.Map
+    local tx,ty=map:GetTileCoordsAtPoint(x,y,z)
+    local cx,cy,cz=map:GetTileCenterPoint(tx,ty)
+    local previous=map:GetTile(tx,ty)
+    map:SetTile(tx,ty,G.WORLD_TILES.KLBQ_IMPRINT)
+    local tree=Spawn("tree_rock1_short")
+    tree.Transform:SetPosition(cx,cy,cz)
+    local drops={}
+    tree:ListenForEvent("loot_prefab_spawned",function(_,data)
+        drops[#drops+1]=data.loot
+    end)
+    tree:OnLoad({vine_loot={"moonglass","moonrocknugget","redgem","bluegem","flint"}})
+    local happy=G.require("klbq_kanami/happy").Active()
+    check("imprint original loot snapshot for mining and shattering",function()
+        local loot=tree.components.lootdropper
+        local name=loot.chanceloottable
+        for _,id in ipairs({"tree_rock1_mine","tree_rock1_mine_break"}) do
+            loot:SetChanceLootTable(id)
+            if happy then assert(G.LootTables["klbq_native_"..id][8][2]==1) end
+            for i=1,24 do
+                local seeds=0
+                for _,v in ipairs(loot:GenerateLoot()) do if v=="tree_rock_seed" then seeds=seeds+1 end end
+                assert(seeds==1 and loot.chanceloottable==id)
+            end
+        end
+        loot:SetChanceLootTable(name)
+    end)
+    G.TheWorld:DoTaskInTime(.3,function()
+        check("imprint tree native growth duration",function()
+            local g=tree.components.growable
+            assert(g.targettime-G.GetTime()<=2*G.TUNING.DAY_TIME_DEFAULT,"slow growth")
+        end)
+        check("imprint tree growth follows tile switches without rerolling",function()
+            local g=tree.components.growable
+            local deadline=g.targettime
+            map:SetTile(tx,ty,previous)
+            if happy and G.TUNING.TREE_ROCK.SAPLING_GROW_TIME.base>4*G.TUNING.DAY_TIME_DEFAULT then
+                assert(g.targettime>deadline)
+            end
+            map:SetTile(tx,ty,G.WORLD_TILES.KLBQ_IMPRINT)
+            eq(g.targettime,deadline)
+            assert(tree.vine_loot[1]=="moonglass")
+        end)
+        check("imprint tree chop drops every saved vine slot",function()
+            local w=tree.components.workable
+            w:WorkedBy(p,w.workleft)
+            assert(tree:HasTag("boulder") and #drops==6,"expected twig and five vine drops")
+        end)
+    end)
+    G.TheWorld:DoTaskInTime(2,function()
+        check("imprint vine drops survive delayed impact and mining",function()
+            assert(#drops==6,"after fall "..#drops)
+            for _,v in ipairs(drops) do assert(v:IsValid(),"lost "..v.prefab) end
+            local w=tree.components.workable
+            local before=w.workleft
+            assert(G.ACTIONS.MINE.fn(G.BufferedAction(p,tree,G.ACTIONS.MINE,item)))
+            eq(before-w.workleft,1)
+            w:WorkedBy(p,w.workleft)
+            local seeds=0
+            for _,v in ipairs(drops) do if v.prefab=="tree_rock_seed" then seeds=seeds+1 end end
+            assert(seeds==1,"seed count")
+        end)
+        map:SetTile(tx,ty,previous)
+        for _,v in ipairs(drops) do if v:IsValid() then v:Remove() end end
+        for _,t in ipairs(owned) do if t:IsValid() then t:Remove() end end
+        p.components.health:SetInvincible(false);p:RemoveTag("notarget")
+        print("[KANAMI_TEST] COMPLETE")
+        G.TheWorld:DoTaskInTime(1,function()G.c_shutdown(false)end)
+    end)
 end

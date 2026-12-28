@@ -149,8 +149,14 @@ function Kanami:ToggleString()
     if not self.state.string then
         if self:SafeGroundPoint({x,y,z}) then self.lastsafe={x,y,z} end
         local hand=self.inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-        local rod=hand and (hand.components.fishingrod or hand.components.oceanfishingrod)
-        if rod then rod:StopFishing() end
+        local pond=hand and hand.components.fishingrod
+        local ocean=hand and hand.components.oceanfishingrod
+        -- Ocean rods dispatch ondonefishing even when the previous cast has ended.
+        if pond and pond.fisherman==self.inst then
+            pond:StopFishing()
+        elseif ocean and ocean.fisher==self.inst then
+            ocean:StopFishing()
+        end
         if self.inst.ClearBufferedAction then self.inst:ClearBufferedAction() end
     end
     self.state.string=not self.state.string

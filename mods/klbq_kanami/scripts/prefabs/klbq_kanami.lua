@@ -110,8 +110,12 @@ local function master(inst)
     inst:ListenForEvent("ms_becameghost",function()
         inst.AnimState:SetBuild("ghost_klbq_kanami_build")
     end)
-    inst:ListenForEvent("ms_respawnedfromghost",function()
-        inst.AnimState:SetBuild("klbq_kanami")
-    end)
+    -- The revive state is still playing ghost animations when it sends
+    -- ms_respawnedfromghost. ApplySkinOverrides owns the body switch.
 end
-return MakePlayerCharacter("klbq_kanami",prefabs,assets,common,master,{})
+return MakePlayerCharacter("klbq_kanami",prefabs,assets,common,master,{}),
+    CreatePrefabSkin("klbq_kanami_none",{
+        base_prefab="klbq_kanami",type="base",build_name_override="klbq_kanami",
+        rarity="Character",skin_tags={"BASE","KLBQ_KANAMI"},release_group=0,
+        skins={normal_skin="klbq_kanami",ghost_skin="ghost_klbq_kanami_build"},
+    })

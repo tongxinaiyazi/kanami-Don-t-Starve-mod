@@ -1,6 +1,10 @@
 # 香奈美 · 谢幕曲
 
-《饥荒联机版》角色模组，当前工程版本为 **3.5.3**，房主与加入者均需安装。
+《饥荒联机版》角色模组，当前工程版本为 **3.6.0**，房主与加入者均需安装。
+
+3.6.0 在个人物品旁新增了「记忆序列」制作栏，直接使用记忆序列的物品图标。使用记忆序列后，可在这里找到亲手做过的铥矿、远古装备等特殊配方。斧头、镐子等普通配方仍在原分类。[3.6.0 更新清单](发布资料/klbq_kanami_v3_6_0/更新清单.md)
+
+超弦奇点使用单个原版容器，升级后动态扩容。物品格按可见区域和缓冲行创建，搜索与制作仍读取完整库存。
 
 3.5.3 超弦奇点改用原版箱子组件与物品格，保留搜索、分类和扩容。[3.5.3 更新清单](发布资料/klbq_kanami_v3_5_3/更新清单.md)
 
@@ -44,9 +48,9 @@ python -m unittest discover -s tests/gameplay -q
 
 ```powershell
 python tools/package_kanami.py
-git add --all
+# 仅暂存本次发布涉及的文件，检查暂存区后提交。
 git commit -m "Release X.Y.Z"
 git push origin main
 ```
 
-运行包与工程 ZIP 位于项目 `dist`。工坊上传器使用约定目录 `D:\SOFTWARE\DSTWorkshop\klbq_kanami`，发布文案同步到其上级目录。每次用户要求准备发布包，都应完成对应 Git 提交、推送并核对远端提交。具体约定见 [AGENTS.md](AGENTS.md)，当前版本验证见 [3.5.3 发布记录](docs/reports/release-3.5.3.md)。
+运行包与工程 ZIP 位于项目 `dist`。工坊上传器使用约定目录 `D:\SOFTWARE\DSTWorkshop\klbq_kanami`，发布文案同步到其上级目录。每次用户要求准备发布包，都应完成对应 Git 提交、推送并核对远端提交。具体约定见 [AGENTS.md](AGENTS.md)，当前版本验证见 [3.6.0 发布记录](docs/reports/release-3.6.0.md)。

@@ -30,6 +30,11 @@ function RunKanamiBagChecks(context)
         eq(page:GetItemInSlot(2).components.perishable:GetPercent(),.25)
         assert(not inv:Has("cutgrass",1,true))
         assert(box:HasTag("chest") and page.type=="chest" and page:GetNumSlots()==75)
+        if not G.CanEntitySeeTarget(p,box) then
+            G.print("[KLBQ_TEST] dark fixture, enable night vision for RUMMAGE")
+            p.components.playervision:ForceNightVision(true)
+        end
+        assert(G.CanEntitySeeTarget(p,box),"vault out of sight")
         assert(G.ACTIONS.RUMMAGE.fn({doer=p,target=box}))
         assert(inv.opencontainers[box] and page:IsOpenedBy(p) and box.replica.container:IsOpenedBy(p))
         assert(box.replica.container:GetItemInSlot(3)==grass)
@@ -56,8 +61,8 @@ function RunKanamiBagChecks(context)
         local extra=Spawn("cutgrass")
         extra.components.stackable:SetStackSize(6)
         v:Upgrade()
-        local second=v.pages[2].components.container
-        assert(second:GiveItem(extra))
+        local second=page
+        assert(second:GiveItem(extra,76))
         assert(inv.opencontainers[second.inst] and second:IsOpenedBy(p))
         for i=1,2 do
             assert(builder:CanBuild("rope") and builder:DoBuild("rope"))
@@ -101,18 +106,15 @@ function RunKanamiBagChecks(context)
         eq(items.components.stackable:StackSize(),9)
         v:Upgrade()
         for i=1,74 do assert(root:GiveItem(Spawn("axe"),i)) end
-        eq(#v.pages,2)
-        local nextpage=v.pages[2].components.container
-        assert(nextpage:IsOpenedBy(p))
-        for i=1,75 do assert(nextpage:GiveItem(Spawn("axe"),i)) end
-        eq(#v.pages,3)
-        local third=v.pages[3].components.container
+        eq(#v.pages,1)
+        eq(root:GetNumSlots(),150)
+        for i=76,150 do assert(root:GiveItem(Spawn("axe"),i)) end
+        eq(root:GetNumSlots(),225)
         assert(root:GiveItem(Spawn("pickaxe")))
-        assert(third.slots[1] and third.slots[1].prefab=="pickaxe")
-        for _,page in ipairs(v.pages) do
-            assert(inv.opencontainers[page] and page.components.container:IsOpenedBy(p))
-        end
-        assert(not nextpage:CanTakeItemInSlot(items),"quick transfer targeted sibling")
+        assert(root.slots[151].prefab=="pickaxe")
+        assert(root.slots[151].components.inventoryitem.owner==box)
+        assert(box.replica.container.classified._items[151]:value()==root.slots[151])
+        assert(inv.opencontainers[box])
         assert(inv:Has("pickaxe",1,true))
         local _,n=inv:Has("axe",1,true)
         eq(n,149)
@@ -125,6 +127,7 @@ function RunKanamiBagChecks(context)
             assert(guest.opencontainers[page] and page.components.container.opencount==2)
         end
         root:Close(visitor)
+        assert(root.slots[75]==items and root.slots[151].prefab=="pickaxe","sorted with another opener")
         for _,page in ipairs(v.pages) do
             assert(not guest.opencontainers[page] and page.components.container:IsOpenedBy(p))
         end
@@ -132,6 +135,9 @@ function RunKanamiBagChecks(context)
         local other=Spawn("treasurechest")
         other.components.container:Open(p)
         eq(closed,1)
+        assert(root.slots[1]==items and not v.sortdirty)
+        assert(box.replica.container.classified._items[1]:value()==items)
+        assert(items.components.inventoryitem.owner==box)
         for _,page in ipairs(v.pages) do assert(not inv.opencontainers[page]) end
         other.components.container:Close(p)
         other:Remove()
@@ -139,29 +145,27 @@ function RunKanamiBagChecks(context)
         local copy=assert(G.SpawnSaveRecord(raw,{}))
         owned[#owned+1]=copy
         local restored=copy.components.klbq_vault
-        eq(#restored.pages,3)
-        eq(copy.components.container:NumItems(),75)
-        eq(restored.pages[2].components.container:NumItems(),75)
-        eq(restored.pages[3].components.container:NumItems(),1)
-        assert(restored.pages[3].components.container.slots[1].prefab=="pickaxe")
+        eq(#restored.pages,1)
+        eq(copy.components.container:NumItems(),151)
+        assert(copy.components.container.slots[151].prefab=="pickaxe")
         copy:Remove()
-        G.table.insert(raw.data.klbq_vault.pages,1,raw.data.container)
-        raw.data.container=nil
-        raw.data.klbq_vault.native_root=nil
+        -- Recreate the 3.5.3 record with page one in the native component.
+        raw.data.container=G.table.remove(raw.data.klbq_vault.pages,1)
+        raw.data.klbq_vault.native_root=true
         local legacy=assert(G.SpawnSaveRecord(raw,{}))
         owned[#owned+1]=legacy
         local lc=legacy.components.container
-        assert(lc.slots[75].components.stackable:StackSize()==9)
+        assert(lc.slots[1].components.stackable:StackSize()==9)
         local migrated=legacy.components.klbq_vault
-        eq(#migrated.pages,3)
-        assert(migrated.pages[1]==legacy and migrated.pages[3].components.container.slots[1].prefab=="pickaxe")
+        eq(#migrated.pages,1)
+        assert(migrated.pages[1]==legacy and lc.slots[151].prefab=="pickaxe")
         lc:Open(p)
         local _,axes=inv:Has("axe",1,true)
         eq(axes,149)
         lc:Close(p)
         local again=legacy:GetSaveRecord()
-        assert(again.data.container and again.data.klbq_vault.native_root)
-        eq(#again.data.klbq_vault.pages,2)
+        assert(not again.data.klbq_vault.native_root)
+        eq(#again.data.klbq_vault.pages,3)
         legacy:Remove()
         box:Remove()
     end)
@@ -203,24 +207,24 @@ function RunKanamiBagChecks(context)
         eq(first.slots[5].components.stackable:StackSize(),7)
         assert(not first.slots[6])
         v:Upgrade()
-        local second=v:AddPage()
-        give(second,"log",3,1)
+        local second=first
+        give(second,"log",3,76)
         eq(first.slots[2].components.stackable:StackSize(),4)
-        assert(not second.slots[1])
+        assert(not second.slots[76])
         give(first,"flint",1,7,"a")
-        give(second,"flint",2,2,"b")
-        give(second,"flint",3,3,"a")
-        assert(not second.slots[3])
+        give(second,"flint",2,77,"b")
+        give(second,"flint",3,78,"a")
+        assert(not second.slots[78])
         eq(first.slots[7].components.stackable:StackSize(),4)
-        eq(second.slots[2].components.stackable:StackSize(),2)
+        eq(second.slots[77].components.stackable:StackSize(),2)
         local raw=box:GetSaveRecord()
-        raw.data.klbq_vault.pages[1].items[8]=Spawn("log"):GetSaveRecord()
+        raw.data.klbq_vault.pages[2].items[8]=Spawn("log"):GetSaveRecord()
         local copy=assert(G.SpawnSaveRecord(raw,{}))
         owned[#owned+1]=copy
         local newv=copy.components.klbq_vault
         local _,logs_total=copy.components.container:Has("log",1)
         eq(logs_total,max+5)
-        assert(not newv.pages[2].components.container.slots[8])
+        assert(not copy.components.container.slots[83])
         copy:Remove()
         box:Remove()
     end)
@@ -238,7 +242,6 @@ function RunKanamiBagChecks(context)
         assert(not page.slots[2])
         local raw=box:GetSaveRecord()
         -- Simulate an actual pre-container save with no native root.
-        raw.data.klbq_vault.pages={raw.data.container}
         raw.data.klbq_vault.native_root=nil
         raw.data.container=nil
         local contents=raw.data.klbq_vault.pages[1].items
@@ -318,6 +321,8 @@ function RunKanamiBagChecks(context)
         assert(inv:GiveItem(tool))
         inv:MoveItemFromAllOfSlot(inv:GetItemSlot(tool),box)
         assert(tool.components.inventoryitem.owner==box)
+        local high=Spawn("pickaxe")
+        assert(chest:GiveItem(high,146) and chest.slots[146]==high)
         local work=box.components.workable
         work:Destroy(tool)
         work:Destroy(p)
@@ -328,24 +333,33 @@ function RunKanamiBagChecks(context)
         for i=1,3 do
             if box:IsValid() then assert(G.ACTIONS.HAMMER.fn({doer=p,target=box,invobject=hammer})) end
         end
-        local pack=assert(G.c_find("klbq_vault_pack"),"no pack")
+        -- An isolated world may already contain a vault from a previous run.
+        -- Follow this item through packing instead of selecting a nearby box.
+        local pack=assert(food.components.inventoryitem.owner.vault.inst,"no pack")
+        assert(pack.prefab=="klbq_vault_pack")
+        assert(pack.components.klbq_vault.pages[2].components.container.slots[71]==high)
         assert(not box:IsValid() and pack.components.klbq_vault.upgraded)
         assert(pack.components.inventoryitem.canbepickedup and inv:CanTakeItemInSlot(pack,1))
         assert(G.ACTIONS.PICKUP.fn({doer=p,target=pack}) and pack.components.inventoryitem.owner==p,"pack pickup")
         assert(not pack.components.klbq_vault.pages[1].components.container:CanTakeItemInSlot(pack))
         assert(inv:RemoveItem(pack,true)==pack)
         local saved=pack:GetSaveRecord()
+        assert(saved.data.klbq_vault.pages[2].items[71].prefab=="pickaxe")
         pack:Remove()
         assert(not food:IsValid() and not tool:IsValid(),"packed items escaped during despawn")
         local copy=assert(G.SpawnSaveRecord(saved,{}))
+        local carried=assert(copy.components.klbq_vault.pages[2].components.container.slots[71])
         copy.components.deployable.ondeploy(copy,p:GetPosition())
-        local placed=assert(G.c_find("klbq_vault"),"no redeployed vault")
+        local placed=assert(carried.components.inventoryitem.owner,"no redeployed vault")
+        assert(placed.prefab=="klbq_vault")
+        if placed~=G.c_find("klbq_vault") then G.print("[KLBQ_TEST] c_find returned a different vault") end
         owned[#owned+1]=placed
         local loaded=placed.components.klbq_vault
         assert(loaded.upgraded and placed:HasTag("klbq_vault_upgraded"))
         local page=loaded.pages[1].components.container
         assert(G.math.abs(page.slots[2].components.perishable:GetPercent()-.45)<.01)
         eq(page.slots[3].components.finiteuses:GetUses(),17)
+        assert(page.slots[146].prefab=="pickaxe" and page.slots[146].components.inventoryitem.owner==placed)
         page:Open(p)
         page:MoveItemFromAllOfSlot(1,p,p)
         assert(not page.slots[1])
@@ -353,6 +367,60 @@ function RunKanamiBagChecks(context)
         local returned=inv:FindItem(function(i) return i.prefab=="greengem" end)
         eq(returned.components.stackable:StackSize(),3)
         returned:Remove()
+    end)
+    check("vault final close merges, compacts and clears replicated slots",function()
+        local box=Spawn("klbq_vault")
+        local c=box.components.container
+        local v=box.components.klbq_vault
+        v:Upgrade()
+        c:Open(p)
+        local a,b,tool=Spawn("twigs"),Spawn("twigs"),Spawn("axe")
+        assert(c:GiveItem(a,76) and c:GiveItem(b,92) and c:GiveItem(tool,140))
+        assert(c.slots[76]==a and c.slots[92]==b)
+        c:Close(p)
+        local refs=box.replica.container.classified._items
+        assert(c.slots[1]==a and c.slots[2]==tool and not b:IsValid())
+        eq(a.components.stackable:StackSize(),2)
+        assert(refs[1]:value()==a and refs[2]:value()==tool)
+        assert(not refs[76]:value() and not refs[92]:value() and not refs[140]:value())
+        assert(not v.sortdirty)
+        c:Open(p)
+        c:Close(p)
+        assert(not v.sortdirty and c.slots[2]==tool)
+        box:Remove()
+    end)
+    check("vault single chest 3000 slots and high-slot crafting",function()
+        local box=Spawn("klbq_vault")
+        local v=box.components.klbq_vault
+        v:Upgrade()
+        local c=box.components.container
+        c:Open(p)
+        for i=1,2999 do assert(c:GiveItem(G.SpawnPrefab("axe"),i)) end
+        local grass=G.SpawnPrefab("cutgrass")
+        grass.components.stackable:SetStackSize(9)
+        assert(c:GiveItem(grass))
+        eq(#v.pages,1)
+        eq(c:NumItems(),3000)
+        eq(c:GetNumSlots(),3075)
+        eq(box.replica.container:GetNumSlots(),3075)
+        assert(box.replica.container.classified._items[3000]:value()==grass)
+        assert(grass.components.inventoryitem.owner==box)
+        local _,count=inv:Has("axe",1,true)
+        eq(count,2999)
+        local builder=p.components.builder
+        assert(builder:CanBuild("rope") and builder:DoBuild("rope"))
+        eq(c.slots[3000].components.stackable:StackSize(),6)
+        inv:ConsumeByName("rope",1)
+        c:Close(p)
+        local record=box:GetSaveRecord()
+        box:Remove()
+        local copy=assert(G.SpawnSaveRecord(record,{}))
+        local saved=copy.components.container
+        eq(saved:NumItems(),3000)
+        eq(saved.slots[1].components.stackable:StackSize(),6)
+        assert(saved.slots[1].components.inventoryitem.owner==copy)
+        assert(saved.slots[3000].prefab=="axe" and saved.slots[3000].components.inventoryitem.owner==copy)
+        copy:Remove()
     end)
     local bag,restored
     check("bag actual native Builder consumes materials and auto equips fourteen slots",function()

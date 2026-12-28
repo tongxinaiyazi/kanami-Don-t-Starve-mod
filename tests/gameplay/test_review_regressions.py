@@ -214,9 +214,14 @@ class ReviewRegressions(unittest.TestCase):
           TheWorld.ismastersim=false
           Asset=function() return {} end
           package.preload['prefabs/player_common']=function() return function(n,p,a,common) return common end end
+          function CreatePrefabSkin(id,data)
+              assert(id=="klbq_kanami_none" and data.base_prefab=="klbq_kanami" and data.type=="base")
+              assert(data.skins.normal_skin=="klbq_kanami" and data.skins.ghost_skin=="ghost_klbq_kanami_build")
+              return data
+          end
           net_bool=function() return {v=false,value=function(s) return s.v end,set=function(s,v) s.v=v end} end
           net_ushortint=net_bool
-          net_float=net_bool;net_entity=net_bool;net_byte=net_bool;net_tinybyte=net_bool
+          net_string=net_bool;net_float=net_bool;net_entity=net_bool;net_byte=net_bool;net_tinybyte=net_bool
           inst.MiniMapEntity={SetIcon=function() end};inst.Physics.GetCollisionMask=function() return 31 end
           tasks={};inst.DoTaskInTime=function(s,t,f) tasks[#tasks+1]=f;return {Cancel=function() end} end
           function drain() local pending=tasks;tasks={};for _,f in ipairs(pending) do f(inst) end end

@@ -247,37 +247,77 @@ local function InstallMemoryMenu(env)
         RefreshMemoryMenu(inst)
     end)
 
+    -- Register before Controls builds the filter grid and its default sort cache.
+    local id = "KLBQ_MEMORY"
+    env.AddClassPostConstruct("screens/playerhud", function(hud)
+        local set_main = hud.SetMainCharacter
+        hud.SetMainCharacter = function(self, owner, ...)
+            local kanami = owner ~= nil and owner.prefab == "klbq_kanami"
+            local filter = G.CRAFTING_FILTERS[id]
+            if kanami and filter == nil then
+                local index
+                for i, def in ipairs(G.CRAFTING_FILTER_DEFS) do
+                    if def.name == "CHARACTER" then index = i + 1; break end
+                end
+                G.STRINGS.UI.CRAFTING_FILTERS[id] = "记忆序列"
+                filter = {
+                    name = id,
+                    atlas = require("klbq_resources/catalog").ATLAS,
+                    image = MEMORY .. ".tex",
+                    image_size = 52, -- Native filter frame is 64 units wide before HUD scaling.
+                }
+                env.AddRecipeFilter(filter, index)
+            end
+            if filter ~= nil then
+                filter.custom_pos = not kanami
+                filter.recipes, filter.default_sort_values = {}, {}
+            end
+            return set_main(self, owner, ...)
+        end
+    end)
+
     env.AddClassPostConstruct("widgets/redux/craftingmenu_widget", function(widget)
-        local apply = widget.ApplyFilters
+        local owner = widget.owner
+        local filter = G.CRAFTING_FILTERS[id]
+        if owner == nil or owner.prefab ~= "klbq_kanami" or filter == nil then return end
+
+        local revision, enabled, crystals
+        local function UpdateMemoryFilter()
+            local active = HasMemory(owner)
+            local mask = owner._klbq_crystal_built ~= nil and owner._klbq_crystal_built:value() or 0
+            if revision == owner._klbq_memory_menu_revision and enabled == active and crystals == mask then
+                return false
+            end
+            revision, enabled, crystals = owner._klbq_memory_menu_revision, active, mask
+            local names = {}
+            if active then
+                local history = owner._klbq_remembered_recipes or owner._klbq_memory_menu_recipes or {}
+                for name in pairs(history) do
+                    local recipe = GetValidRecipe(name)
+                    if IsPortableRecipe(recipe) and (recipe.nounlock or recipe.station_tag ~= nil)
+                        and not Technology.IsCrystalRecipe(recipe) then
+                        names[#names + 1] = name
+                    end
+                end
+                Technology.AppendMasteredCrystalRecipes(owner, names)
+                local order = G.CRAFTING_FILTERS.CRAFTING_STATION.default_sort_values
+                table.sort(names, function(a, b)
+                    local x, y = order[a] or math.huge, order[b] or math.huge
+                    return x < y or (x == y and a < b)
+                end)
+            end
+            filter.recipes, filter.default_sort_values = names, table.invert(names)
+            -- DefaultSort snapshots the list once. Its craftable and favorite modes share this cache.
+            local default = widget.sort_modes[1].class
+            default[id] = {sorted = names, unsorted = {}}
+            return true
+        end
+
+        UpdateMemoryFilter()
         local update_buttons = widget.UpdateFilterButtons
         widget.UpdateFilterButtons = function(self, ...)
-            local rebuild = update_buttons(self, ...)
-            local revision = self.owner ~= nil and self.owner._klbq_memory_menu_revision or nil
-            if self._klbq_memory_menu_revision ~= revision then
-                self._klbq_memory_menu_revision = revision
-                return rebuild or self.current_filter_name == "CHARACTER"
-            end
-            return rebuild
-        end
-        widget.ApplyFilters = function(self, ...)
-            local owner = self.owner
-            local filter = G.CRAFTING_FILTERS.CHARACTER
-            local remembered = HasMemory(owner) and (owner._klbq_remembered_recipes or owner._klbq_memory_menu_recipes) or nil
-            if filter == nil or self.current_filter_name ~= filter.name or remembered == nil or next(remembered) == nil then
-                return apply(self, ...)
-            end
-
-            -- Extend the native personal filter only while this owner's grid is populated.
-            local original = filter.default_sort_values
-            local existing = G.FunctionOrValue(original) or {}
-            filter.default_sort_values = setmetatable({}, {__index = function(_, name)
-                if existing[name] ~= nil then return existing[name] end
-                if remembered[name] and IsPortableRecipe(GetValidRecipe(name)) then return math.huge end
-            end})
-            local ok, result = pcall(apply, self, ...)
-            filter.default_sort_values = original
-            if not ok then error(result, 0) end
-            return result
+            local changed = UpdateMemoryFilter()
+            return update_buttons(self, ...) or (changed and self.current_filter_name == id)
         end
     end)
 end

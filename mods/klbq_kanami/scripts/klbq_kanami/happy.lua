@@ -35,63 +35,108 @@ local function protected(inst)
     return require("klbq_kanami/regions").IsImprintTile(map,map:GetTileCoordsAtPoint(inst.Transform:GetWorldPosition()))
 end
 
--- Both known editions capture the previous callback. Only bypass their own
--- wrapper, leaving the native work transitions and other tiles untouched.
-local function previous(fn, key)
-    if not fn then return end
-    local source=debug.getinfo(fn,"S").source:gsub("\\","/")
-    local old, smash
-    for i=1,64 do
-        local n,v=debug.getupvalue(fn,i)
-        if not n then break end
-        if n==key then old=v end
-        if n=="smashSurroundingItems" then smash=true end
+-- Snapshot the vanilla tables before Happy's SimPostInit mutates them.
+-- Only the working tree switches table names, never the shared originals.
+local function snapshot()
+    local names={}
+    for name in pairs(LootTables) do
+        if name:match("^tree_rock%d+_") then names[name]="klbq_native_"..name end
     end
-    if type(old)=="function" and (smash or source:match("food/plant%.lua$") or
-        source:match("food/farming_plants%.lua$")) then return old end
+    for name,alias in pairs(names) do
+        LootTables[alias]=deepcopy(LootTables[name])
+    end
+    return names
 end
 
-local function guard(work, field, key)
-    local fn=work[field]
-    local old=previous(fn,key)
-    if old then
-        work[field]=function(target,...)
-            if protected(target) then return old(target,...) end
-            return fn(target,...)
+local function growth(inst)
+    local g=inst.components.growable
+    if not g or inst:HasTag("boulder") then return end
+    local stage=g.stages[g.stage]
+    if not stage or not (stage.processd2hm or stage._hard_food_scaled2hm) then return end
+    -- Both Happy editions scale the stage clock and sapling base equally.
+    local scale=TUNING.TREE_ROCK.SAPLING_GROW_TIME.base/(4*TUNING.DAY_TIME_DEFAULT)
+    local desired=protected(inst) and 1 or scale
+    local previous=inst._klbq_stage_scale or scale
+    local left=g.pausedremaining or (g.targettime and g.targettime-GetTime())
+    if left and left>0 and previous>0 and previous~=desired then
+        g:ExtendGrowTime(left*(desired/previous-1))
+    end
+    inst._klbq_stage_scale=desired
+end
+
+local function tree(inst,names)
+    -- Capture the callbacks at the end of the game constructor, before
+    -- either the canonical or short/normal prefab post-inits can wrap them.
+    local w=inst.components.workable
+    local work,finish,recoil=w.onwork,w.onfinish,w.ShouldRecoil
+    local function dispatch(field,native)
+        local current=native
+        return function()
+            local modified=w[field]
+            if modified==current then return end
+            current=function(target,...)
+                if protected(target) then return native(target,...) end
+                if modified then return modified(target,...) end
+            end
+            w[field]=current
         end
     end
-end
-
-local function tree(inst)
-    if not TheWorld.ismastersim or not M.Active() then return end
+    local onwork,onfinish=dispatch("onwork",work),dispatch("onfinish",finish)
+    inst:ListenForEvent("worked",function()
+        if inst.components.workable==w then
+            onwork()
+            onfinish()
+        end
+    end)
+    w.ShouldRecoil=function(self,worker,tool,numworks)
+        if self.tough and protected(inst) then return false,numworks end
+        return recoil(self,worker,tool,numworks)
+    end
     local loot=inst.components.lootdropper
     local generate=loot.GenerateLoot
     loot.GenerateLoot=function(self,...)
-        local list=generate(self,...)
         local name=self.chanceloottable
-        if (name=="tree_rock1_mine" or name=="tree_rock1_mine_break") and protected(inst) then
-            for _,v in ipairs(list) do if v=="tree_rock_seed" then return list end end
-            list[#list+1]="tree_rock_seed"
-        end
-        return list
+        if not names[name] or not protected(inst) then return generate(self,...) end
+        self.chanceloottable=names[name]
+        local ok,result=pcall(generate,self,...)
+        self.chanceloottable=name
+        if not ok then error(result,0) end
+        return result
     end
-    -- Rework installs on the next tick. 'worked' also covers loading and
-    -- replacement of the workable when the trunk turns into a boulder.
-    inst:ListenForEvent("worked",function()
-        local w=inst.components.workable
-        if w then
-            guard(w,"onwork","oldonwork")
-            guard(w,"onfinish","oldOnChopDown")
+    local save,load=inst.OnSave,inst.OnLoad
+    inst.OnSave=function(self,data,...)
+        data.klbq_stage_scale=self._klbq_stage_scale
+        return save(self,data,...)
+    end
+    inst.OnLoad=function(self,data,...)
+        self._klbq_stage_scale=data and data.klbq_stage_scale
+        return load(self,data,...)
+    end
+    inst:DoTaskInTime(0,growth)
+end
+
+local function installTrees(world)
+    if not world.ismastersim or not M.Active() then return end
+    local names=snapshot()
+    for _,id in ipairs({"tree_rock","tree_rock1","tree_rock2","tree_rock1_short","tree_rock2_short",
+        "tree_rock1_normal","tree_rock2_normal"}) do
+        local prefab=Prefabs[id]
+        if prefab then
+            local create=prefab.fn
+            prefab.fn=function(...)
+                local inst=create(...)
+                if inst and inst.components.workable then tree(inst,names) end
+                return inst
+            end
+        end
+    end
+    world:ListenForEvent("onterraform",function(_,data)
+        if data.original_tile~=WORLD_TILES.KLBQ_IMPRINT and data.tile~=WORLD_TILES.KLBQ_IMPRINT then return end
+        local map=world.Map
+        for _,obj in ipairs(map:GetEntitiesOnTileAtPoint(map:GetTileCenterPoint(data.x,data.y))) do
+            if obj:HasTag("rock_tree") then growth(obj) end
         end
     end)
-    local w=inst.components.workable
-    if w and w.ShouldRecoil then
-        local recoil=w.ShouldRecoil
-        w.ShouldRecoil=function(self,worker,tool,numworks)
-            if self.tough and self.workleft==1 and protected(inst) then return false,numworks end
-            return recoil(self,worker,tool,numworks)
-        end
-    end
 end
 
 local function refresh(inst)
@@ -142,9 +187,26 @@ local function sapling(inst)
     inst:DoPeriodicTask(3,refresh,0)
 end
 
+-- The mining penalty lives on the worker, not the boulder. At this point
+-- DST has applied the multiplier and still provides the actual target.
+local function player(inst)
+    if not TheWorld.ismastersim or not M.Active() then return end
+    local wm=inst.components.workmultiplier
+    if not wm then return end
+    local resolve=wm.ResolveSpecialWorkAmount
+    wm.ResolveSpecialWorkAmount=function(self,action,target,tool,amount,recoil)
+        if action==ACTIONS.MINE and target and target:HasTag("rock_tree") and protected(target) then
+            local list=self.actions[action]
+            local factor=list and list:CalculateModifierFromSource(inst,"2hm")
+            if factor and factor>0 and factor<1 then amount=amount/factor end
+        end
+        return resolve(self,action,target,tool,amount,recoil)
+    end
+end
+
 function M.Install(env)
+    env.AddPlayerPostInit(player)
     env.AddPrefabPostInit("tree_rock_sapling",sapling)
-    for _,id in ipairs({"tree_rock","tree_rock1","tree_rock2","tree_rock1_short","tree_rock2_short",
-        "tree_rock1_normal","tree_rock2_normal"}) do env.AddPrefabPostInit(id,tree) end
+    env.AddPrefabPostInit("world",installTrees)
 end
 return M
