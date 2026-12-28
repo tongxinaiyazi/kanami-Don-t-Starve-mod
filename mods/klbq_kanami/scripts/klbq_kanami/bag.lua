@@ -74,11 +74,12 @@ function M.CanTakeItem(container, item)
     while current ~= nil and not seen[current] do
         seen[current] = true
         related = related or IsBag(current)
+            or current.prefab == "klbq_vault" or current.prefab == "klbq_vault_page"
         contains = contains or current == item
         current = Owner(current)
     end
-    -- An ordinary box may contain the singularity, and vice versa. Refuse only
-    -- a cycle through our bag; preserve native rules for all other containers.
+    -- Only reject ownership loops involving our bag or vault, including
+    -- transfers between containers already stored inside the vault.
     return not (related and (contains or current ~= nil))
 end
 

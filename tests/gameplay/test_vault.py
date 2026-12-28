@@ -11,6 +11,9 @@ class Vault(unittest.TestCase):
                      'klbq_kanami/happy','klbq_kanami/vault'):
             source = test_bag.ROOT/'mods/klbq_kanami/scripts'/(name+'.lua')
             self.lua.execute('package.preload[...]=function() '+source.read_text(encoding='utf8')+' end',name)
+        self.lua.execute("MakePlacer=function() end")
+        source = test_bag.ROOT / "mods/klbq_kanami/scripts/prefabs/klbq_vault.lua"
+        self.lua.execute("vaultPrefab,packPrefab,pagePrefab=(function() "+source.read_text(encoding="utf8")+" end)()")
         self.lua.execute("""
         STRINGS={NAMES={GREENGEM='绿宝石'}}
         local Vault=require('components/klbq_vault')
@@ -24,7 +27,8 @@ class Vault(unittest.TestCase):
             assert(id=="klbq_vault_page")
             local e=MakeEntity()
             e:AddComponent("container")
-            e.components.container:SetNumSlots(75)
+            e.prefab=id
+            e.components.container:WidgetSetup(id)
             return e
         end
         function player()
@@ -56,13 +60,108 @@ class Vault(unittest.TestCase):
         function attach(v)
             v.inst:AddComponent("container")
             local c=v.inst.components.container
-            c:SetNumSlots(75)
+            c:WidgetSetup("klbq_vault")
             v:AttachChest(function(inst)
                 local c=inst.components.container
+                removesetter(c,"numslots")
                 c:SetNumSlots(c:GetNumSlots()+75)
+                makereadonly(c,"numslots")
                 inst:PushEvent("klbq_vault_resize")
             end)
             return c
+        end
+        """)
+
+    def test_loaded_finale_survives_vault_sort_pack_reload_and_withdrawal(self):
+        mod = test_bag.ROOT / 'mods/klbq_kanami'
+        main = (mod/'modmain.lua').read_text(encoding='utf8')
+        self.lua.execute("local G=_G;local containers=require('containers');" +
+                         main[main.index('containers.params.klbq_finale='):main.index('local function RegisterShot')])
+        gun = (mod/'scripts/prefabs/klbq_finale.lua').read_text(encoding='utf8')
+        self.lua.execute("finale=(function() "+gun+" end)()")
+        ammo = (mod/'scripts/prefabs/klbq_ammo.lua').read_text(encoding='utf8')
+        self.lua.execute("heart=(function() "+ammo+" end)()")
+        self.lua.execute("""
+        TUNING.STACK_SIZE_SMALLITEM=40
+        local create=CreateEntity
+        CreateEntity=function()
+            local e=create()
+            local add=e.AddComponent
+            e.AddComponent=function(self,name)
+                add(self,name)
+                if name=="weapon" then self.components.weapon.SetDamage=function() end end
+            end
+            return e
+        end
+        local function make(prefab)
+            local obj=prefab.fn()
+            obj.prefab=prefab.name
+            obj.components.inventoryitem.OnRemoved=function(self) self.owner=nil end
+            obj.GetSaveRecord=function(self)
+                local c=self.components.container or self.components.stackable
+                return {id=self.prefab,data=c:OnSave()}
+            end
+            return obj
+        end
+        SpawnSaveRecord=function(data)
+            local obj=make(data.id==finale.name and finale or heart)
+            local c=obj.components.container or obj.components.stackable
+            c:OnLoad(data.data)
+            return obj
+        end
+        local c=attach(v)
+        v:Upgrade()
+        local gun=make(finale)
+        assert(c:CanTakeItemInSlot(gun,1),"empty gun rejected")
+        local ammo=make(heart)
+        ammo.components.stackable:SetStackSize(9)
+        local mag=gun.components.container
+        assert(not mag:CanTakeItemInSlot(item("axe"),1) and mag:GiveItem(ammo,1))
+        assert(c:GiveItem(gun,120,nil,false))
+        v.inst.replica.container.classified={SetSlotItem=function()end}
+        v:SortClosed()
+        assert(c.slots[1]==gun and mag.slots[1]==ammo)
+        local pack=vault()
+        assert(v:MoveTo(pack) and pack.pages[1].components.container.slots[1]==gun)
+        local data=pack:OnSave()
+        pack:Dispose()
+        local saved=vault()
+        saved:OnLoad(data)
+        local chest=vault()
+        local dst=attach(chest)
+        assert(saved:MoveTo(chest))
+        local restored=dst:RemoveItemBySlot(1)
+        assert(restored.prefab=="klbq_finale" and dst:IsEmpty())
+        local round=restored.components.container.slots[1]
+        assert(round.prefab=="klbq_ammo_heart" and round.components.stackable:StackSize()==9)
+        assert(round.components.inventoryitem.owner==restored)
+        """)
+
+    def test_native_admission_and_vault_cycle_guards(self):
+        self.lua.execute("""
+        local c=attach(v)
+        local pack=item("klbq_vault_pack")
+        local pocket=item("pocket")
+        pocket.components.inventoryitem.canonlygoinpocket=true
+        local blocked=item("blocked")
+        blocked.components.inventoryitem.cangoincontainer=false
+        local unique=item("unique")
+        unique:AddTag("irreplaceable")
+        local wrapped=item("bundle")
+        wrapped:AddTag("bundle")
+        wrapped.components.unwrappable={}
+        local bagitem=item("mod_bag")
+        bagitem:AddComponent("container")
+        for _,dst in ipairs({c,vault():AddPage()}) do
+            assert(dst:CanTakeItemInSlot(bag,1) and dst:CanTakeItemInSlot(bagitem,1))
+            assert(dst:CanTakeItemInSlot(wrapped,1) and dst:CanTakeItemInSlot(unique,1))
+            assert(not dst:CanTakeItemInSlot(pack,1))
+            assert(not dst:CanTakeItemInSlot(pocket,1) and not dst:CanTakeItemInSlot(blocked,1))
+            assert(not dst:CanTakeItemInSlot(bagitem,76))
+            local parent=item("inner")
+            parent.components.inventoryitem.owner=bagitem
+            dst.inst.entity.GetParent=function()return parent end
+            assert(not dst:CanTakeItemInSlot(bagitem,1))
         end
         """)
 
@@ -176,6 +275,15 @@ class Vault(unittest.TestCase):
                 box.replica.container=require("components/container_replica")(box)
                 assert(box.replica.container:GetNumSlots()==75)
                 if prefab==vaultPrefab then assert(box:HasTag("chest") and box.replica.container.type=="chest") end
+                local gun=MakeEntity()
+                gun.prefab="klbq_finale"
+                gun.replica.container={}
+                gun.replica.inventoryitem={CanGoInContainer=function()return true end,
+                    CanOnlyGoInPocket=function()return false end,
+                    CanOnlyGoInPocketOrPocketContainers=function()return false end}
+                assert(box.replica.container:CanTakeItemInSlot(gun,1))
+                gun.prefab="klbq_vault_pack"
+                assert(not box.replica.container:CanTakeItemInSlot(gun,1))
                 ContainerWidget.Open(screen,box,owner)
                 assert(screen.container==box and #screen.inv==75)
                 assert(screen.inv[75].container==box.replica.container and screen.inv[75].index==75)
@@ -297,7 +405,7 @@ class Vault(unittest.TestCase):
         assert(target:OnControl(CONTROL_SECONDARY,true) and used==120)
         panel:Sort() panel:OnUpdate(0)
         assert(panel.grid.buttons[1].slot==target)
-        first:SetNumSlots(3075)
+        v:Reserve(3075)
         root:PushEvent("klbq_vault_resize")
         panel:OnUpdate(0)
         assert(not w1.inv[3000] and not panel.dirty)

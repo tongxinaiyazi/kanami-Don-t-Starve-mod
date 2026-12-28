@@ -5,10 +5,11 @@ local slots={}
 for i=1,75 do
     slots[i]=Vector3(((i-1)%15-7)*80,(2-math.floor((i-1)/15))*80,0)
 end
-local function accept(container,item,slot)
-    if item.prefab=="klbq_vault_pack" or item:HasTag("irreplaceable") or item:HasTag("bundle") then return false end
-    local c=item.components
-    return not (item.replica.container or c.container or c.klbq_vault or c.unwrappable or c.bundler)
+-- Native admission already checks inventory restrictions. A magazine or bag
+-- is valid cargo; only the vault itself and its transport parts are excluded.
+local function accept(container,item)
+    return item~=container.inst and item.prefab~=NAME
+        and item.prefab~="klbq_vault_pack" and item.prefab~="klbq_vault_page"
 end
 for _,id in ipairs({NAME,"klbq_vault_page"}) do
     containers.params[id]={
